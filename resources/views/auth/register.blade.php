@@ -15,34 +15,42 @@
                 Bienvenue sur AeroConnect
             </h1>
             <p id="main-subtitle" class="text-xs sm:text-sm text-sky-100 mt-0.5">
-                Votre prochain voyage commence ici
+                Choisissez votre profil pour continuer
             </p>
         </div>
 
         <div class="p-5 sm:p-6">
-            <!-- ÉTAPE 1 : Bienvenue -->
-            <div id="step-welcome" class="space-y-3" hidden>
-                <div class="w-full p-4 rounded-xl border-2 border-sky-100 bg-sky-50/40">
+            <!-- ÉTAPE 1 : Choix Voyageur ou Administrateur -->
+            <div id="step-role" class="space-y-3">
+                <button type="button" onclick="selectRole('voyageur')"
+                    class="w-full flex items-center justify-between p-4 rounded-xl border-2 border-sky-100 bg-sky-50/40 hover:border-blue-600 hover:bg-sky-50 transition-all cursor-pointer text-left">
                     <div>
                         <div class="font-bold text-blue-950 text-base">Voyageur</div>
                         <div class="text-xs text-sky-700">Compte passager</div>
                     </div>
-                </div>
-                <button id="continue-button" type="button" onclick="openRegistration()"
-                    class="w-full rounded-lg bg-gradient-to-r from-blue-700 to-sky-600 hover:from-blue-800 hover:to-sky-700 text-white font-semibold py-2.5 text-sm shadow-md transition-all cursor-pointer">
-                    Continuer →
+                    <span class="text-blue-700 font-bold text-lg">→</span>
+                </button>
+
+                <button type="button" onclick="selectRole('administrateur')"
+                    class="w-full flex items-center justify-between p-4 rounded-xl border-2 border-sky-100 bg-sky-50/40 hover:border-blue-600 hover:bg-sky-50 transition-all cursor-pointer text-left">
+                    <div>
+                        <div class="font-bold text-blue-950 text-base">Administrateur</div>
+                        <div class="text-xs text-sky-700">Personnel de l'aéroport</div>
+                    </div>
+                    <span class="text-blue-700 font-bold text-lg">→</span>
                 </button>
             </div>
 
-            <!-- ÉTAPE 2 : Formulaire voyageur -->
-            <form id="step-form" method="POST" action="{{ route('register.store') }}" class="space-y-3">
+            <!-- ÉTAPE 2 : Formulaire -->
+            <form id="step-form" method="POST" action="{{ route('register.store') }}" class="hidden space-y-3">
                 @csrf
+                <input type="hidden" name="role" id="role-input" value="{{ in_array(old('role'), ['voyageur', 'administrateur'], true) ? old('role') : '' }}">
 
                 <div class="flex items-center justify-between text-xs pb-1.5 border-b border-sky-100">
-                    <button id="back-button" type="button" onclick="backToWelcome()" class="text-blue-700 hover:text-blue-900 font-semibold cursor-pointer" hidden>
-                        ← Retour à l’accueil
+                    <button type="button" onclick="backToRole()" class="text-blue-700 hover:text-blue-900 font-semibold cursor-pointer">
+                        ← Changer de profil
                     </button>
-                    <span class="px-2.5 py-0.5 rounded-full bg-sky-100 text-blue-800 font-semibold">Voyageur</span>
+                    <span id="role-badge" class="px-2.5 py-0.5 rounded-full bg-sky-100 text-blue-800 font-semibold"></span>
                 </div>
 
                 <!-- Nom complet & Email côte à côte -->
@@ -62,6 +70,39 @@
                     </div>
                 </div>
 
+                <!-- Champs Administrateur : Service + Code d'accréditation côte à côte -->
+                <div id="admin-fields" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-2.5 p-3 rounded-xl bg-sky-50/80 border border-sky-200">
+                    <div>
+                        <label for="service" class="block text-xs font-semibold text-blue-950 mb-1">Service</label>
+                        <select id="service" name="service" disabled
+                            class="w-full rounded-lg border border-sky-200 bg-white px-3 py-1.5 text-sm text-slate-900 focus:border-blue-600 focus:outline-none">
+                            <option value="">Choisir...</option>
+                            <option value="Sûreté & Sécurité" {{ old('service') === 'Sûreté & Sécurité' ? 'selected' : '' }}>Sûreté & Sécurité</option>
+                            <option value="Exploitation" {{ old('service') === 'Exploitation' ? 'selected' : '' }}>Exploitation</option>
+                            <option value="Informatique (IT)" {{ old('service') === 'Informatique (IT)' ? 'selected' : '' }}>Informatique (IT)</option>
+                            <option value="Administration" {{ old('service') === 'Administration' ? 'selected' : '' }}>Administration</option>
+                        </select>
+                        @error('service') <p class="text-[11px] text-red-600 mt-0.5 leading-tight">{{ $message }}</p> @enderror
+                    </div>
+
+                    <div>
+                        <label for="admin_code" class="block text-xs font-semibold text-blue-950 mb-1">Code d'accréditation</label>
+                        <div class="flex items-center rounded-lg border border-sky-200 bg-white px-3 focus-within:border-blue-600 focus-within:ring-2 focus-within:ring-blue-500/20">
+                            <input id="admin_code" type="password" name="admin_code" autocomplete="off" disabled
+                                class="w-full py-1.5 text-sm text-slate-900 bg-transparent focus:outline-none">
+                            <button type="button" onclick="togglePwd('admin_code', 'eye-admin')"
+                                class="text-slate-400 hover:text-blue-700 ml-1.5 shrink-0 cursor-pointer"
+                                title="Afficher / Masquer">
+                                <svg id="eye-admin" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z" />
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                </svg>
+                            </button>
+                        </div>
+                        @error('admin_code') <p class="text-[11px] text-red-600 mt-0.5 leading-tight">{{ $message }}</p> @enderror
+                    </div>
+                </div>
+
                 <!-- Mot de passe & Confirmation côte à côte avec icône œil -->
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                     <div>
@@ -71,7 +112,7 @@
                                 class="w-full py-1.5 text-sm text-slate-900 bg-transparent focus:outline-none">
                             <button type="button" onclick="togglePwd('password', 'eye-pwd')"
                                 class="text-slate-400 hover:text-blue-700 ml-1.5 shrink-0 cursor-pointer"
-                                aria-label="Afficher le mot de passe" aria-pressed="false" title="Afficher / Masquer">
+                                title="Afficher / Masquer">
                                 <svg id="eye-pwd" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z" />
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
@@ -87,7 +128,7 @@
                                 class="w-full py-1.5 text-sm text-slate-900 bg-transparent focus:outline-none">
                             <button type="button" onclick="togglePwd('password_confirmation', 'eye-confirm')"
                                 class="text-slate-400 hover:text-blue-700 ml-1.5 shrink-0 cursor-pointer"
-                                aria-label="Afficher la confirmation du mot de passe" aria-pressed="false" title="Afficher / Masquer">
+                                title="Afficher / Masquer">
                                 <svg id="eye-confirm" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z" />
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
@@ -97,7 +138,6 @@
                     </div>
                 </div>
                 @error('password') <p class="text-[11px] text-red-600 leading-tight">{{ $message }}</p> @enderror
-                <p class="text-xs text-slate-500">Au moins 8 caractères, dont une majuscule, une minuscule, un chiffre et un caractère spécial.</p>
 
                 <button type="submit"
                     class="w-full rounded-lg bg-gradient-to-r from-blue-700 to-sky-600 hover:from-blue-800 hover:to-sky-700 text-white font-semibold py-2.5 text-sm shadow-md transition-all cursor-pointer mt-1">
@@ -122,32 +162,45 @@
             const show = input.type === 'password';
             input.type = show ? 'text' : 'password';
             icon.innerHTML = show ? eyeClosed : eyeOpen;
-            const button = icon.closest('button');
-            button.setAttribute('aria-pressed', String(show));
-            button.setAttribute('aria-label', show ? 'Masquer le mot de passe' : 'Afficher le mot de passe');
         }
 
-        function openRegistration(focus = true) {
-            document.getElementById('step-welcome').hidden = true;
-            document.getElementById('step-form').hidden = false;
+        function selectRole(role) {
+            if (role !== 'voyageur' && role !== 'administrateur') return;
+            document.getElementById('role-input').value = role;
+            document.getElementById('step-role').classList.add('hidden');
+            document.getElementById('step-form').classList.remove('hidden');
+
+            const isAdmin = role === 'administrateur';
+            document.getElementById('admin-fields').classList.toggle('hidden', !isAdmin);
+            for (const id of ['service', 'admin_code']) {
+                const field = document.getElementById(id);
+                field.disabled = !isAdmin;
+                field.required = isAdmin;
+            }
+            if (!isAdmin) document.getElementById('admin_code').value = '';
+            document.getElementById('role-badge').textContent = isAdmin ? 'Administrateur' : 'Voyageur';
             document.getElementById('main-title').textContent = 'Inscription AeroConnect';
-            document.getElementById('main-subtitle').textContent = 'Création de votre compte voyageur';
-            if (focus) document.getElementById('name').focus();
+            document.getElementById('main-subtitle').textContent = isAdmin
+                ? 'Vérification personnel aéroportuaire'
+                : 'Création compte voyageur';
         }
 
-        function backToWelcome(focus = true) {
-            document.getElementById('step-form').hidden = true;
-            document.getElementById('step-welcome').hidden = false;
+        function backToRole() {
+            document.getElementById('step-form').classList.add('hidden');
+            document.getElementById('step-role').classList.remove('hidden');
             document.getElementById('main-title').textContent = 'Bienvenue sur AeroConnect';
-            document.getElementById('main-subtitle').textContent = 'Votre prochain voyage commence ici';
-            if (focus) document.getElementById('continue-button').focus();
+            document.getElementById('main-subtitle').textContent = 'Choisissez votre profil pour continuer';
+            for (const id of ['service', 'admin_code']) {
+                const field = document.getElementById(id);
+                field.disabled = true;
+                field.required = false;
+            }
+            document.getElementById('admin_code').value = '';
         }
 
-        document.getElementById('back-button').hidden = false;
-        if (@json($errors->any())) {
-            openRegistration(false);
-        } else {
-            backToWelcome(false);
+        const oldRole = document.getElementById('role-input').value;
+        if (oldRole === 'voyageur' || oldRole === 'administrateur') {
+            selectRole(oldRole);
         }
     </script>
 </body>

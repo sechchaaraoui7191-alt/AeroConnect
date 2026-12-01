@@ -36,6 +36,7 @@ class AuthenticationFlowTest extends TestCase
             'session.driver' => 'array',
             'mail.default' => 'array',
             'app.url' => 'http://localhost',
+            'auth.admin_registration_code' => '',
         ]);
         DB::purge('sqlite');
         $this->assertSame(':memory:', DB::connection()->getConfig('database'));
@@ -48,7 +49,7 @@ class AuthenticationFlowTest extends TestCase
         Notification::fake();
     }
 
-    public function test_public_registration_ignores_privileged_fields_and_leaves_a_guest(): void
+    public function test_voyageur_registration_ignores_admin_fields_and_leaves_a_guest(): void
     {
         $this->get(route('register'))->assertOk();
 
@@ -57,7 +58,7 @@ class AuthenticationFlowTest extends TestCase
             'email' => 'souad@example.test',
             'password' => self::PASSWORD,
             'password_confirmation' => self::PASSWORD,
-            'role' => 'administrateur',
+            'role' => 'voyageur',
             'matricule' => 'ADMIN-123',
             'service' => 'Administration',
             'admin_code' => 'injected-value',
@@ -71,6 +72,106 @@ class AuthenticationFlowTest extends TestCase
         $this->assertNull($user->service);
         $this->assertTrue(Hash::check(self::PASSWORD, $user->password));
         $this->assertGuest('web');
+        Notification::assertNothingSent();
+    }
+
+    public function test_administrator_registration_requires_accreditation_then_the_email_code(): void
+    {
+        config(['auth.admin_registration_code' => 'TestAccreditation!2026']);
+        $this->post(route('register.store'), $this->registrationData([
+            'role' => 'administrateur',
+            'service' => 'Administration',
+            'admin_code' => 'TestAccreditation!2026',
+        ]))->assertRedirect(route('login'))
+            ->assertSessionHas('success')
+            ->assertSessionMissing('_old_input.admin_code');
+
+        $user = User::sole();
+        $this->assertSame(UserRole::Administrateur, $user->role);
+        $this->assertSame('Administration', $user->service);
+        $this->assertNull($user->email_verified_at);
+        $this->assertTrue(Hash::check(self::PASSWORD, $user->password));
+        $this->assertGuest('web');
+        Notification::assertNothingSent();
+
+        [, $code] = $this->startLogin($user);
+        $this->get(route('dashboard'))->assertRedirect(route('login'));
+        $this->post(route('auth.code.verify'), ['code' => $code])
+            ->assertRedirect(route('dashboard'));
+        $this->assertAuthenticatedAs($user, 'web');
+        $this->get(route('dashboard'))->assertOk()->assertSee('Administrateur');
+    }
+
+    public function test_an_incorrect_admin_code_is_rejected_and_never_flashed(): void
+    {
+        config(['auth.admin_registration_code' => 'TestAccreditation!2026']);
+        $this->from(route('register'))->post(route('register.store'), $this->registrationData([
+            'role' => 'administrateur',
+            'service' => 'Administration',
+            'admin_code' => 'IncorrectAccreditation!2026',
+        ]))->assertRedirect(route('register'))
+            ->assertSessionHasErrors('admin_code')
+            ->assertSessionMissing('_old_input.admin_code');
+
+        $this->assertGuest('web');
+        $this->assertDatabaseCount('users', 0);
+        Notification::assertNothingSent();
+    }
+
+    public function test_a_missing_admin_code_is_rejected(): void
+    {
+        config(['auth.admin_registration_code' => 'TestAccreditation!2026']);
+        $this->from(route('register'))->post(route('register.store'), $this->registrationData([
+            'role' => 'administrateur',
+            'service' => 'Administration',
+        ]))->assertRedirect(route('register'))
+            ->assertSessionHasErrors('admin_code')
+            ->assertSessionMissing('_old_input.admin_code');
+
+        $this->assertGuest('web');
+        $this->assertDatabaseCount('users', 0);
+        Notification::assertNothingSent();
+    }
+
+    public function test_admin_registration_is_disabled_without_a_configured_code(): void
+    {
+        $this->from(route('register'))->post(route('register.store'), $this->registrationData([
+            'role' => 'administrateur',
+            'service' => 'Administration',
+            'admin_code' => 'AnySubmittedAccreditation!2026',
+        ]))->assertRedirect(route('register'))
+            ->assertSessionHasErrors('admin_code')
+            ->assertSessionMissing('_old_input.admin_code');
+
+        $this->assertGuest('web');
+        $this->assertDatabaseCount('users', 0);
+        Notification::assertNothingSent();
+    }
+
+    public function test_the_personnel_role_cannot_be_registered_from_the_public_form(): void
+    {
+        $this->from(route('register'))->post(route('register.store'), $this->registrationData([
+            'role' => 'personnel',
+        ]))->assertRedirect(route('register'))->assertSessionHasErrors('role');
+
+        $this->assertGuest('web');
+        $this->assertDatabaseCount('users', 0);
+        Notification::assertNothingSent();
+    }
+
+    public function test_admin_registration_rejects_unknown_services_even_with_a_valid_code(): void
+    {
+        config(['auth.admin_registration_code' => 'TestAccreditation!2026']);
+        $this->from(route('register'))->post(route('register.store'), $this->registrationData([
+            'role' => 'administrateur',
+            'service' => 'Unapproved service',
+            'admin_code' => 'TestAccreditation!2026',
+        ]))->assertRedirect(route('register'))
+            ->assertSessionHasErrors('service')
+            ->assertSessionMissing('_old_input.admin_code');
+
+        $this->assertGuest('web');
+        $this->assertDatabaseCount('users', 0);
         Notification::assertNothingSent();
     }
 
@@ -257,6 +358,17 @@ class AuthenticationFlowTest extends TestCase
             'password' => self::PASSWORD,
             'role' => $role,
         ]);
+    }
+
+    private function registrationData(array $overrides = []): array
+    {
+        return array_replace([
+            'name' => 'Souad',
+            'email' => 'souad@example.test',
+            'password' => self::PASSWORD,
+            'password_confirmation' => self::PASSWORD,
+            'role' => 'voyageur',
+        ], $overrides);
     }
 
     /** @return array{LoginChallenge, string} */
