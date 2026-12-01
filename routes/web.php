@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Auth\LoginCodeController;
+use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\RegisterController;
 use Illuminate\Support\Facades\Route;
 
@@ -17,7 +18,14 @@ Route::middleware('guest:web')->group(function () {
     Route::post('/inscription', [RegisterController::class, 'store'])
         ->name('register.store');
 
-    // Vérification du code de connexion
+    // Connexion
+    Route::get('/connexion', [LoginController::class, 'show'])
+        ->name('login');
+
+    Route::post('/connexion', [LoginController::class, 'login'])
+        ->name('login.submit');
+
+    // Vérification du code
     Route::get('/connexion/code', [LoginCodeController::class, 'show'])
         ->name('auth.code.show')
         ->block(10, 10);
@@ -33,3 +41,8 @@ Route::middleware('guest:web')->group(function () {
         ->name('auth.code.resend')
         ->block(30, 10);
 });
+
+// Déconnexion
+Route::post('/deconnexion', [LoginController::class, 'logout'])
+    ->middleware('auth:web')
+    ->name('logout');
