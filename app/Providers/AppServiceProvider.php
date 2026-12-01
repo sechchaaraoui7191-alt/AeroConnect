@@ -2,6 +2,8 @@
 
 namespace App\Providers;
 
+use Illuminate\Auth\Notifications\ResetPassword;
+use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -19,6 +21,29 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //
+        // Construire le lien avec l'adresse configurée de l'application.
+        $resetUrl = static function (object $user, string $token): string {
+            return rtrim((string) config('app.url'), '/').route('password.reset', [
+                'token' => $token,
+                'email' => $user->getEmailForPasswordReset(),
+            ], false);
+        };
+
+        ResetPassword::createUrlUsing($resetUrl);
+
+        ResetPassword::toMailUsing(
+            static function (object $user, string $token) use ($resetUrl): MailMessage {
+                $minutes = (int) config('auth.passwords.users.expire', 60);
+
+                return (new MailMessage)
+                    ->subject('Réinitialisation de votre mot de passe AeroConnect')
+                    ->greeting('Bonjour !')
+                    ->line('Nous avons reçu une demande de réinitialisation du mot de passe de votre compte AeroConnect.')
+                    ->action('Choisir un nouveau mot de passe', $resetUrl($user, $token))
+                    ->line("Ce lien est valable {$minutes} minutes.")
+                    ->line('Si vous n’avez pas demandé ce changement, ignorez cet email.')
+                    ->salutation('L’équipe AeroConnect');
+            }
+        );
     }
 }

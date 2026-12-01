@@ -87,6 +87,7 @@
             outline: 3px solid #17243b;
             outline-offset: 3px;
         }
+        button:disabled { opacity: 0.5; cursor: not-allowed; }
     </style>
 </head>
 
@@ -121,7 +122,13 @@
 
             <p id="code-help" class="help">
                 Le code est valable cinq minutes après son envoi.
-                Vous disposez de cinq essais maximum.
+                <br>Essais restants : {{ $attemptsRemaining }}.
+                <br><span id="countdown" role="timer" aria-live="off"></span>
+            </p>
+
+            <p id="expiration-message" class="error" role="alert" hidden>
+                Ce code a expiré.
+                <a href="/connexion">Recommencer la connexion</a>.
             </p>
 
             @error('code')
@@ -130,12 +137,12 @@
                 </p>
             @enderror
 
-            <button type="submit">Valider le code</button>
+            <button id="verify-button" type="submit">Valider le code</button>
         </form>
         <form method="POST" action="{{ route('auth.code.resend') }}">
     @csrf
 
-    <button type="submit">Renvoyer un code</button>
+    <button id="resend-button" type="submit">Renvoyer un code</button>
 
     <p class="help">
         Un renvoi par minute.
@@ -143,5 +150,49 @@
     </p>
 </form>
     </main>
+    <script>
+        const expiresAt = @json($expiresAt);
+        const resendAt = @json($resendAt);
+        const serverNow = @json($serverNow);
+        const loadedAt = performance.now();
+
+        const countdown = document.getElementById('countdown');
+        const codeInput = document.getElementById('code');
+        const verifyButton = document.getElementById('verify-button');
+        const resendButton = document.getElementById('resend-button');
+        const expirationMessage = document.getElementById('expiration-message');
+
+        function updateTimers() {
+            const currentTime = serverNow + (performance.now() - loadedAt);
+            const secondsLeft = Math.max(0, Math.ceil((expiresAt - currentTime) / 1000));
+            const resendWait = Math.max(0, Math.ceil((resendAt - currentTime) / 1000));
+            const expired = secondsLeft === 0;
+
+            const minutes = Math.floor(secondsLeft / 60);
+            const seconds = String(secondsLeft % 60).padStart(2, '0');
+            countdown.textContent = expired
+                ? 'Temps restant : 0:00'
+                : `Temps restant : ${minutes}:${seconds}`;
+
+            codeInput.disabled = expired;
+            verifyButton.disabled = expired;
+            resendButton.disabled = expired || resendWait > 0;
+            expirationMessage.hidden = !expired;
+
+            resendButton.textContent = expired
+                ? 'Code expiré'
+                : resendWait > 0
+                    ? `Renvoyer dans ${resendWait} s`
+                    : 'Renvoyer un code';
+
+            if (expired) {
+                clearInterval(interval);
+            }
+        }
+
+        const interval = setInterval(updateTimers, 1000);
+        updateTimers();
+        document.addEventListener('visibilitychange', updateTimers);
+    </script>
 </body>
 </html>

@@ -1,6 +1,8 @@
 <?php
 
 use App\Http\Controllers\Auth\LoginCodeController;
+use App\Http\Controllers\Auth\NewPasswordController;
+use App\Http\Controllers\Auth\PasswordResetLinkController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -16,8 +18,27 @@ Route::middleware('guest:web')->group(function () {
         ->middleware('throttle:10,1,login-code')
         ->name('auth.code.verify')
         ->block(10, 10);
+
     Route::post('/connexion/code/renvoyer', [LoginCodeController::class, 'resend'])
-    ->middleware('throttle:5,1,login-code-resend')
-    ->name('auth.code.resend')
-    ->block(30, 10);
+        ->middleware('throttle:5,1,login-code-resend')
+        ->name('auth.code.resend')
+        ->block(30, 10);
+
+    Route::get('/mot-de-passe-oublie', [PasswordResetLinkController::class, 'create'])
+        ->middleware('cache.headers:no_store;private')
+        ->name('password.request');
+
+    Route::post('/mot-de-passe-oublie', [PasswordResetLinkController::class, 'store'])
+        ->middleware('throttle:5,1,password-reset-email')
+        ->name('password.email')
+        ->block(30, 10);
+
+    Route::get('/reinitialiser-mot-de-passe/{token}', [NewPasswordController::class, 'create'])
+        ->middleware('cache.headers:no_store;private')
+        ->name('password.reset');
+
+    Route::post('/reinitialiser-mot-de-passe', [NewPasswordController::class, 'store'])
+        ->middleware('throttle:5,1,password-reset-submit')
+        ->name('password.update')
+        ->block(10, 10);
 });

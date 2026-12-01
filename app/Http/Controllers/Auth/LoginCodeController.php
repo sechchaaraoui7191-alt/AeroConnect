@@ -25,7 +25,12 @@ class LoginCodeController extends Controller
             return $this->restartLogin($request);
         }
 
-        return view('auth.login-code');
+        return view('auth.login-code', [
+    'expiresAt' => $challenge->expires_at->getTimestamp() * 1000,
+    'resendAt' => (($challenge->last_sent_at?->getTimestamp() ?? 0) + 60) * 1000,
+    'serverNow' => now()->getTimestamp() * 1000,
+    'attemptsRemaining' => max(0, 5 - $challenge->attempts),
+]);
     }
 
     public function verify(Request $request): RedirectResponse
