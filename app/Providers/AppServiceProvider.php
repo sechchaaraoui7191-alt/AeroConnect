@@ -5,6 +5,7 @@ namespace App\Providers;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Validation\Rules\Password as PasswordRule;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -21,6 +22,12 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        PasswordRule::defaults(fn () => PasswordRule::min(8)
+            ->letters()
+            ->mixedCase()
+            ->numbers()
+            ->symbols());
+
         // Construire le lien avec l'adresse configurée de l'application.
         $resetUrl = static function (object $user, string $token): string {
             return rtrim((string) config('app.url'), '/').route('password.reset', [

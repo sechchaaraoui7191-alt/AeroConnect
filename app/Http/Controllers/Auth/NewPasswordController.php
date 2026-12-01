@@ -46,6 +46,10 @@ class NewPasswordController extends Controller
             'password.required' => 'Saisissez votre nouveau mot de passe.',
             'password.string' => 'Saisissez un mot de passe valide.',
             'password.min' => 'Le mot de passe doit contenir au moins :min caractères.',
+            'password.mixed' => 'Le mot de passe doit contenir une majuscule et une minuscule.',
+            'password.letters' => 'Le mot de passe doit contenir des lettres.',
+            'password.numbers' => 'Le mot de passe doit contenir un chiffre.',
+            'password.symbols' => 'Le mot de passe doit contenir un caractère spécial.',
             'password.confirmed' => 'Les deux mots de passe ne correspondent pas.',
             'password_confirmation.*' => 'Confirmez votre nouveau mot de passe.',
         ]);
@@ -92,7 +96,7 @@ class NewPasswordController extends Controller
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect('/connexion')->with(
+        return redirect()->route('login')->with(
             'status',
             'Votre mot de passe a été modifié. Connectez-vous avec le nouveau.'
         );

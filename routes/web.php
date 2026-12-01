@@ -1,18 +1,28 @@
 <?php
 
 use App\Http\Controllers\Auth\LoginCodeController;
+use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\NewPasswordController;
 use App\Http\Controllers\Auth\PasswordResetLinkController;
 use App\Http\Controllers\RegisterController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    return view('welcome');
-});
+Route::redirect('/', '/connexion');
 
 Route::middleware('guest:web')->group(function () {
     Route::get('/inscription', [RegisterController::class, 'create'])->name('register');
-    Route::post('/inscription', [RegisterController::class, 'store'])->name('register.store');
+    Route::post('/inscription', [RegisterController::class, 'store'])
+        ->middleware('throttle:5,1,register')
+        ->name('register.store');
+
+    Route::get('/connexion', [LoginController::class, 'show'])
+        ->name('login')
+        ->block(10, 10);
+
+    Route::post('/connexion', [LoginController::class, 'login'])
+        ->middleware('throttle:10,1,login')
+        ->name('login.submit')
+        ->block(30, 10);
 
     Route::get('/connexion/code', [LoginCodeController::class, 'show'])
         ->name('auth.code.show')
@@ -44,5 +54,15 @@ Route::middleware('guest:web')->group(function () {
     Route::post('/reinitialiser-mot-de-passe', [NewPasswordController::class, 'store'])
         ->middleware('throttle:5,1,password-reset-submit')
         ->name('password.update')
+        ->block(10, 10);
+});
+
+Route::middleware('auth:web')->group(function () {
+    Route::view('/dashboard', 'dashboard')
+        ->middleware(['role:voyageur,personnel,administrateur', 'cache.headers:no_store;private'])
+        ->name('dashboard');
+
+    Route::post('/deconnexion', [LoginController::class, 'logout'])
+        ->name('logout')
         ->block(10, 10);
 });
