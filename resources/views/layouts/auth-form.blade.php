@@ -6,52 +6,41 @@
     <meta name="referrer" content="no-referrer">
     <meta name="robots" content="noindex, nofollow">
     <title>@yield('title', 'AeroConnect')</title>
-    <style>
-        * { box-sizing: border-box; }
-        body {
-            margin: 0; min-height: 100vh; display: grid; place-items: center;
-            padding: 20px; background: #f1f5fb; color: #17243b;
-            font-family: Arial, sans-serif; line-height: 1.6;
-        }
-        .card {
-            width: 100%; max-width: 460px; padding: 32px;
-            background: white; border: 1px solid #dbe3ef; border-radius: 16px;
-        }
-        .brand { color: #2563eb; font-size: 22px; font-weight: bold; }
-        h1 { font-size: 25px; line-height: 1.3; }
-        label { display: block; margin: 18px 0 6px; font-weight: bold; }
-        input {
-            width: 100%; padding: 12px; border: 1px solid #64748b;
-            border-radius: 8px; font: inherit;
-        }
-        input:focus { outline: 3px solid #93c5fd; outline-offset: 2px; }
-        input[aria-invalid="true"] { border-color: #b91c1c; }
-        button {
-            width: 100%; padding: 13px; margin-top: 24px; background: #2563eb;
-            color: white; border: 0; border-radius: 8px; font: inherit;
-            font-weight: bold; cursor: pointer;
-        }
-        button:hover { background: #1d4ed8; }
-        button:focus-visible, a:focus-visible {
-            outline: 3px solid #17243b; outline-offset: 3px;
-        }
-        a { color: #1d4ed8; text-underline-offset: 3px; }
-        .help { color: #475569; font-size: 14px; }
-        .error { color: #b91c1c; margin: 6px 0; font-size: 14px; }
-        .status {
-            padding: 12px; background: #ecfdf5; border: 1px solid #86efac;
-            border-radius: 8px; color: #166534;
-        }
-        .links { margin: 20px 0 0; font-size: 14px; }
-    </style>
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body>
-    <main class="card">
-        <div class="brand">AeroConnect</div>
-        @if (session('status') && !request()->routeIs('password.request'))
-            <p class="status" role="status">{{ session('status') }}</p>
-        @endif
-        @yield('content')
+<body class="auth-page">
+    <div class="auth-background" aria-hidden="true">
+        <span class="auth-cloud auth-cloud--one"></span>
+        <span class="auth-cloud auth-cloud--two"></span>
+        <span class="auth-cloud auth-cloud--three"></span>
+    </div>
+
+    <main class="auth-shell auth-shell--@yield('card-width', 'regular')">
+        <aside class="auth-story" aria-label="Bienvenue sur AeroConnect">
+            <a class="auth-brand" href="{{ route('login') }}" aria-label="AeroConnect, accueil">
+                <svg class="auth-brand-mark" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path d="m21 3-7 18-4-7-7-4L21 3Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+                    <path d="m10 14 5-5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+                </svg>
+                <span class="auth-brand-name">AeroConnect</span>
+            </a>
+
+            <div class="auth-story-copy">
+                <h2>Votre voyage<br>commence ici.</h2>
+                <p>Retrouvez votre espace AeroConnect, en toute simplicité.</p>
+            </div>
+
+            <x-sky-scene />
+            <p class="auth-story-caption">Bienvenue à bord</p>
+        </aside>
+
+        <section class="auth-card" aria-label="Votre espace AeroConnect">
+            @if (session('success') || (session('status') && !request()->routeIs('password.request')))
+                <p class="auth-notice" role="status">{{ session('success') ?? session('status') }}</p>
+            @endif
+            @yield('content')
+        </section>
     </main>
+    @stack('scripts')
 </body>
 </html>
