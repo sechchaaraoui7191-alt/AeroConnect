@@ -1,44 +1,148 @@
-@extends('layouts.auth-form')
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Connexion — AeroConnect</title>
 
-@section('title', 'Connexion — AeroConnect')
+    <style>
+        * {
+            box-sizing: border-box;
+        }
 
-@section('content')
-    <h1 class="auth-heading">Connexion</h1>
-    <p class="auth-intro">Connectez-vous à votre compte AeroConnect.</p>
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: grid;
+            place-items: center;
+            padding: 20px;
+            background: #f1f5fb;
+            color: #17243b;
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+        }
 
-    <form class="auth-form" method="POST" action="{{ route('login.submit') }}">
-        @csrf
+        .card {
+            width: 100%;
+            max-width: 440px;
+            padding: 32px;
+            background: white;
+            border: 1px solid #dbe3ef;
+            border-radius: 16px;
+        }
 
-        <div class="auth-field">
+        .brand {
+            color: #2563eb;
+            font-size: 22px;
+            font-weight: bold;
+        }
+
+        h1 {
+            font-size: 25px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 16px;
+            border: 1px solid #64748b;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+
+        input:focus {
+            outline: 3px solid #93c5fd;
+            outline-offset: 2px;
+        }
+
+        .error {
+            color: #b91c1c;
+            font-size: 14px;
+        }
+
+        button {
+            width: 100%;
+            padding: 13px;
+            margin-top: 12px;
+            background: #2563eb;
+            color: white;
+            border: 0;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #1d4ed8;
+        }
+    </style>
+</head>
+
+<body>
+
+    <main class="card">
+
+        <div class="brand">AeroConnect</div>
+
+        <h1>Connexion</h1>
+
+        <p>Connectez-vous à votre compte AeroConnect.</p>
+
+        @if (session('success') || session('status'))
+            <p role="status">{{ session('success') ?? session('status') }}</p>
+        @endif
+
+        <form method="POST" action="{{ route('login.submit') }}">
+
+            @csrf
+
             <label for="email">Adresse email</label>
+
             <input
-                class="auth-input" type="email" id="email" name="email"
+                type="email"
+                id="email"
+                name="email"
                 value="{{ is_string(old('email')) ? old('email') : '' }}"
-                autocomplete="username" maxlength="255" required
-                aria-invalid="{{ $errors->has('email') ? 'true' : 'false' }}"
-                @if ($errors->has('email')) aria-describedby="email-error" @endif
+                autocomplete="username"
+                maxlength="255"
+                placeholder="exemple@email.com"
+                required
             >
+
             @error('email')
-                <p id="email-error" class="auth-error" role="alert">{{ $message }}</p>
+                <p class="error">{{ $message }}</p>
             @enderror
-        </div>
 
-        <div class="auth-field">
             <label for="password">Mot de passe</label>
+
             <input
-                class="auth-input" type="password" id="password" name="password"
-                autocomplete="current-password" required
-                aria-invalid="{{ $errors->has('password') ? 'true' : 'false' }}"
-                @if ($errors->has('password')) aria-describedby="password-error" @endif
+                type="password"
+                id="password"
+                name="password"
+                autocomplete="current-password"
+                placeholder="Votre mot de passe"
+                required
             >
+
             @error('password')
-                <p id="password-error" class="auth-error" role="alert">{{ $message }}</p>
+                <p class="error">{{ $message }}</p>
             @enderror
-        </div>
 
-        <button class="auth-primary" type="submit">Se connecter</button>
-    </form>
+            <button type="submit">Se connecter</button>
 
-    <p class="auth-links"><a href="{{ route('password.request') }}">Mot de passe oublié ?</a></p>
-    <p class="auth-links">Pas encore de compte ? <a href="{{ route('register') }}">S’inscrire</a></p>
-@endsection
+        </form>
+
+        <p><a href="{{ route('password.request') }}">Mot de passe oublié ?</a></p>
+        <p>Pas encore de compte ? <a href="{{ route('register') }}">S’inscrire</a></p>
+
+    </main>
+
+</body>
+</html>
