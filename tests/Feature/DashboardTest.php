@@ -130,6 +130,73 @@ class DashboardTest extends TestCase
             ->assertForbidden();
     }
 
+    public function test_json_search_requires_authentication_and_a_valid_stored_role(): void
+    {
+        $this->getJson(route('dashboard', ['search' => '1']))->assertUnauthorized();
+
+        $user = $this->user();
+        DB::table('users')->where('id', $user->id)->update(['role' => '["administrateur"]']);
+        $user->refresh();
+        $this->actingAs($user, 'web')->getJson(route('dashboard', ['search' => '1']))
+            ->assertForbidden();
+    }
+
+    public function test_json_search_returns_only_matching_flights_and_the_public_contract(): void
+    {
+        $user = $this->user();
+        config(['mail.mailers.smtp.password' => 'NeverExposeSmtpFixture!2026']);
+        $date = now()->format('Y-m-d');
+        $response = $this->actingAs($user, 'web')->getJson(route('dashboard', [
+            'search' => '1', 'origin' => 'Marrakech', 'destination' => 'Madrid', 'date' => $date,
+        ]));
+
+        $response->assertOk()
+            ->assertJsonCount(1, 'flights')
+            ->assertJsonPath('flights.0.number', 'AE204')
+            ->assertJsonPath('flights.0.origin', 'Marrakech')
+            ->assertJsonPath('flights.0.destination', 'Madrid')
+            ->assertJsonPath('date', $date)
+            ->assertJsonPath('demo', true);
+        $this->assertSame(['flights', 'date', 'demo'], array_keys($response->json()));
+        foreach ([$user->email, $user->password, 'NeverExposeAdminFixture!2026', 'NeverExposeSmtpFixture!2026'] as $privateValue) {
+            $response->assertDontSee($privateValue, false);
+        }
+        $this->assertStringContainsString('no-store', $response->headers->get('Cache-Control'));
+        $this->assertStringContainsString('private', $response->headers->get('Cache-Control'));
+        Notification::assertNothingSent();
+    }
+
+    public function test_json_search_can_return_no_matches_without_falling_back_to_the_full_catalogue(): void
+    {
+        $this->actingAs($this->user(), 'web');
+        $today = now()->format('Y-m-d');
+        $this->getJson(route('dashboard', [
+            'search' => '1', 'origin' => 'Paris', 'destination' => 'Madrid', 'date' => $today,
+        ]))->assertOk()->assertExactJson(['flights' => [], 'date' => $today, 'demo' => true]);
+
+        $tomorrow = now()->addDay()->format('Y-m-d');
+        $this->getJson(route('dashboard', [
+            'search' => '1', 'origin' => '', 'destination' => '', 'date' => $tomorrow,
+        ]))->assertOk()->assertExactJson(['flights' => [], 'date' => $tomorrow, 'demo' => true]);
+    }
+
+    public function test_json_search_rejects_invalid_city_arrays_and_dates_with_validation_errors(): void
+    {
+        $this->actingAs($this->user(), 'web');
+        foreach ([
+            ['origin' => ['Marrakech']],
+            ['destination' => ['Paris']],
+            ['date' => ['2026-12-03']],
+            ['destination' => 'Unknown city'],
+            ['date' => '2026-99-99'],
+        ] as $query) {
+            $field = array_key_first($query);
+            $this->getJson(route('dashboard', ['search' => '1', ...$query]))
+                ->assertUnprocessable()
+                ->assertJsonValidationErrors($field);
+        }
+    }
+
     private function user(): User
     {
         return User::create([

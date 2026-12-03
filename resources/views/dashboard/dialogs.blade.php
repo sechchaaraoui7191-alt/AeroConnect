@@ -1,8 +1,3 @@
-<dialog class="db-dialog" id="flight-dialog" aria-labelledby="flight-dialog-title">
-    <header class="db-dialog-header"><h2 id="flight-dialog-title">Détails du vol</h2><button class="db-dialog-close" type="button" data-close-dialog aria-label="Fermer les détails"><x-dashboard.icon name="close" /></button></header>
-    <div class="db-dialog-content" id="flight-dialog-content"></div>
-</dialog>
-
 <dialog class="db-dialog" id="terminal-dialog" aria-labelledby="terminal-dialog-title">
     <header class="db-dialog-header"><h2 id="terminal-dialog-title">Plan du terminal</h2><button class="db-dialog-close" type="button" data-close-dialog aria-label="Fermer le plan"><x-dashboard.icon name="close" /></button></header>
     <div class="db-dialog-content">
@@ -27,5 +22,5 @@
 
 <dialog class="db-dialog" id="help-dialog" aria-labelledby="help-dialog-title">
     <header class="db-dialog-header"><h2 id="help-dialog-title">Utiliser votre espace</h2><button class="db-dialog-close" type="button" data-close-dialog aria-label="Fermer l’aide"><x-dashboard.icon name="close" /></button></header>
-    <div class="db-dialog-content"><ul class="db-service-details"><li><strong>Rechercher un vol</strong><span>Choisissez le départ, l’arrivée et la date, puis cliquez sur Rechercher.</span></li><li><strong>Filtrer les départs</strong><span>Utilisez Tous, À l’heure ou Retardés pour afficher les vols souhaités.</span></li><li><strong>Garder vos favoris</strong><span>Cliquez sur l’étoile d’un vol. Vos favoris sont conservés dans ce navigateur pour votre compte.</span></li><li><strong>Consulter les détails</strong><span>Cliquez sur un numéro de vol ou sur Voir les détails.</span></li></ul></div>
+    <div class="db-dialog-content"><ul class="db-service-details"><li><strong>Rechercher un vol</strong><span>Choisissez le départ, l’arrivée et la date, puis cliquez sur Rechercher. Les résultats apparaissent sous le formulaire.</span></li><li><strong>Filtrer les résultats</strong><span>Utilisez Tous, À l’heure ou Retardés pour afficher les vols souhaités.</span></li><li><strong>Garder vos favoris</strong><span>Cliquez sur l’étoile d’un vol. Vos favoris sont conservés dans ce navigateur pour votre compte.</span></li><li><strong>Suivre un vol</strong><span>Cliquez sur Choisir pour afficher sa fiche, puis sur Retour pour retrouver les résultats.</span></li></ul></div>
 </dialog>

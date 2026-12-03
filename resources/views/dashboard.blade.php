@@ -3,7 +3,7 @@
 @section('title', 'Mon espace — AeroConnect')
 
 @section('content')
-    <main class="db-main" id="dashboard-top" data-dashboard data-user-id="{{ $user->id }}">
+    <main class="db-main" id="dashboard-top" data-dashboard data-user-id="{{ $user->id }}" data-login-url="{{ route('login') }}">
         <h1 class="db-greeting">Bonjour, {{ $user->name }}.</h1>
 
         <form class="db-search" id="flight-search" method="GET" action="{{ route('dashboard') }}" aria-label="Rechercher un vol">
@@ -35,87 +35,66 @@
                 <x-dashboard.icon name="calendar" />
                 <span><span class="db-field-caption">Date</span><input class="db-field-value" id="flight-date" name="date" type="date" value="{{ $date }}" required></span>
             </label>
-            <button class="db-primary" type="submit">Rechercher</button>
+            <button class="db-primary" type="submit" data-search-submit><span data-search-label>Rechercher</span></button>
         </form>
 
-        @if ($errors->any())
-            <p class="db-search-summary db-search-error" role="alert">{{ $errors->first() }}</p>
-        @elseif ($searchApplied)
-            <p class="db-search-summary" role="status">{{ count($flights) }} {{ count($flights) === 1 ? 'vol trouvé' : 'vols trouvés' }} pour votre recherche. <a href="{{ route('dashboard') }}">Effacer la recherche</a></p>
-        @endif
+        <div class="db-search-status">
+            <p id="flight-search-feedback" class="db-search-summary @if ($errors->any()) db-search-error @endif" data-search-feedback role="status" aria-live="polite" @if (! $errors->any() && ! $searchApplied) hidden @endif>
+                @if ($errors->any())
+                    {{ $errors->first() }}
+                @elseif ($searchApplied)
+                    {{ count($flights) }} {{ count($flights) === 1 ? 'vol trouvé' : 'vols trouvés' }} pour votre recherche.
+                @endif
+            </p>
+            <a class="db-search-signin" data-search-signin href="{{ route('login') }}" hidden>Se reconnecter</a>
+        </div>
 
         <div class="db-grid">
             <div class="db-primary-column">
-                <section class="db-panel" aria-labelledby="tracked-flight-heading">
-                    <header class="db-panel-header">
-                        <h2 class="db-section-title" id="tracked-flight-heading">Votre vol suivi</h2>
-                        <button class="db-text-button" type="button" data-flight-details="{{ $trackedFlight['id'] }}">Voir les détails <x-dashboard.icon name="arrow" /></button>
-                    </header>
+                <div class="db-flight-workspace" data-flight-workspace @if (! $searchApplied) hidden @endif>
+                    <div class="db-flip-card" data-flip-card data-side="results">
+                        <section class="db-panel db-departures-panel db-card-face db-card-front" id="departures" data-results-face aria-labelledby="departures-heading" aria-hidden="false">
+                            <header class="db-panel-header db-departure-heading">
+                                <div><h2 class="db-section-title" id="departures-heading" tabindex="-1">Résultats de recherche</h2><span class="db-flight-count" data-flight-count aria-live="polite">{{ count($flights) }} {{ count($flights) === 1 ? 'vol' : 'vols' }}</span></div>
+                                <div class="db-filters" role="group" aria-label="Filtrer par statut">
+                                    <button class="db-filter" type="button" data-status-filter="all" aria-pressed="true">Tous</button>
+                                    <button class="db-filter" type="button" data-status-filter="on_time" aria-pressed="false">À l’heure</button>
+                                    <button class="db-filter" type="button" data-status-filter="delayed" aria-pressed="false">Retardés</button>
+                                </div>
+                            </header>
 
-                    <p class="db-flight-meta"><strong class="db-flight-number">{{ $trackedFlight['number'] }}</strong><span aria-hidden="true">·</span><span>{{ $dateLabel }}</span></p>
+                            <div class="db-table-scroll" tabindex="0" role="region" aria-label="Tableau des vols">
+                                <table class="db-table">
+                                    <thead><tr><th scope="col">Vol</th><th scope="col">Destination</th><th scope="col">Départ</th><th scope="col">Porte</th><th scope="col">Statut</th><th scope="col"><span class="db-sr-only">Favoris</span></th><th scope="col"><span class="db-sr-only">Choisir un vol</span></th></tr></thead>
+                                    <tbody data-results-body>
+                                        @foreach ($flights as $flight)
+                                            @include('dashboard.flight-row', ['flight' => $flight])
+                                        @endforeach
+                                        <tr data-empty-result @if (count($flights) > 0) hidden @endif><td class="db-empty-state" colspan="7">Aucun vol trouvé pour cette recherche. Essayez une autre destination ou une autre date.</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <p class="db-demo-note">Vols de démonstration disponibles pour aujourd’hui.</p>
+                        </section>
 
-                    <div class="db-route-grid">
-                        <div class="db-route-cities">
-                            <div class="db-city-names"><span>{{ $trackedFlight['origin'] }}</span><x-dashboard.icon name="arrow" /><span>{{ $trackedFlight['destination'] }}</span></div>
-                            <div class="db-airport-codes"><span>{{ $trackedFlight['origin_code'] }}</span><span>{{ $trackedFlight['destination_code'] }}</span></div>
-                        </div>
-                        <div class="db-route-times">
-                            <time datetime="{{ $trackedFlight['departure'] }}">{{ $trackedFlight['departure'] }}</time>
-                            <span class="db-route-line" aria-hidden="true"><x-dashboard.icon name="plane" /></span>
-                            <time datetime="{{ $trackedFlight['arrival'] }}">{{ $trackedFlight['arrival'] }}</time>
-                        </div>
+                        <section class="db-panel db-selected-flight db-card-face db-card-back" data-details-face aria-labelledby="selected-flight-heading" aria-hidden="true" inert>
+                            <header class="db-panel-header">
+                                <h2 class="db-section-title" id="selected-flight-heading" data-selected-heading tabindex="-1">Votre vol suivi</h2>
+                                <button class="db-text-button db-back-button" type="button" data-return-results><x-dashboard.icon name="chevron" />Retour</button>
+                            </header>
+                            <p class="db-flight-meta"><strong class="db-flight-number" data-selected-number></strong><span aria-hidden="true">·</span><span data-selected-date></span></p>
+                            <h3 class="db-selected-route" data-selected-route></h3>
+                            <dl class="db-selected-grid" data-selected-details></dl>
+                            <p class="db-demo-note" data-selected-note>Vol d’exemple pour la présentation.</p>
+                        </section>
                     </div>
-
-                    <dl class="db-flight-facts">
-                        <div><dt><x-dashboard.icon name="terminal" />Terminal</dt><dd>{{ $trackedFlight['terminal'] }}</dd></div>
-                        <div><dt><x-dashboard.icon name="door" />Porte</dt><dd class="db-gate">{{ $trackedFlight['gate'] }}</dd></div>
-                        <div><dt><x-dashboard.icon name="users" />Embarquement à</dt><dd>{{ $trackedFlight['boarding'] }}</dd></div>
-                    </dl>
-
-                    <ol class="db-journey" aria-label="Exemple des étapes du parcours">
-                        <li data-state="complete"><span class="db-step-dot"><x-dashboard.icon name="check" /></span><span>Enregistrement</span></li>
-                        <li data-state="current" aria-current="step"><span class="db-step-dot"></span><span>Contrôle</span></li>
-                        <li data-state="upcoming"><span class="db-step-dot"></span><span>Embarquement</span></li>
-                        <li data-state="upcoming"><span class="db-step-dot"></span><span>Départ</span></li>
-                    </ol>
-                </section>
-
-                <section class="db-panel db-departures-panel" id="departures" aria-labelledby="departures-heading">
-                    <header class="db-panel-header db-departure-heading">
-                        <div><h2 class="db-section-title" id="departures-heading">Départs du jour</h2><span class="db-flight-count" data-flight-count aria-live="polite">{{ count($flights) }} {{ count($flights) === 1 ? 'vol' : 'vols' }}</span></div>
-                        <div class="db-filters" role="group" aria-label="Filtrer par statut">
-                            <button class="db-filter" type="button" data-status-filter="all" aria-pressed="true">Tous</button>
-                            <button class="db-filter" type="button" data-status-filter="on_time" aria-pressed="false">À l’heure</button>
-                            <button class="db-filter" type="button" data-status-filter="delayed" aria-pressed="false">Retardés</button>
-                        </div>
-                    </header>
-
-                    <div class="db-table-scroll" tabindex="0" role="region" aria-label="Tableau des vols">
-                        <table class="db-table">
-                            <thead><tr><th scope="col">Vol</th><th scope="col">Destination</th><th scope="col">Départ</th><th scope="col">Porte</th><th scope="col">Statut</th><th scope="col"><span class="db-sr-only">Favoris</span></th></tr></thead>
-                            <tbody>
-                                @foreach ($flights as $flight)
-                                    <tr data-flight-row data-flight-id="{{ $flight['id'] }}" data-status="{{ $flight['status'] }}">
-                                        <th scope="row"><button class="db-flight-link" type="button" data-flight-details="{{ $flight['id'] }}">{{ $flight['number'] }}</button></th>
-                                        <td>{{ $flight['destination'] }}</td>
-                                        <td><time datetime="{{ $flight['departure'] }}">{{ $flight['departure'] }}</time></td>
-                                        <td>{{ $flight['gate'] }}</td>
-                                        <td>{{ $flight['status'] === 'delayed' ? 'Retard +'.$flight['delay_minutes'].' min' : $flight['status_label'] }}</td>
-                                        <td><button class="db-favorite" type="button" data-favorite="{{ $flight['id'] }}" aria-pressed="false" aria-label="Ajouter le vol {{ $flight['number'] }} aux favoris"><x-dashboard.icon name="star" /></button></td>
-                                    </tr>
-                                @endforeach
-                                <tr data-empty-result @if (count($flights) > 0) hidden @endif><td class="db-empty-state" colspan="6">Aucun vol d’exemple ne correspond à votre recherche.</td></tr>
-                            </tbody>
-                        </table>
-                    </div>
-                    <div class="db-table-footer"><a class="db-text-button" href="{{ route('dashboard') }}#departures">Voir tous les vols <x-dashboard.icon name="arrow" /></a></div>
-                </section>
+                </div>
             </div>
 
-            <aside class="db-secondary-column" aria-label="Votre destination et les services">
+            <aside class="db-secondary-column" aria-label="Une destination et les services">
                 <figure class="db-destination-image">
                     <img src="{{ asset('images/paris-arrival.png') }}" width="640" height="360" alt="Toits de Paris avec la tour Eiffel à l’horizon." decoding="async">
-                    <figcaption>À l’arrivée · {{ $trackedFlight['destination'] }}</figcaption>
+                    <figcaption>À découvrir · Paris</figcaption>
                 </figure>
                 <section id="airport-services" aria-labelledby="services-heading">
                     <h2 class="db-services-title" id="services-heading">Vos essentiels à l’aéroport</h2>
@@ -129,6 +108,16 @@
             </aside>
         </div>
 
-        <script id="dashboard-data" type="application/json">@json(['flights' => $allFlights, 'date' => $demoDate])</script>
+        <template id="flight-row-template">@include('dashboard.flight-row', ['flight' => null])</template>
+        @php
+            $dashboardData = [
+                'flights' => $allFlights,
+                'results' => $flights,
+                'date' => $date,
+                'searchApplied' => $searchApplied,
+                'demo' => true,
+            ];
+        @endphp
+        <script id="dashboard-data" type="application/json">@json($dashboardData)</script>
     </main>
 @endsection

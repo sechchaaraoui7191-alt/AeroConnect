@@ -18,13 +18,12 @@
 
             <nav class="db-nav" aria-label="Navigation principale">
                 <a class="is-active" href="{{ route('dashboard') }}" aria-current="page">Mon espace</a>
-                <a href="#departures">Vols</a>
+                <a href="#flight-search" data-show-search>Vols</a>
                 <a href="#airport-services">Services</a>
                 <button type="button" class="db-nav-link" data-open-dialog="help-dialog">Aide</button>
             </nav>
 
             <div class="db-header-actions">
-                <button class="db-icon-button" type="button" data-focus-search aria-label="Rechercher un vol"><x-dashboard.icon name="search" /></button>
                 <div class="db-menu-wrapper">
                     <button class="db-icon-button" type="button" data-toggle-menu="notifications-menu" aria-label="Notifications" aria-expanded="false" aria-controls="notifications-menu">
                         <x-dashboard.icon name="bell" /><span class="db-unread-dot" aria-hidden="true"></span>
