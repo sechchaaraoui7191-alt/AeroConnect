@@ -92,9 +92,12 @@
             </div>
 
             <aside class="db-secondary-column" aria-label="Une destination et les services">
-                <figure class="db-destination-image">
-                    <img src="{{ asset('images/paris-arrival.png') }}" width="640" height="360" alt="Toits de Paris avec la tour Eiffel à l’horizon." decoding="async">
-                    <figcaption>À découvrir · Paris</figcaption>
+                <figure class="db-destination-image" data-destination-photo data-photo-endpoint="{{ route('destinations.photo') }}" aria-busy="false">
+                    <div class="db-destination-visual">
+                        <img data-photo-image width="960" height="540" alt="" decoding="async" referrerpolicy="no-referrer" hidden>
+                        <div class="db-destination-placeholder" data-photo-placeholder role="status" aria-live="polite">Choisissez une destination pour découvrir sa photo.</div>
+                    </div>
+                    <figcaption><span data-photo-caption>Votre prochaine destination</span><span class="db-photo-credit" data-photo-credit hidden><a data-photo-source target="_blank" rel="noopener noreferrer"></a> · <a data-photo-license target="_blank" rel="noopener noreferrer"></a></span></figcaption>
                 </figure>
                 <section id="airport-services" aria-labelledby="services-heading">
                     <h2 class="db-services-title" id="services-heading">Vos essentiels à l’aéroport</h2>

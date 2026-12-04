@@ -5,6 +5,7 @@ use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\NewPasswordController;
 use App\Http\Controllers\Auth\PasswordResetLinkController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\DestinationPhotoController;
 use App\Http\Controllers\RegisterController;
 use Illuminate\Support\Facades\Route;
 
@@ -62,6 +63,14 @@ Route::middleware('auth:web')->group(function () {
     Route::get('/dashboard', DashboardController::class)
         ->middleware(['role:voyageur,personnel,administrateur', 'cache.headers:no_store;private'])
         ->name('dashboard');
+
+    Route::get('/destinations/photo', DestinationPhotoController::class)
+        ->middleware([
+            'role:voyageur,personnel,administrateur',
+            'cache.headers:no_store;private',
+            'throttle:30,1,destination-photo',
+        ])
+        ->name('destinations.photo');
 
     Route::post('/deconnexion', [LoginController::class, 'logout'])
         ->name('logout')
