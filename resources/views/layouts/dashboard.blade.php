@@ -20,6 +20,8 @@
                 <a class="is-active" href="{{ route('dashboard') }}" aria-current="page">Mon espace</a>
                 <a href="#flight-search" data-show-search>Vols</a>
                 <a href="#airport-services">Services</a>
+                <button type="button" class="db-nav-link" data-open-dialog="avis-dialog" aria-haspopup="dialog" aria-controls="avis-dialog">Avis</button>
+                <button type="button" class="db-nav-link" data-open-dialog="posts-dialog" aria-haspopup="dialog" aria-controls="posts-dialog">Posts</button>
                 <button type="button" class="db-nav-link" data-open-dialog="help-dialog">Aide</button>
             </nav>
 
