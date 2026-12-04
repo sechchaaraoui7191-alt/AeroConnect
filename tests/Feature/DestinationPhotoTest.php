@@ -6,6 +6,7 @@ use App\Enums\UserRole;
 use App\Models\User;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Notification;
@@ -27,6 +28,8 @@ class DestinationPhotoTest extends TestCase
             'session.driver' => 'array',
             'mail.default' => 'array',
             'auth.admin_registration_code' => 'NeverExposeAdminFixture!2026',
+            'destination_photos.files' => ['Madrid' => 'Madrid ciudad.jpg'],
+            'destination_photos.photos' => [],
         ]);
         DB::purge('sqlite');
         $this->assertSame(':memory:', DB::connection()->getConfig('database'));
@@ -137,6 +140,58 @@ class DestinationPhotoTest extends TestCase
         Http::assertSentCount(1);
         parse_str(parse_url(Http::recorded()[0][0]->url(), PHP_URL_QUERY), $parameters);
         $this->assertSame('File:Madrid ciudad.jpg', $parameters['titles']);
+    }
+
+    public function test_a_new_curated_filename_refreshes_only_the_photo_cache(): void
+    {
+        config(['destination_photos.files' => ['Paris' => 'Paris monument A.jpg']]);
+        Cache::put('login-code:cooldown:fixture', 1, 60);
+        Http::fake([
+            'https://commons.wikimedia.org/w/api.php*' => function ($request) {
+                parse_str(parse_url($request->url(), PHP_URL_QUERY), $parameters);
+                $info = $this->imageInfo();
+                $info['extmetadata']['Artist']['value'] = $parameters['titles'] === 'File:Paris monument A.jpg'
+                    ? 'Photographe A' : 'Photographe B';
+                unset($info['extmetadata']['Credit']);
+
+                return Http::response([
+                    'query' => [
+                        'pages' => [
+                            ['imageinfo' => [$info]],
+                        ],
+                    ],
+                ]);
+            },
+        ]);
+
+        $this->actingAs($this->user(), 'web')->getJson($this->photoUrl())
+            ->assertOk()->assertJsonPath('photo.author', 'Photographe A');
+        $this->getJson($this->photoUrl())->assertJsonPath('photo.author', 'Photographe A');
+        Http::assertSentCount(1);
+
+        config(['destination_photos.files' => ['Paris' => 'Paris monument B.jpg']]);
+        $this->getJson($this->photoUrl())->assertOk()->assertJsonPath('photo.author', 'Photographe B');
+        Http::assertSentCount(2);
+        $this->assertSame(1, Cache::get('login-code:cooldown:fixture'));
+    }
+
+    public function test_a_configured_local_photo_returns_its_credits_without_any_upstream_call(): void
+    {
+        $photo = [
+            'url' => '/images/destinations/casablanca.jpg',
+            'alt' => 'Mosquée Hassan II à Casablanca, au bord de l’océan.',
+            'author' => 'Eka Maitri Viryani',
+            'license' => 'Licence Unsplash',
+            'license_url' => 'https://unsplash.com/license',
+            'source_url' => 'https://unsplash.com/photos/qL3_NSPo9o8',
+            'provider' => 'Unsplash',
+        ];
+        config(['destination_photos.photos' => ['Casablanca' => $photo]]);
+        Http::fake();
+
+        $this->actingAs($this->user(), 'web')->getJson(route('destinations.photo', ['destination' => 'Casablanca']))
+            ->assertOk()->assertExactJson(['city' => 'Casablanca', 'photo' => $photo]);
+        Http::assertNothingSent();
     }
 
     public function test_an_upstream_failure_returns_null_and_is_cached_only_for_five_minutes(): void

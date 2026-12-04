@@ -10,12 +10,19 @@ final class DestinationPhotoService
 {
     private const USER_AGENT = 'AeroConnect/1.0 (educational project; https://github.com/sechchaaraoui7191-alt/AeroConnect)';
 
-    // The French Madrid article currently selects a flag rather than a city photo.
-    private const FILE_OVERRIDES = ['Madrid' => 'Madrid ciudad.jpg'];
-
     public function forCity(string $city): ?array
     {
-        $key = 'destination-photo:v1:'.hash('sha256', $city);
+        $photos = config('destination_photos.photos', []);
+        $curated = is_array($photos) ? ($photos[$city] ?? null) : null;
+
+        if (is_array($curated)) {
+            return $curated;
+        }
+
+        $files = config('destination_photos.files', []);
+        $configured = is_array($files) ? ($files[$city] ?? null) : null;
+        $filename = is_string($configured) && trim($configured) !== '' ? trim($configured) : null;
+        $key = 'destination-photo:v2:'.hash('sha256', $city.'|'.($filename ?? 'auto'));
         $cached = Cache::get($key);
 
         // Wrap null so an unavailable photo can also be cached briefly.
@@ -23,16 +30,15 @@ final class DestinationPhotoService
             return $cached['photo'];
         }
 
-        $photo = $this->fetchPhoto($city);
+        $photo = $this->fetchPhoto($city, $filename);
         Cache::put($key, ['photo' => $photo], $photo === null ? now()->addMinutes(5) : now()->addDays(7));
 
         return $photo;
     }
 
-    private function fetchPhoto(string $city): ?array
+    private function fetchPhoto(string $city, ?string $filename): ?array
     {
         $page = null;
-        $filename = self::FILE_OVERRIDES[$city] ?? null;
 
         if ($filename === null) {
             $article = $this->query('https://fr.wikipedia.org/w/api.php', [

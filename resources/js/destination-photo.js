@@ -25,9 +25,10 @@ export function initDestinationPhoto(dashboard) {
     function validPhoto(photo) {
         return photo && typeof photo === 'object'
             && ['alt', 'author', 'license'].every((key) => typeof photo[key] === 'string' && photo[key].trim())
-            && allowedUrl(photo.url, ['upload.wikimedia.org', 'thumb.wikimedia.org'])
-            && allowedUrl(photo.source_url, ['commons.wikimedia.org'])
-            && allowedUrl(photo.license_url, ['creativecommons.org', 'www.creativecommons.org', 'commons.wikimedia.org']);
+            && (allowedUrl(photo.url, ['upload.wikimedia.org', 'thumb.wikimedia.org'])
+                || (typeof photo.url === 'string' && /^\/images\/destinations\/[a-z0-9-]+\.(?:jpg|png|webp)$/.test(photo.url)))
+            && allowedUrl(photo.source_url, ['commons.wikimedia.org', 'unsplash.com'])
+            && allowedUrl(photo.license_url, ['creativecommons.org', 'www.creativecommons.org', 'commons.wikimedia.org', 'unsplash.com']);
     }
 
     function finish() {
@@ -125,7 +126,8 @@ export function initDestinationPhoto(dashboard) {
                 image.hidden = false;
                 placeholder.hidden = true;
                 source.href = photo.source_url;
-                source.textContent = 'Photo : ' + photo.author + ' · Wikimedia Commons';
+                const provider = photo.provider === 'Unsplash' ? 'Unsplash' : 'Wikimedia Commons';
+                source.textContent = 'Photo : ' + photo.author + ' · ' + provider;
                 license.href = photo.license_url;
                 license.textContent = photo.license;
                 credit.hidden = false;

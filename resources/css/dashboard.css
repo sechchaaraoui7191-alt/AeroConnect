@@ -250,6 +250,7 @@ button.db-avatar { display: grid; place-items: center; border: 0; color: #fff; b
     aspect-ratio: auto;
     border-radius: 0;
     object-fit: cover;
+    object-position: center top;
     transition: opacity .18s ease;
 }
 .db-destination-image.is-loading .db-destination-visual > img { opacity: .45; }
