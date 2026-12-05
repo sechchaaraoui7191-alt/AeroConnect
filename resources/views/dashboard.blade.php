@@ -96,12 +96,7 @@
                     <div class="db-destination-visual">
                         <img data-photo-image width="1600" height="900" alt="" decoding="async" referrerpolicy="no-referrer" hidden>
                         <div class="db-destination-placeholder" data-photo-placeholder role="status" aria-live="polite">Choisissez une destination pour découvrir sa photo.</div>
-                        <details class="db-photo-credit" data-photo-credit hidden>
-                            <summary>Crédit photo</summary>
-                            <p><a data-photo-source target="_blank" rel="noopener noreferrer"></a> · <a data-photo-license target="_blank" rel="noopener noreferrer"></a></p>
-                        </details>
                     </div>
-                    <figcaption><span data-photo-caption>Votre prochaine destination</span></figcaption>
                 </figure>
                 <section id="airport-services" aria-labelledby="services-heading">
                     <h2 class="db-services-title" id="services-heading">Vos essentiels à l’aéroport</h2>

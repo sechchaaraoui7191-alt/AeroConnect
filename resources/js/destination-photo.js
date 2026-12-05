@@ -4,10 +4,6 @@ export function initDestinationPhoto(dashboard) {
 
     const image = figure.querySelector('[data-photo-image]');
     const placeholder = figure.querySelector('[data-photo-placeholder]');
-    const caption = figure.querySelector('[data-photo-caption]');
-    const credit = figure.querySelector('[data-photo-credit]');
-    const source = figure.querySelector('[data-photo-source]');
-    const license = figure.querySelector('[data-photo-license]');
     const cache = new Map();
     let version = 0;
     let controller;
@@ -42,8 +38,6 @@ export function initDestinationPhoto(dashboard) {
         image.onerror = null;
         image.hidden = true;
         image.removeAttribute('src');
-        credit.hidden = true;
-        credit.open = false;
         placeholder.hidden = false;
         placeholder.textContent = message ?? 'Photo indisponible pour ' + city + '.';
         finish();
@@ -63,10 +57,7 @@ export function initDestinationPhoto(dashboard) {
         image.onerror = null;
         image.hidden = true;
         image.removeAttribute('src');
-        credit.hidden = true;
-        credit.open = false;
         placeholder.hidden = false;
-        caption.textContent = city ? 'À découvrir · ' + city : 'Votre prochaine destination';
         if (!city) {
             unavailable('', 'Choisissez une destination pour découvrir sa photo.');
             return;
@@ -129,12 +120,6 @@ export function initDestinationPhoto(dashboard) {
                 image.alt = photo.alt;
                 image.hidden = false;
                 placeholder.hidden = true;
-                source.href = photo.source_url;
-                const author = photo.author.replace(/(?:https?:\/\/|www\.)\S+/gi, '').trim();
-                source.textContent = 'Photo : ' + author;
-                license.href = photo.license_url;
-                license.textContent = photo.license.replace(/(?:https?:\/\/|www\.)\S+/gi, '').trim();
-                credit.hidden = false;
                 pendingImage = null;
                 finish();
             };

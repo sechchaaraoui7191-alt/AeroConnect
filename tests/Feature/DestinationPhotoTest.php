@@ -201,7 +201,7 @@ class DestinationPhotoTest extends TestCase
         Http::fake();
         $this->actingAs($this->user())->get(route('dashboard'))->assertOk()
             ->assertSee('data-destination-photo', false)
-            ->assertSee('data-photo-source', false)
+            ->assertSee('data-photo-image', false)
             ->assertDontSee('upload.wikimedia.org', false)
             ->assertDontSee('unsplash.com', false);
         Http::assertNothingSent();
