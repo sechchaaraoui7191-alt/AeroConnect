@@ -43,6 +43,7 @@ export function initDestinationPhoto(dashboard) {
         image.hidden = true;
         image.removeAttribute('src');
         credit.hidden = true;
+        credit.open = false;
         placeholder.hidden = false;
         placeholder.textContent = message ?? 'Photo indisponible pour ' + city + '.';
         finish();
@@ -63,6 +64,7 @@ export function initDestinationPhoto(dashboard) {
         image.hidden = true;
         image.removeAttribute('src');
         credit.hidden = true;
+        credit.open = false;
         placeholder.hidden = false;
         caption.textContent = city ? 'À découvrir · ' + city : 'Votre prochaine destination';
         if (!city) {

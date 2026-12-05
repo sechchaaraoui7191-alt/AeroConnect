@@ -266,8 +266,12 @@ button.db-avatar { display: grid; place-items: center; border: 0; color: #fff; b
     text-align: center;
     overflow-wrap: anywhere;
 }
-.db-photo-credit { display: block; margin-top: 5px; color: #687386; font-size: 13px; line-height: 1.5; overflow-wrap: anywhere; }
-.db-page .db-photo-credit a { color: var(--db-blue); text-decoration: underline; text-underline-offset: 2px; }
+.db-photo-credit { position: absolute; right: 10px; bottom: 10px; max-width: calc(100% - 20px); color: #546078; font-size: 12px; line-height: 1.5; overflow-wrap: anywhere; }
+.db-photo-credit summary { width: fit-content; margin-left: auto; padding: 4px 9px; border: 1px solid var(--db-border); border-radius: 6px; background: rgb(255 255 255 / 95%); list-style: none; cursor: pointer; }
+.db-photo-credit summary::-webkit-details-marker { display: none; }
+.db-photo-credit summary:focus-visible { outline: 3px solid #80aaff; outline-offset: 2px; }
+.db-photo-credit p { margin: 6px 0 0; padding: 9px 12px; border: 1px solid var(--db-border); border-radius: 6px; background: #fff; box-shadow: 0 4px 16px rgb(18 35 63 / 12%); }
+.db-page .db-photo-credit a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
 .db-services-title { margin: 0 0 13px; font: 600 24px/1.25 Georgia, 'Times New Roman', serif; letter-spacing: -.45px; }
 .db-service-list { display: grid; }
 .db-service-link { width: 100%; min-height: 57px; display: flex; align-items: center; gap: 13px; padding: 13px 0; border: 0; border-bottom: 1px solid var(--db-border); background: #fff; text-align: left; color: var(--db-ink); font-size: 15px; }
