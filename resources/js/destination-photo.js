@@ -25,10 +25,11 @@ export function initDestinationPhoto(dashboard) {
     function validPhoto(photo) {
         return photo && typeof photo === 'object'
             && ['alt', 'author', 'license'].every((key) => typeof photo[key] === 'string' && photo[key].trim())
-            && (allowedUrl(photo.url, ['upload.wikimedia.org', 'thumb.wikimedia.org'])
-                || (typeof photo.url === 'string' && /^\/images\/destinations\/[a-z0-9-]+\.(?:jpg|png|webp)$/.test(photo.url)))
-            && allowedUrl(photo.source_url, ['commons.wikimedia.org', 'unsplash.com'])
-            && allowedUrl(photo.license_url, ['creativecommons.org', 'www.creativecommons.org', 'commons.wikimedia.org', 'unsplash.com']);
+            && allowedUrl(photo.url, ['upload.wikimedia.org', 'thumb.wikimedia.org'])
+            && allowedUrl(photo.source_url, ['commons.wikimedia.org'])
+            && allowedUrl(photo.license_url, ['creativecommons.org', 'www.creativecommons.org', 'commons.wikimedia.org'])
+            && Number.isInteger(photo.width) && photo.width >= 1600
+            && Number.isInteger(photo.height) && photo.height >= 900;
     }
 
     function finish() {
@@ -85,12 +86,13 @@ export function initDestinationPhoto(dashboard) {
                 pendingImage = null;
             }
             unavailable(city);
-        }, 12000);
+        }, 25000);
 
         try {
             let photo;
-            if (cache.has(city)) {
-                photo = cache.get(city);
+            const cached = cache.get(city);
+            if (cached && cached.expiresAt > Date.now()) {
+                photo = cached.photo;
             } else {
                 const url = new URL(figure.dataset.photoEndpoint, window.location.href);
                 url.searchParams.set('destination', city);
@@ -105,7 +107,7 @@ export function initDestinationPhoto(dashboard) {
                 if (current !== version) return;
                 if (data.city !== city || (data.photo !== null && !validPhoto(data.photo))) throw new Error('Invalid photo');
                 photo = data.photo;
-                cache.set(city, photo);
+                cache.set(city, { photo, expiresAt: Date.now() + (photo ? 3600000 : 60000) });
             }
             if (current !== version) return;
             if (!photo) {
@@ -126,10 +128,10 @@ export function initDestinationPhoto(dashboard) {
                 image.hidden = false;
                 placeholder.hidden = true;
                 source.href = photo.source_url;
-                const provider = photo.provider === 'Unsplash' ? 'Unsplash' : 'Wikimedia Commons';
-                source.textContent = 'Photo : ' + photo.author + ' · ' + provider;
+                const author = photo.author.replace(/(?:https?:\/\/|www\.)\S+/gi, '').trim();
+                source.textContent = 'Photo : ' + author;
                 license.href = photo.license_url;
-                license.textContent = photo.license;
+                license.textContent = photo.license.replace(/(?:https?:\/\/|www\.)\S+/gi, '').trim();
                 credit.hidden = false;
                 pendingImage = null;
                 finish();

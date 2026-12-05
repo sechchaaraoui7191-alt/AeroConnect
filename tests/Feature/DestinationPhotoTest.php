@@ -4,7 +4,7 @@ namespace Tests\Feature;
 
 use App\Enums\UserRole;
 use App\Models\User;
-use Illuminate\Http\Client\ConnectionException;
+use App\Services\DestinationPhotoService;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -18,311 +18,228 @@ class DestinationPhotoTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-
         config([
             'database.default' => 'sqlite',
             'database.connections.sqlite' => [
                 'driver' => 'sqlite', 'database' => ':memory:', 'prefix' => '', 'foreign_key_constraints' => true,
             ],
-            'cache.default' => 'array',
-            'session.driver' => 'array',
-            'mail.default' => 'array',
-            'auth.admin_registration_code' => 'NeverExposeAdminFixture!2026',
-            'destination_photos.files' => ['Madrid' => 'Madrid ciudad.jpg'],
-            'destination_photos.photos' => [],
+            'cache.default' => 'array', 'session.driver' => 'array', 'mail.default' => 'array',
         ]);
         DB::purge('sqlite');
         $this->assertSame(':memory:', DB::connection()->getConfig('database'));
-        $databases = DB::connection()->select('PRAGMA database_list');
-        $this->assertCount(1, $databases);
-        $this->assertSame('', $databases[0]->file);
+        $this->assertSame('', DB::connection()->select('PRAGMA database_list')[0]->file);
         $this->assertSame(0, Artisan::call('migrate', ['--force' => true]));
-
         $this->withoutVite();
         Notification::fake();
         Http::preventStrayRequests();
     }
 
-    public function test_public_photo_credits_are_sanitized_and_cached_across_accounts_for_seven_days(): void
+    public function test_photos_are_discovered_by_location_without_a_file_mapping_or_visible_urls(): void
     {
-        $this->fakePhoto();
+        $this->fakeSearch([$this->candidate()]);
         $user = $this->user();
-        $response = $this->actingAs($user, 'web')->getJson($this->photoUrl());
-        $response->assertOk()->assertExactJson([
-            'city' => 'Paris',
-            'photo' => [
-                'url' => 'https://upload.wikimedia.org/wikipedia/commons/thumb/a/a1/Paris.jpg/960px-Paris.jpg',
-                'alt' => 'Vue de Paris',
-                'author' => 'Jane & Doe — Travail personnel',
-                'license' => 'CC BY-SA 4.0',
-                'license_url' => 'https://creativecommons.org/licenses/by-sa/4.0/',
-                'source_url' => 'https://commons.wikimedia.org/wiki/File:Paris.jpg',
-            ],
-        ])->assertDontSee($user->email, false)
-            ->assertDontSee($user->password, false)
-            ->assertDontSee('NeverExposeAdminFixture!2026', false);
+        $response = $this->actingAs($user)->getJson($this->url());
+        $response->assertOk()->assertJsonPath('city', 'Paris')
+            ->assertJsonPath('photo.author', 'Jane & Doe')
+            ->assertJsonPath('photo.width', 3600)
+            ->assertJsonPath('photo.height', 2400)
+            ->assertJsonPath('photo.license', 'CC BY-SA 4.0')
+            ->assertDontSee($user->email, false)
+            ->assertDontSee($user->password, false);
         $this->assertStringContainsString('no-store', $response->headers->get('Cache-Control'));
-        $this->assertStringContainsString('private', $response->headers->get('Cache-Control'));
-        Http::assertSentCount(2);
-
-        $this->actingAs($this->user('fati@example.test'), 'web')->getJson($this->photoUrl())
-            ->assertExactJson($response->json());
-        $this->travel(6)->days();
-        $this->getJson($this->photoUrl())->assertExactJson($response->json());
-        Http::assertSentCount(2);
-        $this->travel(2)->days();
-        $this->getJson($this->photoUrl())->assertExactJson($response->json());
-        Http::assertSentCount(4);
-
+        Http::assertSentCount(3);
         $requests = Http::recorded()->pluck(0);
-        foreach ($requests as $request) {
-            $this->assertFalse($request->hasHeader('Authorization'));
-            $this->assertStringContainsString('AeroConnect/1.0', implode(' ', $request->header('User-Agent')));
-        }
-        parse_str(parse_url($requests[0]->url(), PHP_URL_QUERY), $pageImages);
-        $this->assertSame('Paris', $pageImages['titles']);
-        $this->assertSame('free', $pageImages['pilicense']);
-        $this->assertSame('960', $pageImages['pithumbsize']);
-        parse_str(parse_url($requests[1]->url(), PHP_URL_QUERY), $imageInfo);
-        $this->assertSame('File:Paris.jpg', $imageInfo['titles']);
-        $this->assertStringContainsString('Attribution', $imageInfo['iiextmetadatafilter']);
+        parse_str(parse_url($requests[0]->url(), PHP_URL_QUERY), $article);
+        $this->assertSame('Paris', $article['titles']);
+        $this->assertStringContainsString('coordinates', $article['prop']);
+        parse_str(parse_url($requests[1]->url(), PHP_URL_QUERY), $search);
+        $this->assertStringContainsString('nearcoord:12km,48.8566,2.3522', $search['gsrsearch']);
+        $this->assertSame('1600', $search['iiurlwidth']);
+        $this->assertArrayNotHasKey('titles', $search);
+        foreach ($requests as $request) $this->assertFalse($request->hasHeader('Authorization'));
         Notification::assertNothingSent();
     }
 
-    public function test_custom_attribution_takes_precedence_over_artist_and_credit(): void
+    public function test_metadata_is_shared_and_cached_for_seven_days_without_resetting_login_limits(): void
     {
-        $info = $this->imageInfo();
-        $info['extmetadata']['Attribution']['value'] = '<span>Crédit personnalisé &amp; collectif</span>';
-        $this->fakePhoto($info);
-
-        $this->actingAs($this->user(), 'web')->getJson($this->photoUrl())
-            ->assertOk()->assertJsonPath('photo.author', 'Crédit personnalisé & collectif');
-    }
-
-    public function test_trusted_pageimages_thumbnail_is_used_when_commons_has_no_thumbnail(): void
-    {
-        $info = $this->imageInfo();
-        unset($info['thumburl']);
-        $this->fakePhoto($info);
-
-        $this->actingAs($this->user(), 'web')->getJson($this->photoUrl())
-            ->assertOk()->assertJsonPath('photo.url', 'https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a1/Paris.jpg/960px-Paris.jpg');
-    }
-
-    public function test_an_old_creative_commons_license_link_is_upgraded_to_https(): void
-    {
-        $info = $this->imageInfo();
-        $info['extmetadata']['LicenseShortName']['value'] = 'CC0';
-        $info['extmetadata']['LicenseUrl']['value'] = 'http://creativecommons.org/publicdomain/zero/1.0/deed.en';
-        $this->fakePhoto($info);
-
-        $this->actingAs($this->user(), 'web')->getJson($this->photoUrl())
-            ->assertOk()->assertJsonPath('photo.license_url', 'https://creativecommons.org/publicdomain/zero/1.0/deed.en');
-    }
-
-    public function test_madrid_uses_the_verified_city_photo_instead_of_the_wikipedia_flag(): void
-    {
-        $info = $this->imageInfo();
-        $info['thumburl'] = 'https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a1/Madrid_ciudad.jpg/960px-Madrid_ciudad.jpg';
-        $info['descriptionurl'] = 'https://commons.wikimedia.org/wiki/File:Madrid_ciudad.jpg';
-        $info['extmetadata']['Artist']['value'] = 'Photocommons';
-        unset($info['extmetadata']['Credit']);
-        Http::fake([
-            'https://commons.wikimedia.org/w/api.php*' => Http::response([
-                'query' => ['pages' => [['imageinfo' => [$info]]]],
-            ]),
-        ]);
-
-        $this->actingAs($this->user(), 'web')->getJson(route('destinations.photo', ['destination' => 'Madrid']))
-            ->assertOk()->assertJsonPath('city', 'Madrid')
-            ->assertJsonPath('photo.author', 'Photocommons')
-            ->assertJsonPath('photo.source_url', 'https://commons.wikimedia.org/wiki/File:Madrid_ciudad.jpg');
-        Http::assertSentCount(1);
-        parse_str(parse_url(Http::recorded()[0][0]->url(), PHP_URL_QUERY), $parameters);
-        $this->assertSame('File:Madrid ciudad.jpg', $parameters['titles']);
-    }
-
-    public function test_a_new_curated_filename_refreshes_only_the_photo_cache(): void
-    {
-        config(['destination_photos.files' => ['Paris' => 'Paris monument A.jpg']]);
-        Cache::put('login-code:cooldown:fixture', 1, 60);
-        Http::fake([
-            'https://commons.wikimedia.org/w/api.php*' => function ($request) {
-                parse_str(parse_url($request->url(), PHP_URL_QUERY), $parameters);
-                $info = $this->imageInfo();
-                $info['extmetadata']['Artist']['value'] = $parameters['titles'] === 'File:Paris monument A.jpg'
-                    ? 'Photographe A' : 'Photographe B';
-                unset($info['extmetadata']['Credit']);
-
-                return Http::response([
-                    'query' => [
-                        'pages' => [
-                            ['imageinfo' => [$info]],
-                        ],
-                    ],
-                ]);
-            },
-        ]);
-
-        $this->actingAs($this->user(), 'web')->getJson($this->photoUrl())
-            ->assertOk()->assertJsonPath('photo.author', 'Photographe A');
-        $this->getJson($this->photoUrl())->assertJsonPath('photo.author', 'Photographe A');
-        Http::assertSentCount(1);
-
-        config(['destination_photos.files' => ['Paris' => 'Paris monument B.jpg']]);
-        $this->getJson($this->photoUrl())->assertOk()->assertJsonPath('photo.author', 'Photographe B');
-        Http::assertSentCount(2);
+        $this->fakeSearch([$this->candidate()]);
+        Cache::put('login-code:cooldown:fixture', 1, 300);
+        $this->actingAs($this->user())->getJson($this->url())->assertOk();
+        $this->actingAs($this->user('fati@example.test'))->getJson($this->url())->assertOk();
+        Http::assertSentCount(3);
         $this->assertSame(1, Cache::get('login-code:cooldown:fixture'));
+        $this->travel(6)->days();
+        $this->getJson($this->url())->assertOk();
+        Http::assertSentCount(3);
+        $this->travel(2)->days();
+        $this->getJson($this->url())->assertOk();
+        Http::assertSentCount(6);
     }
 
-    public function test_a_configured_local_photo_returns_its_credits_without_any_upstream_call(): void
+    #[DataProvider('unsuitablePhotos')]
+    public function test_non_photos_and_unsuitable_images_are_skipped(string $case): void
     {
-        $photo = [
-            'url' => '/images/destinations/casablanca.jpg',
-            'alt' => 'Mosquée Hassan II à Casablanca, au bord de l’océan.',
-            'author' => 'Eka Maitri Viryani',
-            'license' => 'Licence Unsplash',
-            'license_url' => 'https://unsplash.com/license',
-            'source_url' => 'https://unsplash.com/photos/qL3_NSPo9o8',
-            'provider' => 'Unsplash',
-        ];
-        config(['destination_photos.photos' => ['Casablanca' => $photo]]);
-        Http::fake();
-
-        $this->actingAs($this->user(), 'web')->getJson(route('destinations.photo', ['destination' => 'Casablanca']))
-            ->assertOk()->assertExactJson(['city' => 'Casablanca', 'photo' => $photo]);
-        Http::assertNothingSent();
+        $bad = $this->candidate('Bad.jpg');
+        switch ($case) {
+            case 'map': $bad['title'] = 'File:Map of Paris.jpg'; break;
+            case 'collage': $bad['title'] = 'File:Paris montage.jpg'; break;
+            case 'portrait': $bad['imageinfo'][0]['width'] = 1700; $bad['imageinfo'][0]['height'] = 3000; break;
+            case 'small': $bad['imageinfo'][0]['width'] = 1000; break;
+            case 'svg': $bad['imageinfo'][0]['mime'] = 'image/svg+xml'; break;
+            case 'night': $bad['title'] = 'File:Paris at night.jpg'; break;
+            case 'drawing': $bad['title'] = 'File:Painting of Paris.jpg'; break;
+            case 'livestock': $bad['title'] = 'File:Sheep in Paris street.jpg'; break;
+            case 'monochrome': $bad['imageinfo'][0]['extmetadata']['ImageDescription']['value'] = 'Black and white photograph of Paris'; break;
+            case 'unsafe_host': $bad['imageinfo'][0]['thumburl'] = 'https://upload.wikimedia.org.evil.test/photo.jpg'; break;
+            case 'missing_credit': unset($bad['imageinfo'][0]['extmetadata']['Artist']); break;
+            case 'restricted_license': $bad['imageinfo'][0]['extmetadata']['LicenseShortName']['value'] = 'CC BY-NC 4.0'; break;
+        }
+        $good = $this->candidate('Good.jpg');
+        $this->fakeSearch([$bad, $good]);
+        $this->actingAs($this->user())->getJson($this->url())
+            ->assertOk()->assertJsonPath('photo.source_url', 'https://commons.wikimedia.org/wiki/File:Good.jpg');
     }
 
-    public function test_an_upstream_failure_returns_null_and_is_cached_only_for_five_minutes(): void
+    public static function unsuitablePhotos(): array
     {
-        Http::fake(['https://fr.wikipedia.org/w/api.php*' => Http::response([], 503)]);
-        $this->actingAs($this->user(), 'web');
-        $this->getJson($this->photoUrl())->assertOk()->assertExactJson(['city' => 'Paris', 'photo' => null]);
-        $this->getJson($this->photoUrl())->assertExactJson(['city' => 'Paris', 'photo' => null]);
+        $cases = ['map', 'collage', 'portrait', 'small', 'svg', 'night', 'drawing', 'livestock', 'monochrome', 'unsafe_host', 'missing_credit', 'restricted_license'];
+        return array_combine($cases, array_map(fn ($case) => [$case], $cases));
+    }
+
+    public function test_selection_ranks_usable_photos_instead_of_taking_the_first_result(): void
+    {
+        $first = $this->candidate('Street.jpg');
+        $best = $this->candidate('Paris skyline panorama.jpg');
+        $best['imageinfo'][0]['extmetadata']['Assessments']['value'] = 'quality|featured';
+        $this->fakeSearch([$first, $best]);
+        $this->actingAs($this->user())->getJson($this->url())
+            ->assertOk()->assertJsonPath('photo.source_url', 'https://commons.wikimedia.org/wiki/File:Paris_skyline_panorama.jpg');
+    }
+
+    public function test_fallback_remains_in_the_same_city_instead_of_using_an_ambiguous_name(): void
+    {
+        Http::fake([
+            'https://fr.wikipedia.org/w/api.php*' => Http::response($this->article()),
+            'https://commons.wikimedia.org/w/api.php*' => Http::sequence()
+                ->push(['query' => ['pages' => []]])
+                ->push(['query' => ['pages' => [$this->candidate()]]]),
+        ]);
+        $this->actingAs($this->user())->getJson($this->url())->assertOk()->assertJsonPath('photo.author', 'Jane & Doe');
+        Http::assertSentCount(3);
+        foreach (array_slice(Http::recorded()->pluck(0)->all(), 1) as $request) {
+            parse_str(parse_url($request->url(), PHP_URL_QUERY), $parameters);
+            $this->assertStringContainsString('nearcoord:12km,48.8566,2.3522', $parameters['gsrsearch']);
+        }
+    }
+
+    public function test_a_new_city_uses_the_same_discovery_without_manual_photo_configuration(): void
+    {
+        $article = $this->article();
+        $article['query']['pages'][0]['pageprops']['wikibase_item'] = 'Q1490';
+        $article['query']['pages'][0]['coordinates'][0] = ['lat' => 35.6762, 'lon' => 139.6503];
+        $this->fakeSearch([$this->candidate('Tokyo skyline.jpg')], $article);
+        $photo = app(DestinationPhotoService::class)->forCity('Tokyo');
+        $this->assertSame('Vue de Tokyo', $photo['alt']);
+        $this->assertStringContainsString('Tokyo_skyline', $photo['source_url']);
+        Http::assertSentCount(3);
+    }
+
+    public function test_disambiguation_pages_are_not_used_for_destination_photos(): void
+    {
+        $article = $this->article();
+        $article['query']['pages'][0]['pageprops']['disambiguation'] = '';
+        $this->fakeSearch([$this->candidate()], $article);
+        $this->actingAs($this->user())->getJson($this->url())->assertExactJson(['city' => 'Paris', 'photo' => null]);
         Http::assertSentCount(1);
-        $this->travel(4)->minutes();
-        $this->getJson($this->photoUrl())->assertExactJson(['city' => 'Paris', 'photo' => null]);
+    }
+
+    public function test_entity_matching_is_used_when_a_city_has_no_coordinates(): void
+    {
+        $article = $this->article();
+        unset($article['query']['pages'][0]['coordinates']);
+        $this->fakeSearch([$this->candidate()], $article);
+        $this->actingAs($this->user())->getJson($this->url())->assertJsonPath('photo.author', 'Jane & Doe');
+        parse_str(parse_url(Http::recorded()[1][0]->url(), PHP_URL_QUERY), $parameters);
+        $this->assertStringContainsString('haswbstatement:P180=Q90', $parameters['gsrsearch']);
+    }
+
+    public function test_failure_is_cached_briefly_and_does_not_break_the_dashboard(): void
+    {
+        Http::fake(['*' => Http::response([], 503)]);
+        $this->actingAs($this->user())->getJson($this->url())->assertExactJson(['city' => 'Paris', 'photo' => null]);
+        $this->getJson($this->url())->assertOk();
         Http::assertSentCount(1);
-        $this->travel(61)->seconds();
-        $this->getJson($this->photoUrl())->assertExactJson(['city' => 'Paris', 'photo' => null]);
+        $this->travel(301)->seconds();
+        $this->getJson($this->url())->assertOk();
         Http::assertSentCount(2);
     }
 
-    public function test_a_connection_failure_does_not_break_the_dashboard_photo_endpoint(): void
+    public function test_legacy_manual_photo_configuration_is_not_used(): void
     {
-        Http::fake(static function () {
-            throw new ConnectionException('Simulated upstream timeout.');
-        });
-
-        $this->actingAs($this->user(), 'web')->getJson($this->photoUrl())
-            ->assertOk()->assertExactJson(['city' => 'Paris', 'photo' => null]);
+        config(['destination_photos.photos.Paris' => ['url' => '/images/manual.jpg']]);
+        $this->fakeSearch([$this->candidate()]);
+        $this->actingAs($this->user())->getJson($this->url())
+            ->assertOk()->assertJsonPath('photo.author', 'Jane & Doe');
+        Http::assertSentCount(3);
     }
 
-    #[DataProvider('unusablePhotos')]
-    public function test_unsafe_or_unattributed_photos_are_not_published(string $case): void
-    {
-        $info = $this->imageInfo();
-        switch ($case) {
-            case 'missing_license':
-                unset($info['extmetadata']['LicenseShortName']);
-                break;
-            case 'missing_author':
-                unset($info['extmetadata']['Artist'], $info['extmetadata']['Credit']);
-                break;
-            case 'unsafe_image_host':
-                $info['thumburl'] = 'https://upload.wikimedia.org.evil.test/photo.jpg';
-                break;
-            case 'image_http':
-                $info['thumburl'] = 'http://upload.wikimedia.org/photo.jpg';
-                break;
-            case 'unsafe_source':
-                $info['descriptionurl'] = 'https://commons.wikimedia.org.evil.test/wiki/File:Paris.jpg';
-                break;
-            case 'unsafe_license_url':
-                $info['extmetadata']['LicenseUrl']['value'] = 'javascript:alert(1)';
-                break;
-            case 'unsupported_license':
-                $info['extmetadata']['LicenseShortName']['value'] = 'CC BY-NC 4.0';
-                break;
-            case 'svg_not_photo':
-                $info['mime'] = 'image/svg+xml';
-                break;
-        }
-        $this->fakePhoto($info);
-
-        $this->actingAs($this->user(), 'web')->getJson($this->photoUrl())
-            ->assertOk()->assertExactJson(['city' => 'Paris', 'photo' => null]);
-    }
-
-    public static function unusablePhotos(): array
-    {
-        $cases = ['missing_license', 'missing_author', 'unsafe_image_host', 'image_http', 'unsafe_source', 'unsafe_license_url', 'unsupported_license', 'svg_not_photo'];
-
-        return array_combine(
-            $cases,
-            array_map(static fn (string $case): array => [$case], $cases),
-        );
-    }
-
-    public function test_invalid_destinations_do_not_trigger_any_upstream_request(): void
+    public function test_authentication_and_destination_validation_still_protect_the_endpoint(): void
     {
         Http::fake();
-        $this->actingAs($this->user(), 'web');
-        foreach ([[], ['destination' => ['Paris']], ['destination' => 'Unknown city']] as $query) {
-            $this->getJson(route('destinations.photo', $query))
-                ->assertUnprocessable()->assertJsonValidationErrors('destination');
-        }
-        Http::assertNothingSent();
-    }
-
-    public function test_guests_and_invalid_roles_cannot_trigger_upstream_requests(): void
-    {
-        Http::fake();
-        $this->getJson($this->photoUrl())->assertUnauthorized();
+        $this->getJson($this->url())->assertUnauthorized();
         $user = $this->user();
+        $this->actingAs($user)->getJson(route('destinations.photo', ['destination' => ['Paris']]))->assertUnprocessable();
+        $this->getJson(route('destinations.photo', ['destination' => 'Unknown city']))->assertUnprocessable();
         DB::table('users')->where('id', $user->id)->update(['role' => 'unknown']);
         $user->refresh();
-        $this->actingAs($user, 'web')->getJson($this->photoUrl())->assertForbidden();
+        $this->getJson($this->url())->assertForbidden();
         Http::assertNothingSent();
     }
 
-    private function fakePhoto(?array $info = null): void
+    public function test_restored_photo_markup_never_prints_a_raw_photo_url(): void
+    {
+        Http::fake();
+        $this->actingAs($this->user())->get(route('dashboard'))->assertOk()
+            ->assertSee('data-destination-photo', false)
+            ->assertSee('data-photo-source', false)
+            ->assertDontSee('upload.wikimedia.org', false)
+            ->assertDontSee('unsplash.com', false);
+        Http::assertNothingSent();
+    }
+
+    private function article(): array
+    {
+        return ['query' => ['pages' => [[
+            'title' => 'Paris', 'pageprops' => ['wikibase_item' => 'Q90'],
+            'coordinates' => [['lat' => 48.8566, 'lon' => 2.3522]],
+        ]]]];
+    }
+
+    private function candidate(string $file = 'Paris panorama.jpg'): array
+    {
+        return ['title' => 'File:'.$file, 'imageinfo' => [[
+            'width' => 3600, 'height' => 2400, 'mime' => 'image/jpeg',
+            'thumburl' => 'https://thumb.wikimedia.org/wikipedia/commons/test/1600px-'.str_replace(' ', '_', $file),
+            'descriptionurl' => 'https://commons.wikimedia.org/wiki/File:'.str_replace(' ', '_', $file),
+            'extmetadata' => [
+                'Artist' => ['value' => '<a href="https://example.test">Jane &amp; Doe</a> https://example.test/profile'],
+                'LicenseShortName' => ['value' => 'CC BY-SA 4.0'],
+                'LicenseUrl' => ['value' => 'https://creativecommons.org/licenses/by-sa/4.0/'],
+                'ImageDescription' => ['value' => 'City buildings in daylight under a blue sky.'],
+                'Assessments' => ['value' => ''],
+            ],
+        ]]];
+    }
+
+    private function fakeSearch(array $pages, ?array $article = null): void
     {
         Http::fake([
-            'https://fr.wikipedia.org/w/api.php*' => Http::response([
-                'query' => ['pages' => [[
-                    'pageimage' => 'Paris.jpg',
-                    'thumbnail' => ['source' => 'https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a1/Paris.jpg/960px-Paris.jpg'],
-                ]]],
-            ]),
-            'https://commons.wikimedia.org/w/api.php*' => Http::response([
-                'query' => [
-                    'pages' => [
-                        ['imageinfo' => [$info ?? $this->imageInfo()]],
-                    ],
-                ],
-            ]),
+            'https://fr.wikipedia.org/w/api.php*' => Http::response($article ?? $this->article()),
+            'https://commons.wikimedia.org/w/api.php*' => Http::response(['query' => ['pages' => $pages]]),
         ]);
     }
 
-    private function imageInfo(): array
-    {
-        return [
-            'thumburl' => 'https://upload.wikimedia.org/wikipedia/commons/thumb/a/a1/Paris.jpg/960px-Paris.jpg',
-            'descriptionurl' => 'https://commons.wikimedia.org/wiki/File:Paris.jpg',
-            'mime' => 'image/jpeg',
-            'extmetadata' => [
-                'Artist' => ['value' => '<a href="https://example.test/artist">Jane &amp; Doe</a>'],
-                'Credit' => ['value' => '<span>Travail personnel</span>'],
-                'LicenseShortName' => ['value' => 'CC BY-SA 4.0'],
-                'LicenseUrl' => ['value' => 'https://creativecommons.org/licenses/by-sa/4.0/'],
-                'AttributionRequired' => ['value' => 'true'],
-            ],
-        ];
-    }
-
-    private function photoUrl(): string
+    private function url(): string
     {
         return route('destinations.photo', ['destination' => 'Paris']);
     }

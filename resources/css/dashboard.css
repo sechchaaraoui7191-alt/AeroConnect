@@ -405,7 +405,7 @@ dialog.db-dialog::backdrop { background: rgb(17 28 48 / 35%); }
     .db-search .db-date-field { grid-column: 1 / 3; border-left: 0; padding-left: 0; }
     .db-search .db-primary { grid-column: 3; }
     .db-grid { grid-template-columns: minmax(0, 1fr); }
-    .db-secondary-column { grid-template-columns: minmax(0, 1fr); align-items: start; }
+    .db-secondary-column { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
     .db-panel-header { flex-wrap: wrap; }
     .db-selected-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }

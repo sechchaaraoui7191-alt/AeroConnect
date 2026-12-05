@@ -1,6 +1,9 @@
+import { initDestinationPhoto } from './destination-photo.js';
+
 const dashboard = document.querySelector('[data-dashboard]');
 
 if (dashboard) {
+    const updateDestinationPhoto = initDestinationPhoto(dashboard);
     const payload = JSON.parse(document.getElementById('dashboard-data').textContent);
     const flights = new Map(payload.flights.map((flight) => [flight.id, flight]));
     const storageKey = 'aeroconnect:favorites:' + dashboard.dataset.userId;
@@ -242,6 +245,7 @@ if (dashboard) {
     }
 
     function showSelectedFlight(flight) {
+        updateDestinationPhoto(flight.destination);
         dashboard.querySelector('[data-selected-number]').textContent = flight.number;
         dashboard.querySelector('[data-selected-date]').textContent = dateText(resultDate);
         dashboard.querySelector('[data-selected-route]').textContent = flight.origin + ' → ' + flight.destination;
@@ -370,8 +374,11 @@ if (dashboard) {
 
     const origin = document.getElementById('flight-origin');
     const destination = document.getElementById('flight-destination');
+    destination.addEventListener('change', () => updateDestinationPhoto(destination.value));
+    updateDestinationPhoto(destination.value);
     dashboard.querySelector('[data-swap-route]')?.addEventListener('click', () => {
         [origin.value, destination.value] = [destination.value, origin.value];
+        updateDestinationPhoto(destination.value);
         announce('Départ et arrivée inversés.');
     });
     // Optional so removing the navbar search icon cannot interrupt the dashboard script.
