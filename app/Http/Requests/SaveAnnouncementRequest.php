@@ -4,6 +4,7 @@ namespace App\Http\Requests;
 
 use App\Enums\UserRole;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Validation\Rule;
 
 class SaveAnnouncementRequest extends FormRequest
@@ -25,7 +26,11 @@ class SaveAnnouncementRequest extends FormRequest
         return [
             'title' => ['required', 'string', 'max:150'],
             'content' => [Rule::requiredIf(fn () => ! $this->hasFile('image') && (! $this->route('announcement')?->image_path || $this->boolean('remove_image'))), 'nullable', 'string', 'max:5000'],
-            'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048', 'dimensions:max_width=8000,max_height=8000'],
+            'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', static function (string $attribute, mixed $value, \Closure $fail): void {
+                if (! $value instanceof UploadedFile || @getimagesize($value->getPathname()) === false) {
+                    $fail('Choisissez une véritable image.');
+                }
+            }],
             'remove_image' => ['sometimes', 'boolean'],
             'category' => ['required', Rule::in(['information', 'services', 'travaux'])],
             'status' => ['required', Rule::in(['draft', 'published'])],
@@ -40,9 +45,7 @@ class SaveAnnouncementRequest extends FormRequest
             'content.required' => 'Ajoutez un texte ou une image à l’annonce.',
             'image.image' => 'Choisissez une véritable image.',
             'image.mimes' => 'Formats acceptés : JPG, PNG ou WebP.',
-            'image.max' => 'L’image ne doit pas dépasser 2 Mo.',
-            'image.dimensions' => 'L’image ne doit pas dépasser 8 000 pixels de largeur ou de hauteur.',
-            'image.uploaded' => 'L’envoi de l’image a échoué. Choisissez un fichier de moins de 2 Mo.',
+            'image.uploaded' => 'L’envoi de l’image a échoué. Sélectionnez à nouveau votre image.',
             'required' => 'Le champ :attribute est obligatoire.',
             'string' => 'Le champ :attribute doit être un texte.',
             'max' => 'Le champ :attribute ne doit pas dépasser :max caractères.',

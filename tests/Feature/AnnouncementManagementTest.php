@@ -51,7 +51,7 @@ class AnnouncementManagementTest extends TestCase
         $admin = $this->user(UserRole::Administrateur);
         $other = $this->user(UserRole::Voyageur);
         $this->actingAs($admin);
-        $this->get(route('dashboard'))->assertOk()->assertSee('Espace administrateur')->assertSee('Administration');
+        $this->get(route('dashboard'))->assertOk()->assertSee('Gérer les annonces')->assertSee('Annonces')->assertDontSee('Espace administrateur');
         $this->get(route('admin.announcements.create'))->assertOk()->assertSee('Créer une annonce');
         $this->post(route('admin.announcements.store'), $this->payload() + ['author_id' => $other->id])->assertRedirect(route('admin.announcements.index'));
         $announcement = Announcement::firstOrFail();
@@ -176,12 +176,19 @@ class AnnouncementManagementTest extends TestCase
         $this->post(route('admin.announcements.store'), $this->payload() + [
             'image' => UploadedFile::fake()->createWithContent('fake.png', '<?php echo "not an image";'),
         ])->assertSessionHasErrors('image');
-        $this->post(route('admin.announcements.store'), $this->payload() + [
-            'image' => $this->imageFile()->size(2049),
-        ])->assertSessionHasErrors('image');
         $this->actingAs($this->user(UserRole::Voyageur))->post(route('admin.announcements.store'), $this->payload() + ['image' => $this->imageFile()])->assertForbidden();
         $this->assertSame([], Storage::disk('local')->allFiles());
         $this->assertDatabaseCount('announcements', 0);
+    }
+
+    public function test_large_images_have_no_application_size_limit(): void
+    {
+        Storage::fake('local');
+        $this->actingAs($this->user(UserRole::Administrateur))->post(route('admin.announcements.store'),
+            array_replace($this->payload(), ['content' => null, 'image' => $this->imageFile()->size(102400)])
+        )->assertRedirect(route('admin.announcements.index'));
+        $this->assertNotEmpty(Announcement::firstOrFail()->image_path);
+        $this->get(route('admin.announcements.create'))->assertOk()->assertDontSee('2 Mo maximum')->assertDontSee('Dates dans le fuseau')->assertDontSee('db-admin-errors');
     }
 
     private function imageFile(): File

@@ -3,7 +3,7 @@
 @section('content')
 <main class="db-main db-admin-main">
     <section class="db-panel db-admin-panel db-admin-confirm">
-        <p class="db-admin-eyebrow">Administration</p><h1>Supprimer cette annonce ?</h1>
+        <p class="db-admin-eyebrow">Annonces</p><h1>Supprimer cette annonce ?</h1>
         <h2>{{ $announcement->title }}</h2>
         <p>Cette suppression est définitive. L’annonce ne sera plus visible par les voyageurs.</p>
         <form method="POST" action="{{ route('admin.announcements.destroy', $announcement) }}">

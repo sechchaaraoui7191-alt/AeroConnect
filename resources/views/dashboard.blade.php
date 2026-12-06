@@ -5,9 +5,6 @@
 @section('content')
     <main class="db-main" id="dashboard-top" data-dashboard data-user-id="{{ $user->id }}" data-login-url="{{ route('login') }}">
         <h1 class="db-greeting">Bonjour, {{ $user->name }}.</h1>
-        @can('viewAny', \App\Models\Announcement::class)
-            <div class="db-admin-banner"><span>Espace administrateur</span><a href="{{ route('admin.announcements.index') }}">Gérer les annonces →</a></div>
-        @endcan
 
         <form class="db-search" id="flight-search" method="GET" action="{{ route('dashboard') }}" aria-label="Rechercher un vol">
             <input type="hidden" name="search" value="1">

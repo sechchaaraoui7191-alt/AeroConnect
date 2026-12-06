@@ -1,9 +1,9 @@
 @extends('layouts.dashboard')
-@section('title', 'Administration — Annonces — AeroConnect')
+@section('title', 'Annonces — AeroConnect')
 @section('content')
 <main class="db-main db-admin-main">
     <header class="db-admin-heading">
-        <div><p class="db-admin-eyebrow">Administration</p><h1>Annonces de l’aéroport</h1><p>Préparez et publiez les informations destinées aux voyageurs.</p></div>
+        <div><p class="db-admin-eyebrow">Annonces</p><h1>Annonces de l’aéroport</h1><p>Préparez et publiez les informations destinées aux voyageurs.</p></div>
         <a class="db-primary db-admin-action" href="{{ route('admin.announcements.create') }}">Créer une annonce</a>
     </header>
     @if (session('success'))<p class="db-admin-success" role="status">{{ session('success') }}</p>@endif

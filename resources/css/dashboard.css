@@ -258,8 +258,8 @@ button.db-avatar { display: grid; place-items: center; border: 0; color: #fff; b
 .db-admin-form .db-admin-actions { margin-top: 24px; }
 .db-admin-form textarea:focus-visible { outline: 3px solid #80aaff; outline-offset: 3px; }
 .db-admin-success { padding: 14px 18px; border-radius: 8px; background: #edf8f0; color: #215735; }
-.db-admin-errors { padding: 12px 18px; margin-bottom: 20px; border-radius: 8px; background: #fff0ef; color: #9b241b; }
-.db-admin-errors p { margin: 0; }
+.db-admin-feedback { margin-bottom: 20px; color: var(--db-muted); font-size: 14px; }
+.db-admin-feedback p { margin: 0 0 5px; }
 .db-admin-confirm { max-width: 760px; margin: 30px auto; overflow-wrap: anywhere; }
 .db-announcements { padding: 24px; }
 .db-announcement-image { display: block; max-width: 100%; max-height: 650px; width: auto; height: auto; margin: 14px 0; border-radius: 8px; object-fit: contain; }

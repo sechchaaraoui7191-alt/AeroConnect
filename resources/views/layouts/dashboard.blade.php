@@ -21,7 +21,7 @@
                 <a href="{{ request()->routeIs('admin.*') ? route('dashboard').'#flight-search' : '#flight-search' }}" data-show-search>Vols</a>
                 <a href="{{ request()->routeIs('admin.*') ? route('dashboard').'#airport-services' : '#airport-services' }}">Services</a>
                 @can('viewAny', \App\Models\Announcement::class)
-                    <a @if (request()->routeIs('admin.*')) class="is-active" aria-current="page" @endif href="{{ route('admin.announcements.index') }}">Administration</a>
+                    <a @if (request()->routeIs('admin.*')) class="is-active" aria-current="page" @endif href="{{ route('admin.announcements.index') }}">Annonces</a>
                 @endcan
                 <button type="button" class="db-nav-link" data-open-dialog="avis-dialog" aria-haspopup="dialog" aria-controls="avis-dialog">Avis</button>
                 <button type="button" class="db-nav-link" data-open-dialog="posts-dialog" aria-haspopup="dialog" aria-controls="posts-dialog">Posts</button>
