@@ -5,9 +5,12 @@ namespace Tests\Feature;
 use App\Enums\UserRole;
 use App\Models\Announcement;
 use App\Models\User;
+use Illuminate\Http\Testing\File;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class AnnouncementManagementTest extends TestCase
@@ -122,6 +125,68 @@ class AnnouncementManagementTest extends TestCase
     private function payload(): array
     {
         return ['title' => 'Accès au terminal', 'content' => 'Le passage piéton reste ouvert.', 'category' => 'travaux', 'status' => 'draft', 'published_at' => null, 'expires_at' => null];
+    }
+
+    public function test_admin_can_upload_replace_and_delete_an_image_only_announcement(): void
+    {
+        Storage::fake('local');
+        $this->actingAs($this->user(UserRole::Administrateur));
+        $this->post(route('admin.announcements.store'), array_replace($this->payload(), [
+            'content' => '', 'image' => $this->imageFile(),
+        ]))->assertRedirect(route('admin.announcements.index'));
+        $announcement = Announcement::firstOrFail();
+        $oldPath = $announcement->image_path;
+        $this->assertNotEmpty($oldPath);
+        Storage::disk('local')->assertExists($oldPath);
+        $this->get(route('announcements.image', $announcement))->assertOk()->assertHeader('X-Content-Type-Options', 'nosniff');
+        $this->put(route('admin.announcements.update', $announcement), array_replace($this->payload(), ['content' => null]))->assertRedirect();
+        $this->assertSame($oldPath, $announcement->fresh()->image_path);
+        $this->put(route('admin.announcements.update', $announcement), array_replace($this->payload(), ['content' => null, 'remove_image' => 1]))->assertSessionHasErrors('content');
+        $this->put(route('admin.announcements.update', $announcement), array_replace($this->payload(), ['content' => null, 'image' => $this->imageFile()]))->assertRedirect();
+        $newPath = $announcement->fresh()->image_path;
+        $this->assertNotSame($oldPath, $newPath);
+        Storage::disk('local')->assertMissing($oldPath);
+        $this->delete(route('admin.announcements.destroy', $announcement))->assertRedirect();
+        Storage::disk('local')->assertMissing($newPath);
+    }
+
+    public function test_images_are_private_until_publication_and_can_be_removed_with_text(): void
+    {
+        Storage::fake('local');
+        $admin = $this->user(UserRole::Administrateur);
+        $traveler = $this->user(UserRole::Voyageur);
+        $this->actingAs($admin)->post(route('admin.announcements.store'), $this->payload() + ['image' => $this->imageFile()])->assertRedirect();
+        $announcement = Announcement::firstOrFail();
+        $path = $announcement->image_path;
+        $this->actingAs($traveler)->get(route('announcements.image', $announcement))->assertNotFound();
+        $announcement->update(['status' => 'published', 'published_at' => now()->subMinute()]);
+        $this->get(route('announcements.image', $announcement))->assertOk();
+        $this->get(route('dashboard'))->assertOk()->assertSee(route('announcements.image', $announcement), false);
+        $announcement->update(['expires_at' => now()->subSecond()]);
+        $this->get(route('announcements.image', $announcement))->assertNotFound();
+        $this->actingAs($admin)->put(route('admin.announcements.update', $announcement), $this->payload() + ['remove_image' => 1])->assertRedirect();
+        $this->assertNull($announcement->fresh()->image_path);
+        Storage::disk('local')->assertMissing($path);
+    }
+
+    public function test_invalid_uploads_and_non_admin_uploads_are_rejected(): void
+    {
+        Storage::fake('local');
+        $this->actingAs($this->user(UserRole::Administrateur));
+        $this->post(route('admin.announcements.store'), $this->payload() + [
+            'image' => UploadedFile::fake()->createWithContent('fake.png', '<?php echo "not an image";'),
+        ])->assertSessionHasErrors('image');
+        $this->post(route('admin.announcements.store'), $this->payload() + [
+            'image' => $this->imageFile()->size(2049),
+        ])->assertSessionHasErrors('image');
+        $this->actingAs($this->user(UserRole::Voyageur))->post(route('admin.announcements.store'), $this->payload() + ['image' => $this->imageFile()])->assertForbidden();
+        $this->assertSame([], Storage::disk('local')->allFiles());
+        $this->assertDatabaseCount('announcements', 0);
+    }
+
+    private function imageFile(): File
+    {
+        return UploadedFile::fake()->createWithContent('annonce.png', base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+j7XQAAAAASUVORK5CYII='));
     }
 
     private function user(UserRole $role): User

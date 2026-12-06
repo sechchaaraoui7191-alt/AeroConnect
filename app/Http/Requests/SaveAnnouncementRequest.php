@@ -24,7 +24,9 @@ class SaveAnnouncementRequest extends FormRequest
     {
         return [
             'title' => ['required', 'string', 'max:150'],
-            'content' => ['required', 'string', 'max:5000'],
+            'content' => [Rule::requiredIf(fn () => ! $this->hasFile('image') && (! $this->route('announcement')?->image_path || $this->boolean('remove_image'))), 'nullable', 'string', 'max:5000'],
+            'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048', 'dimensions:max_width=8000,max_height=8000'],
+            'remove_image' => ['sometimes', 'boolean'],
             'category' => ['required', Rule::in(['information', 'services', 'travaux'])],
             'status' => ['required', Rule::in(['draft', 'published'])],
             'published_at' => ['nullable', 'required_if:status,published', 'date'],
@@ -35,6 +37,12 @@ class SaveAnnouncementRequest extends FormRequest
     public function messages(): array
     {
         return [
+            'content.required' => 'Ajoutez un texte ou une image à l’annonce.',
+            'image.image' => 'Choisissez une véritable image.',
+            'image.mimes' => 'Formats acceptés : JPG, PNG ou WebP.',
+            'image.max' => 'L’image ne doit pas dépasser 2 Mo.',
+            'image.dimensions' => 'L’image ne doit pas dépasser 8 000 pixels de largeur ou de hauteur.',
+            'image.uploaded' => 'L’envoi de l’image a échoué. Choisissez un fichier de moins de 2 Mo.',
             'required' => 'Le champ :attribute est obligatoire.',
             'string' => 'Le champ :attribute doit être un texte.',
             'max' => 'Le champ :attribute ne doit pas dépasser :max caractères.',

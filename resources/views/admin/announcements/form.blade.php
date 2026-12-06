@@ -4,7 +4,7 @@
 <main class="db-main db-admin-main">
     <a class="db-text-button" href="{{ route('admin.announcements.index') }}">← Toutes les annonces</a>
     <header class="db-admin-heading"><div><p class="db-admin-eyebrow">Administration</p><h1>{{ $announcement->exists ? 'Modifier l’annonce' : 'Créer une annonce' }}</h1></div></header>
-    <form class="db-panel db-admin-form" method="POST" action="{{ $announcement->exists ? route('admin.announcements.update', $announcement) : route('admin.announcements.store') }}">
+    <form class="db-panel db-admin-form" method="POST" enctype="multipart/form-data" action="{{ $announcement->exists ? route('admin.announcements.update', $announcement) : route('admin.announcements.store') }}">
         @csrf
         @if ($announcement->exists) @method('PUT') @endif
         @if ($errors->any())
@@ -12,8 +12,16 @@
         @endif
         <label for="title">Titre</label>
         <input id="title" name="title" value="{{ old('title', $announcement->title) }}" maxlength="150" required>
-        <label for="content">Contenu</label>
-        <textarea id="content" name="content" rows="8" maxlength="5000" required>{{ old('content', $announcement->content) }}</textarea>
+        <label for="content">Texte (facultatif si vous ajoutez une image)</label>
+        <textarea id="content" name="content" rows="8" maxlength="5000">{{ old('content', $announcement->content) }}</textarea>
+        <label for="image">Image de l’annonce</label>
+        <input type="file" id="image" name="image" accept="image/jpeg,image/png,image/webp" aria-describedby="announcement-image-help">
+        <p id="announcement-image-help" class="db-demo-note">JPG, PNG ou WebP, 2 Mo maximum. Vous pouvez utiliser une image seule ou l’accompagner d’un texte. Après une erreur de formulaire, sélectionnez à nouveau votre fichier.</p>
+        @if ($announcement->image_path)
+            <img class="db-announcement-image" src="{{ route('announcements.image', $announcement) }}" alt="{{ $announcement->title }}">
+            <label class="db-admin-image-remove"><input type="checkbox" name="remove_image" value="1" @checked(old('remove_image'))> Retirer l’image actuelle</label>
+            <p class="db-demo-note">Choisir une nouvelle image remplace l’ancienne. Pour retirer une image sans la remplacer, conservez un texte.</p>
+        @endif
         <div class="db-admin-fields">
             <div><label for="category">Catégorie</label><select id="category" name="category" required>
                 @foreach (['information' => 'Information', 'services' => 'Services', 'travaux' => 'Travaux'] as $value => $label)

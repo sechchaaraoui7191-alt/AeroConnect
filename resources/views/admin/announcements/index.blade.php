@@ -18,7 +18,8 @@
                 <div class="db-admin-row-content">
                     <span class="db-announcement-category">{{ $state }}</span>
                     <h2>{{ $announcement->title }}</h2>
-                    <p>{{ \Illuminate\Support\Str::limit($announcement->content, 140) }}</p>
+                    <p>{{ \Illuminate\Support\Str::limit($announcement->content ?? '', 140) }}</p>
+                    @if ($announcement->image_path)<img class="db-announcement-image db-announcement-thumbnail" src="{{ route('announcements.image', $announcement) }}" alt="{{ $announcement->title }}" loading="lazy">@endif
                     <small>{{ $announcement->author?->name ?? 'Ancien compte' }} · {{ $announcement->published_at?->format('d/m/Y H:i') ?? 'Non publiée' }}</small>
                 </div>
                 <div class="db-admin-actions">

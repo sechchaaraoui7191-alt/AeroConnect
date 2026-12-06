@@ -60,6 +60,9 @@ Route::middleware('guest:web')->group(function () {
 });
 
 Route::middleware('auth:web')->group(function () {
+    Route::get('/annonces/{announcement}/image', \App\Http\Controllers\AnnouncementImageController::class)
+        ->middleware('role:voyageur,personnel,administrateur')->name('announcements.image');
+
     Route::prefix('gestion/annonces')->name('admin.announcements.')
         ->middleware(['role:administrateur', 'cache.headers:no_store;private'])
         ->controller(\App\Http\Controllers\Admin\AnnouncementController::class)->group(function () {

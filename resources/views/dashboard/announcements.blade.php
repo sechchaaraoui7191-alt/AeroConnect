@@ -28,9 +28,15 @@
                 @endif
             </div>
             <h3>{{ $announcementTitle }}</h3>
+            @if ($announcement->image_path)
+                <a href="{{ route('announcements.image', $announcement) }}" target="_blank" rel="noopener" aria-label="Agrandir l’image : {{ $announcementTitle }}">
+                    <img class="db-announcement-image" src="{{ route('announcements.image', $announcement) }}" alt="{{ $announcementTitle }}" loading="lazy">
+                </a>
+            @endif
             @can('update', $announcement)
                 <a class="db-text-button" href="{{ route('admin.announcements.edit', $announcement) }}">Modifier</a>
             @endcan
+            @if ($announcementContent !== '')
             <details class="db-announcement-reading">
                 <summary aria-label="Lire ou refermer l’annonce : {{ $announcementTitle }}">
                     <span class="db-announcement-excerpt">{{ \Illuminate\Support\Str::limit($announcementContent, 140) }}</span>
@@ -39,6 +45,7 @@
                 </summary>
                 <p class="db-announcement-content">{{ $announcementContent }}</p>
             </details>
+            @endif
         </article>
     @empty
         <p class="db-announcements-empty">Aucune annonce pour le moment.</p>
