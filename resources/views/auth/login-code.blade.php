@@ -122,8 +122,6 @@
 
             <p id="code-help" class="help">
                 Le code est valable cinq minutes après son envoi.
-                <br>Essais restants : {{ $attemptsRemaining }}.
-                <br><span id="countdown" role="timer" aria-live="off"></span>
             </p>
 
             <p id="expiration-message" class="error" role="alert" hidden>
@@ -144,10 +142,6 @@
 
     <button id="resend-button" type="submit">Renvoyer un code</button>
 
-    <p class="help">
-        Un renvoi par minute.
-        Les essais déjà utilisés sont conservés.
-    </p>
 </form>
     </main>
     <script>
@@ -156,7 +150,6 @@
         const serverNow = @json($serverNow);
         const loadedAt = performance.now();
 
-        const countdown = document.getElementById('countdown');
         const codeInput = document.getElementById('code');
         const verifyButton = document.getElementById('verify-button');
         const resendButton = document.getElementById('resend-button');
@@ -167,12 +160,6 @@
             const secondsLeft = Math.max(0, Math.ceil((expiresAt - currentTime) / 1000));
             const resendWait = Math.max(0, Math.ceil((resendAt - currentTime) / 1000));
             const expired = secondsLeft === 0;
-
-            const minutes = Math.floor(secondsLeft / 60);
-            const seconds = String(secondsLeft % 60).padStart(2, '0');
-            countdown.textContent = expired
-                ? 'Temps restant : 0:00'
-                : `Temps restant : ${minutes}:${seconds}`;
 
             codeInput.disabled = expired;
             verifyButton.disabled = expired;
