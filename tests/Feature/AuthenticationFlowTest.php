@@ -148,10 +148,10 @@ class AuthenticationFlowTest extends TestCase
         Notification::assertNothingSent();
     }
 
-    public function test_the_personnel_role_cannot_be_registered_from_the_public_form(): void
+    public function test_an_unknown_role_cannot_be_registered_from_the_public_form(): void
     {
         $this->from(route('register'))->post(route('register.store'), $this->registrationData([
-            'role' => 'personnel',
+            'role' => 'superuser',
         ]))->assertRedirect(route('register'))->assertSessionHasErrors('role');
 
         $this->assertGuest('web');

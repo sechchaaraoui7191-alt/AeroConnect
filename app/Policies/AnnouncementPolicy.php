@@ -10,7 +10,7 @@ class AnnouncementPolicy
 {
     public function viewAny(User $user): bool
     {
-        return in_array($user->role, [UserRole::Personnel, UserRole::Administrateur], true);
+        return $user->role === UserRole::Administrateur;
     }
 
     public function create(User $user): bool
@@ -20,9 +20,7 @@ class AnnouncementPolicy
 
     public function update(User $user, Announcement $announcement): bool
     {
-        return $user->role === UserRole::Administrateur
-            || ($user->role === UserRole::Personnel && $announcement->author_id !== null
-                && (int) $announcement->author_id === (int) $user->id);
+        return $this->viewAny($user);
     }
 
     public function delete(User $user, Announcement $announcement): bool

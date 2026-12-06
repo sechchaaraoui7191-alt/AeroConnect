@@ -35,7 +35,7 @@
                     class="w-full flex items-center justify-between p-4 rounded-xl border-2 border-sky-100 bg-sky-50/40 hover:border-blue-600 hover:bg-sky-50 transition-all cursor-pointer text-left">
                     <div>
                         <div class="font-bold text-blue-950 text-base">Administrateur</div>
-                        <div class="text-xs text-sky-700">Personnel de l'aéroport</div>
+                        <div class="text-xs text-sky-700">Compte administrateur</div>
                     </div>
                     <span class="text-blue-700 font-bold text-lg">→</span>
                 </button>
@@ -181,7 +181,7 @@
             document.getElementById('role-badge').textContent = isAdmin ? 'Administrateur' : 'Voyageur';
             document.getElementById('main-title').textContent = 'Inscription AeroConnect';
             document.getElementById('main-subtitle').textContent = isAdmin
-                ? 'Vérification personnel aéroportuaire'
+                ? 'Création du compte administrateur'
                 : 'Création compte voyageur';
         }
 

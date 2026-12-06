@@ -61,10 +61,10 @@ Route::middleware('guest:web')->group(function () {
 
 Route::middleware('auth:web')->group(function () {
     Route::get('/annonces/{announcement}/image', \App\Http\Controllers\AnnouncementImageController::class)
-        ->middleware('role:voyageur,personnel,administrateur')->name('announcements.image');
+        ->middleware('role:voyageur,administrateur')->name('announcements.image');
 
     Route::prefix('gestion/annonces')->name('admin.announcements.')
-        ->middleware(['role:personnel,administrateur', 'cache.headers:no_store;private'])
+        ->middleware(['role:administrateur', 'cache.headers:no_store;private'])
         ->controller(\App\Http\Controllers\Admin\AnnouncementController::class)->group(function () {
             Route::get('/', 'index')->name('index');
             Route::get('/creer', 'create')->name('create');
@@ -76,12 +76,12 @@ Route::middleware('auth:web')->group(function () {
         });
 
     Route::get('/dashboard', DashboardController::class)
-        ->middleware(['role:voyageur,personnel,administrateur', 'cache.headers:no_store;private'])
+        ->middleware(['role:voyageur,administrateur', 'cache.headers:no_store;private'])
         ->name('dashboard');
 
     Route::get('/destinations/photo', DestinationPhotoController::class)
         ->middleware([
-            'role:voyageur,personnel,administrateur',
+            'role:voyageur,administrateur',
             'cache.headers:no_store;private',
             'throttle:30,1,destination-photo',
         ])
