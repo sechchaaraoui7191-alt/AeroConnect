@@ -2,7 +2,7 @@
 
 namespace App\Http\Requests;
 
-use App\Enums\UserRole;
+use App\Models\Announcement;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Validation\Rule;
@@ -11,7 +11,9 @@ class SaveAnnouncementRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return $this->user('web')?->role === UserRole::Administrateur;
+        $announcement = $this->route('announcement');
+
+        return $this->user('web')?->can($announcement ? 'update' : 'create', $announcement ?? Announcement::class) ?? false;
     }
 
     protected function prepareForValidation(): void

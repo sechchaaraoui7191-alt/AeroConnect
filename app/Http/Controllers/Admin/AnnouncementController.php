@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\SaveAnnouncementRequest;
 use App\Models\Announcement;
@@ -20,7 +21,10 @@ class AnnouncementController extends Controller
 
         return view('admin.announcements.index', [
             'user' => $request->user('web'),
-            'announcements' => Announcement::with('author')->latest('id')->simplePaginate(10),
+            'announcements' => Announcement::with('author')
+                ->when($request->user('web')->role !== UserRole::Administrateur,
+                    fn ($query) => $query->where('author_id', $request->user('web')->id))
+                ->latest('id')->simplePaginate(10),
         ]);
     }
 

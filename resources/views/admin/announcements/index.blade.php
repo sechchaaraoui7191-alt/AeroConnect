@@ -17,14 +17,19 @@
             <article class="db-admin-row">
                 <div class="db-admin-row-content">
                     <span class="db-announcement-category">{{ $state }}</span>
+                    <span class="db-announcement-category">{{ ['information' => 'Information', 'services' => 'Services', 'travaux' => 'Travaux'][$announcement->category] ?? 'Information' }}</span>
                     <h2>{{ $announcement->title }}</h2>
                     <p>{{ \Illuminate\Support\Str::limit($announcement->content ?? '', 140) }}</p>
                     @if ($announcement->image_path)<img class="db-announcement-image db-announcement-thumbnail" src="{{ route('announcements.image', $announcement) }}" alt="{{ $announcement->title }}" loading="lazy">@endif
                     <small>{{ $announcement->author?->name ?? 'Ancien compte' }} · {{ $announcement->published_at?->format('d/m/Y H:i') ?? 'Non publiée' }}</small>
                 </div>
                 <div class="db-admin-actions">
-                    <a class="db-admin-secondary" href="{{ route('admin.announcements.edit', $announcement) }}">Modifier</a>
-                    <a class="db-admin-danger-link" href="{{ route('admin.announcements.confirm-delete', $announcement) }}">Supprimer</a>
+                    @can('update', $announcement)
+                        <a class="db-admin-secondary" href="{{ route('admin.announcements.edit', $announcement) }}">Modifier</a>
+                    @endcan
+                    @can('delete', $announcement)
+                        <a class="db-admin-danger-link" href="{{ route('admin.announcements.confirm-delete', $announcement) }}">Supprimer</a>
+                    @endcan
                 </div>
             </article>
         @empty

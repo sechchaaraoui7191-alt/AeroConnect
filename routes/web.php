@@ -64,7 +64,7 @@ Route::middleware('auth:web')->group(function () {
         ->middleware('role:voyageur,personnel,administrateur')->name('announcements.image');
 
     Route::prefix('gestion/annonces')->name('admin.announcements.')
-        ->middleware(['role:administrateur', 'cache.headers:no_store;private'])
+        ->middleware(['role:personnel,administrateur', 'cache.headers:no_store;private'])
         ->controller(\App\Http\Controllers\Admin\AnnouncementController::class)->group(function () {
             Route::get('/', 'index')->name('index');
             Route::get('/creer', 'create')->name('create');

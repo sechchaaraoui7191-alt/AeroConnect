@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Enums\UserRole;
 use App\Models\Announcement;
 use App\Models\User;
+use Database\Seeders\AnnouncementDemoSeeder;
 use Illuminate\Http\Testing\File;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Artisan;
@@ -28,11 +29,11 @@ class AnnouncementManagementTest extends TestCase
         Http::preventStrayRequests();
     }
 
-    public function test_guests_and_non_admins_cannot_manage_announcements(): void
+    public function test_guests_and_travelers_cannot_manage_announcements(): void
     {
         $this->get(route('admin.announcements.index'))->assertRedirect(route('login'));
         $announcement = Announcement::create($this->payload());
-        foreach ([UserRole::Voyageur, UserRole::Personnel] as $role) {
+        foreach ([UserRole::Voyageur] as $role) {
             $this->actingAs($this->user($role));
             $this->get(route('admin.announcements.index'))->assertForbidden();
             $this->get(route('admin.announcements.create'))->assertForbidden();
@@ -189,6 +190,81 @@ class AnnouncementManagementTest extends TestCase
         )->assertRedirect(route('admin.announcements.index'));
         $this->assertNotEmpty(Announcement::firstOrFail()->image_path);
         $this->get(route('admin.announcements.create'))->assertOk()->assertDontSee('2 Mo maximum')->assertDontSee('Dates dans le fuseau')->assertDontSee('db-admin-errors');
+    }
+
+    public function test_staff_can_manage_only_their_own_announcements(): void
+    {
+        $staff = $this->user(UserRole::Personnel);
+        $other = $this->user(UserRole::Personnel);
+        $foreign = new Announcement(array_replace($this->payload(), ['title' => 'Annonce privée autre auteur']));
+        $foreign->author()->associate($other);
+        $foreign->save();
+        $this->actingAs($staff)->get(route('admin.announcements.create'))->assertOk();
+        $this->post(route('admin.announcements.store'), array_replace($this->payload(), [
+            'title' => 'Ma propre annonce', 'author_id' => $other->id,
+        ]))->assertRedirect(route('admin.announcements.index'));
+        $own = Announcement::where('title', 'Ma propre annonce')->firstOrFail();
+        $this->assertSame($staff->id, $own->author_id);
+        $this->get(route('admin.announcements.index'))->assertOk()->assertSee('Ma propre annonce')->assertSee('Travaux')->assertDontSee('Annonce privée autre auteur');
+        $this->get(route('dashboard'))->assertOk()->assertSee('Gérer les annonces');
+        $this->get(route('admin.announcements.edit', $own))->assertOk();
+        $this->put(route('admin.announcements.update', $own), array_replace($this->payload(), [
+            'status' => 'published', 'author_id' => $other->id,
+        ]))->assertRedirect();
+        $this->assertSame($staff->id, $own->fresh()->author_id);
+        $this->assertTrue(Announcement::active()->whereKey($own->id)->exists());
+        $this->get(route('admin.announcements.edit', $foreign))->assertForbidden();
+        $this->get(route('admin.announcements.confirm-delete', $foreign))->assertForbidden();
+        $this->put(route('admin.announcements.update', $foreign), array_replace($this->payload(), ['status' => 'published', 'author_id' => $staff->id]))->assertForbidden();
+        $this->delete(route('admin.announcements.destroy', $foreign))->assertForbidden();
+        $this->assertSame('draft', $foreign->fresh()->status);
+        $this->assertSame($other->id, $foreign->fresh()->author_id);
+        $this->put(route('admin.announcements.update', $own), $this->payload())->assertRedirect();
+        $this->assertFalse(Announcement::active()->whereKey($own->id)->exists());
+        $this->get(route('admin.announcements.confirm-delete', $own))->assertOk();
+        $this->delete(route('admin.announcements.destroy', $own))->assertRedirect();
+        $this->assertDatabaseMissing('announcements', ['id' => $own->id]);
+        $this->assertDatabaseHas('announcements', ['id' => $foreign->id]);
+    }
+
+    public function test_staff_can_preview_own_draft_images_but_not_another_authors_draft(): void
+    {
+        Storage::fake('local');
+        $staff = $this->user(UserRole::Personnel);
+        $other = $this->user(UserRole::Personnel);
+        $this->actingAs($staff)->post(route('admin.announcements.store'), $this->payload() + ['image' => $this->imageFile()])->assertRedirect();
+        $own = Announcement::firstOrFail();
+        $this->get(route('announcements.image', $own))->assertOk();
+        $this->actingAs($other)->get(route('announcements.image', $own))->assertNotFound();
+        $path = $own->image_path;
+        $this->put(route('admin.announcements.update', $own), $this->payload() + ['image' => $this->imageFile()])->assertForbidden();
+        $this->assertSame($path, $own->fresh()->image_path);
+        Storage::disk('local')->assertExists($path);
+        $this->actingAs($this->user(UserRole::Administrateur))->get(route('announcements.image', $own))->assertOk();
+        $this->put(route('admin.announcements.update', $own), array_replace($this->payload(), ['status' => 'published']))->assertRedirect();
+        $this->assertSame($staff->id, $own->fresh()->author_id);
+        $this->actingAs($other)->get(route('announcements.image', $own))->assertOk();
+    }
+
+    public function test_admin_list_includes_other_authors_and_allows_deleting_their_announcements(): void
+    {
+        $staff = $this->user(UserRole::Personnel);
+        $this->actingAs($staff)->post(route('admin.announcements.store'), array_replace($this->payload(), ['title' => 'Annonce du personnel']))->assertRedirect();
+        $own = Announcement::firstOrFail();
+        $this->actingAs($this->user(UserRole::Administrateur))->get(route('admin.announcements.index'))->assertOk()->assertSee('Annonce du personnel');
+        $this->get(route('admin.announcements.edit', $own))->assertOk();
+        $this->delete(route('admin.announcements.destroy', $own))->assertRedirect();
+        $this->assertDatabaseCount('announcements', 0);
+    }
+
+    public function test_optional_demo_seeder_is_idempotent_and_does_not_replace_existing_content(): void
+    {
+        Announcement::create($this->payload());
+        $this->seed(AnnouncementDemoSeeder::class);
+        $this->seed(AnnouncementDemoSeeder::class);
+        $this->assertDatabaseCount('announcements', 4);
+        $this->assertSame(3, Announcement::active()->where('title', 'like', '[Démo]%')->count());
+        $this->assertDatabaseHas('announcements', ['title' => 'Accès au terminal', 'status' => 'draft']);
     }
 
     private function imageFile(): File
