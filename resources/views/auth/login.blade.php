@@ -117,7 +117,9 @@
             >
 
             @error('email')
-                <p class="error">{{ $message }}</p>
+                @if (! preg_match('/^Veuillez patienter [0-9]+ secondes avant de demander un code\.$/u', $message))
+                    <p class="error">{{ $message }}</p>
+                @endif
             @enderror
 
             <label for="password">Mot de passe</label>
