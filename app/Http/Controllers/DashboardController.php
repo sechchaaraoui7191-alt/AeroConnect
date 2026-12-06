@@ -53,6 +53,7 @@ class DashboardController extends Controller
         }
 
         return view('dashboard', [
+            'announcements' => \App\Models\Announcement::active()->orderByDesc('published_at')->orderByDesc('id')->limit(3)->get(),
             'allFlights' => $allFlights,
             'flights' => $flights,
             'trackedFlight' => $allFlights[0],

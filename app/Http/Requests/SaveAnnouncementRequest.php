@@ -1,0 +1,52 @@
+<?php
+
+namespace App\Http\Requests;
+
+use App\Enums\UserRole;
+use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
+
+class SaveAnnouncementRequest extends FormRequest
+{
+    public function authorize(): bool
+    {
+        return $this->user('web')?->role === UserRole::Administrateur;
+    }
+
+    protected function prepareForValidation(): void
+    {
+        if ($this->input('status') === 'published' && ! $this->filled('published_at')) {
+            $this->merge(['published_at' => now()->format('Y-m-d H:i:s')]);
+        }
+    }
+
+    public function rules(): array
+    {
+        return [
+            'title' => ['required', 'string', 'max:150'],
+            'content' => ['required', 'string', 'max:5000'],
+            'category' => ['required', Rule::in(['information', 'services', 'travaux'])],
+            'status' => ['required', Rule::in(['draft', 'published'])],
+            'published_at' => ['nullable', 'required_if:status,published', 'date'],
+            'expires_at' => ['nullable', 'date', $this->filled('published_at') ? 'after:published_at' : 'after:now'],
+        ];
+    }
+
+    public function messages(): array
+    {
+        return [
+            'required' => 'Le champ :attribute est obligatoire.',
+            'string' => 'Le champ :attribute doit être un texte.',
+            'max' => 'Le champ :attribute ne doit pas dépasser :max caractères.',
+            'in' => 'Choisissez une valeur proposée pour :attribute.',
+            'date' => 'Saisissez une date valide pour :attribute.',
+            'required_if' => 'Une date de publication est nécessaire.',
+            'expires_at.after' => 'L’expiration doit être postérieure à la publication ou, sans date de publication, à maintenant.',
+        ];
+    }
+
+    public function attributes(): array
+    {
+        return ['title' => 'titre', 'content' => 'contenu', 'category' => 'catégorie', 'status' => 'état', 'published_at' => 'publication', 'expires_at' => 'expiration'];
+    }
+}

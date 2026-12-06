@@ -60,6 +60,18 @@ Route::middleware('guest:web')->group(function () {
 });
 
 Route::middleware('auth:web')->group(function () {
+    Route::prefix('gestion/annonces')->name('admin.announcements.')
+        ->middleware(['role:administrateur', 'cache.headers:no_store;private'])
+        ->controller(\App\Http\Controllers\Admin\AnnouncementController::class)->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::get('/creer', 'create')->name('create');
+            Route::post('/', 'store')->name('store');
+            Route::get('/{announcement}/modifier', 'edit')->name('edit');
+            Route::put('/{announcement}', 'update')->name('update');
+            Route::get('/{announcement}/supprimer', 'confirmDelete')->name('confirm-delete');
+            Route::delete('/{announcement}', 'destroy')->name('destroy');
+        });
+
     Route::get('/dashboard', DashboardController::class)
         ->middleware(['role:voyageur,personnel,administrateur', 'cache.headers:no_store;private'])
         ->name('dashboard');

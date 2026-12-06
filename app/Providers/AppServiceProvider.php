@@ -22,6 +22,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        \Illuminate\Support\Facades\Gate::policy(\App\Models\Announcement::class, \App\Policies\AnnouncementPolicy::class);
+
         PasswordRule::defaults(fn () => PasswordRule::min(8)
             ->letters()
             ->mixedCase()

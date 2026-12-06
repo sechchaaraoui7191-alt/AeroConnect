@@ -1,0 +1,131 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Enums\UserRole;
+use App\Models\Announcement;
+use App\Models\User;
+use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Http;
+use Tests\TestCase;
+
+class AnnouncementManagementTest extends TestCase
+{
+    protected function setUp(): void
+    {
+        parent::setUp();
+        config(['database.default' => 'sqlite', 'database.connections.sqlite' => [
+            'driver' => 'sqlite', 'database' => ':memory:', 'prefix' => '', 'foreign_key_constraints' => true,
+        ], 'cache.default' => 'array', 'session.driver' => 'array', 'mail.default' => 'array']);
+        DB::purge('sqlite');
+        $this->assertSame('', DB::connection()->select('PRAGMA database_list')[0]->file);
+        $this->assertSame(0, Artisan::call('migrate', ['--force' => true]));
+        $this->withoutVite();
+        Http::preventStrayRequests();
+    }
+
+    public function test_guests_and_non_admins_cannot_manage_announcements(): void
+    {
+        $this->get(route('admin.announcements.index'))->assertRedirect(route('login'));
+        $announcement = Announcement::create($this->payload());
+        foreach ([UserRole::Voyageur, UserRole::Personnel] as $role) {
+            $this->actingAs($this->user($role));
+            $this->get(route('admin.announcements.index'))->assertForbidden();
+            $this->get(route('admin.announcements.create'))->assertForbidden();
+            $this->post(route('admin.announcements.store'), $this->payload())->assertForbidden();
+            $this->get(route('admin.announcements.edit', $announcement))->assertForbidden();
+            $this->put(route('admin.announcements.update', $announcement), $this->payload())->assertForbidden();
+            $this->get(route('admin.announcements.confirm-delete', $announcement))->assertForbidden();
+            $this->delete(route('admin.announcements.destroy', $announcement))->assertForbidden();
+            $this->get(route('dashboard'))->assertOk()->assertDontSee('Espace administrateur')->assertDontSee('Gérer les annonces');
+        }
+        $this->assertDatabaseCount('announcements', 1);
+    }
+
+    public function test_admin_can_create_publish_edit_and_delete_with_confirmation(): void
+    {
+        $admin = $this->user(UserRole::Administrateur);
+        $other = $this->user(UserRole::Voyageur);
+        $this->actingAs($admin);
+        $this->get(route('dashboard'))->assertOk()->assertSee('Espace administrateur')->assertSee('Administration');
+        $this->get(route('admin.announcements.create'))->assertOk()->assertSee('Créer une annonce');
+        $this->post(route('admin.announcements.store'), $this->payload() + ['author_id' => $other->id])->assertRedirect(route('admin.announcements.index'));
+        $announcement = Announcement::firstOrFail();
+        $this->assertSame($admin->id, $announcement->author_id);
+        $this->assertSame('draft', $announcement->status);
+        $this->get(route('admin.announcements.index'))->assertOk()->assertSee('Brouillon');
+        $this->get(route('admin.announcements.edit', $announcement))->assertOk()->assertSee('Modifier l’annonce');
+        $this->put(route('admin.announcements.update', $announcement), array_replace($this->payload(), ['status' => 'published', 'published_at' => '', 'author_id' => $other->id]))->assertRedirect(route('admin.announcements.index'));
+        $announcement->refresh();
+        $this->assertNotNull($announcement->published_at);
+        $this->assertSame($admin->id, $announcement->author_id);
+        $this->get(route('admin.announcements.confirm-delete', $announcement))->assertOk()->assertSee('Confirmer la suppression');
+        $this->assertDatabaseCount('announcements', 1);
+        $this->delete(route('admin.announcements.destroy', $announcement))->assertRedirect(route('admin.announcements.index'));
+        $this->assertDatabaseCount('announcements', 0);
+    }
+
+    public function test_public_dashboard_shows_only_latest_three_active_announcements_as_escaped_text(): void
+    {
+        $this->travelTo(now()->startOfSecond());
+        foreach (['draft', 'future', 'expired'] as $state) {
+            Announcement::create(array_replace($this->payload(), [
+                'title' => 'Invisible '.$state, 'status' => $state === 'draft' ? 'draft' : 'published',
+                'published_at' => $state === 'future' ? now()->addDay() : now()->subDay(),
+                'expires_at' => $state === 'expired' ? now() : null,
+            ]));
+        }
+        for ($i = 4; $i >= 1; $i--) {
+            Announcement::create(array_replace($this->payload(), [
+                'title' => 'Annonce active '.$i, 'content' => '<script>alert("annonce")</script>',
+                'status' => 'published', 'published_at' => now()->subMinutes($i),
+            ]));
+        }
+        $this->actingAs($this->user(UserRole::Voyageur))->get(route('dashboard'))->assertOk()
+            ->assertSee('Annonce active 1')->assertSee('Annonce active 3')->assertDontSee('Annonce active 4')
+            ->assertDontSee('Invisible')->assertDontSee('<script>alert("annonce")</script>', false)
+            ->assertSee('&lt;script&gt;', false);
+        $this->getJson(route('dashboard', ['search' => 1]))->assertOk()->assertJsonStructure(['flights', 'date', 'demo'])->assertJsonMissingPath('announcements');
+    }
+
+    public function test_invalid_fields_and_dates_are_rejected(): void
+    {
+        $this->actingAs($this->user(UserRole::Administrateur));
+        $this->post(route('admin.announcements.store'), [
+            'title' => str_repeat('x', 151), 'content' => '', 'status' => 'injected', 'category' => 'injected',
+            'published_at' => 'invalid', 'expires_at' => 'invalid',
+        ])->assertSessionHasErrors(['title', 'content', 'status', 'category', 'published_at', 'expires_at']);
+        $this->post(route('admin.announcements.store'), array_replace($this->payload(), [
+            'status' => 'published', 'published_at' => '2026-12-06T12:00', 'expires_at' => '2026-12-06T11:00',
+        ]))->assertSessionHasErrors('expires_at');
+        $this->assertDatabaseCount('announcements', 0);
+    }
+
+    public function test_programming_unpublishing_and_author_deletion_preserve_expected_visibility(): void
+    {
+        $admin = $this->user(UserRole::Administrateur);
+        $this->actingAs($admin);
+        $this->post(route('admin.announcements.store'), array_replace($this->payload(), [
+            'status' => 'published', 'published_at' => now()->addDay()->format('Y-m-d H:i:s'),
+        ]))->assertRedirect();
+        $announcement = Announcement::firstOrFail();
+        $this->assertSame(0, Announcement::active()->count());
+        $this->travel(2)->days();
+        $this->assertSame(1, Announcement::active()->count());
+        $this->put(route('admin.announcements.update', $announcement), $this->payload())->assertRedirect();
+        $this->assertSame(0, Announcement::active()->count());
+        $admin->delete();
+        $this->assertDatabaseHas('announcements', ['id' => $announcement->id, 'author_id' => null]);
+    }
+
+    private function payload(): array
+    {
+        return ['title' => 'Accès au terminal', 'content' => 'Le passage piéton reste ouvert.', 'category' => 'travaux', 'status' => 'draft', 'published_at' => null, 'expires_at' => null];
+    }
+
+    private function user(UserRole $role): User
+    {
+        return User::create(['name' => 'Compte '.$role->value, 'email' => uniqid().'@example.test', 'password' => 'Test!2026X', 'role' => $role]);
+    }
+}
