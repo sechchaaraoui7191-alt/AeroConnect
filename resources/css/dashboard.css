@@ -229,6 +229,21 @@ button.db-avatar { display: grid; place-items: center; border: 0; color: #fff; b
 .db-favorite.is-favorite, .db-favorite[aria-pressed='true'], .db-favorite svg.is-favorite { color: var(--db-blue); }
 .db-favorite.is-favorite svg, .db-favorite[aria-pressed='true'] svg, .db-favorite svg.is-favorite { fill: var(--db-blue); }
 .db-empty-state { margin: 0; padding: 28px 12px; color: var(--db-muted); text-align: center; font-size: 14px; white-space: normal; }
+.db-announcements { padding: 24px; }
+.db-announcement { padding: 18px 0; border-top: 1px solid var(--db-border); overflow-wrap: anywhere; }
+.db-announcement:last-child { padding-bottom: 0; }
+.db-announcement-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; color: var(--db-muted); font-size: 12px; }
+.db-announcement-category { padding: 3px 9px; border-radius: 5px; background: #eef4ff; color: #154cba; font-weight: 600; }
+.db-announcement h3 { margin: 10px 0 8px; font-size: 17px; line-height: 1.4; }
+.db-announcement-reading summary { list-style: none; cursor: pointer; }
+.db-announcement-reading summary::-webkit-details-marker { display: none; }
+.db-announcement-reading summary:focus-visible { outline: 3px solid #80aaff; outline-offset: 4px; border-radius: 4px; }
+.db-announcement-excerpt { display: block; margin-bottom: 10px; color: var(--db-muted); font-size: 14px; line-height: 1.65; }
+.db-announcement-open, .db-announcement-close { color: var(--db-blue); font-size: 14px; font-weight: 600; }
+.db-announcement-close, .db-announcement-reading[open] .db-announcement-open, .db-announcement-reading[open] .db-announcement-excerpt { display: none; }
+.db-announcement-reading[open] .db-announcement-close { display: inline; }
+.db-announcement-content { margin: 12px 0 0; font-size: 14px; line-height: 1.75; white-space: pre-wrap; }
+.db-announcements-empty { margin: 0; color: var(--db-muted); font-size: 14px; }
 .db-destination-image { width: 100%; min-width: 0; margin: 0; }
 .db-destination-image img { display: block; width: 100%; height: auto; aspect-ratio: 1.8; object-fit: cover; border-radius: 12px; }
 .db-destination-visual {

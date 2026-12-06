@@ -51,6 +51,7 @@
 
         <div class="db-grid">
             <div class="db-primary-column">
+                @include('dashboard.announcements')
                 <div class="db-flight-workspace" data-flight-workspace @if (! $searchApplied) hidden @endif>
                     <div class="db-flip-card" data-flip-card data-side="results">
                         <section class="db-panel db-departures-panel db-card-face db-card-front" id="departures" data-results-face aria-labelledby="departures-heading" aria-hidden="false">
