@@ -25,7 +25,6 @@ if (dashboard) {
 
     let resultFlights = payload.results;
     let resultDate = payload.date;
-    let statusFilter = 'all';
     let selectedTrigger = null;
     let requestVersion = 0;
     let requestController;
@@ -235,50 +234,13 @@ if (dashboard) {
     // FILTERS
     // --------------------------------------------------
 
-    function applyStatusFilter() {
-        let visible = 0;
-
-        const rows = [...resultsBody.querySelectorAll('[data-flight-row]')];
-
-        rows.forEach((row) => {
-            row.hidden = statusFilter !== 'all' &&
-                row.dataset.status !== statusFilter;
-
-            if (!row.hidden) visible++;
-        });
-
-        dashboard.querySelectorAll('[data-status-filter]').forEach((button) => {
-            button.setAttribute(
-                'aria-pressed',
-                String(button.dataset.statusFilter === statusFilter)
-            );
-        });
-
-        emptyRow.hidden = visible > 0;
-
-        emptyRow.firstElementChild.textContent = rows.length === 0
-            ? 'Aucun vol trouvé pour cette recherche. Essayez une autre destination ou une autre date.'
-            : 'Aucun vol ne correspond à ce statut.';
-
-        flightCount.textContent = visible + (visible === 1 ? ' vol' : ' vols');
-
+    function updateResultCount() {
+        const total = resultFlights.length;
+        emptyRow.hidden = total > 0;
+        emptyRow.firstElementChild.textContent = 'Aucun vol trouvé pour cette recherche. Essayez une autre destination ou une autre date.';
+        flightCount.textContent = total + (total === 1 ? ' vol' : ' vols');
         updateCardHeight();
     }
-
-    dashboard.querySelectorAll('[data-status-filter]').forEach((button) => {
-        button.addEventListener('click', () => {
-            statusFilter = button.dataset.statusFilter;
-            applyStatusFilter();
-        });
-    });
-
-    function statusText(flight) {
-        return flight.status === 'delayed' &&
-            Number(flight.delay_minutes) > 0
-            ? 'Retard +' + flight.delay_minutes + ' min'
-            : flight.status_label;
-    }
-
     // --------------------------------------------------
     // RENDER FLIGHT RESULTS
     // --------------------------------------------------
@@ -290,14 +252,12 @@ if (dashboard) {
             const row = rowTemplate.content.firstElementChild.cloneNode(true);
 
             row.dataset.flightId = flight.id;
-            row.dataset.status = flight.status;
 
             for (const [cell, value] of Object.entries({
                 number: flight.number,
                 destination: flight.destination,
                 departure: flight.departure,
                 gate: flight.gate ?? 'Non renseignée',
-                status: statusText(flight),
             })) {
                 row.querySelector('[data-cell="' + cell + '"]').textContent = value;
             }
@@ -327,9 +287,7 @@ if (dashboard) {
 
         resultsBody.replaceChildren(...rows, emptyRow);
 
-        statusFilter = 'all';
-
-        applyStatusFilter();
+        updateResultCount();
         renderFavorites();
     }
 
@@ -411,7 +369,6 @@ if (dashboard) {
             ['Terminal', flight.terminal ?? 'Non renseigné'],
             ['Porte', flight.gate ?? 'Non renseignée'],
             ['Embarquement', flight.boarding ?? 'Non renseigné'],
-            ['Statut', statusText(flight)],
         ].map(([label, value]) => {
             const group = document.createElement('div');
             const term = document.createElement('dt');
@@ -436,7 +393,7 @@ if (dashboard) {
 
     function searchMessage(message, error = false, needsSignIn = false) {
         searchFeedback.textContent = message;
-        searchFeedback.hidden = false;
+        searchFeedback.hidden = message === '';
 
         searchFeedback.classList.toggle('db-search-error', error);
         searchFeedback.setAttribute('role', error ? 'alert' : 'status');
@@ -505,8 +462,6 @@ if (dashboard) {
                 'destination',
                 'departure',
                 'arrival',
-                'status',
-                'status_label',
             ].every((key) =>
                 typeof flight[key] === 'string' && flight[key].length > 0
             );
@@ -963,7 +918,7 @@ function showLoading() {
 
             searchMessage(
                 total === 0
-                    ? 'Aucun vol trouvé pour cette recherche.'
+                    ? ''
                     : total + (total === 1 ? ' vol trouvé.' : ' vols trouvés.')
             );
 

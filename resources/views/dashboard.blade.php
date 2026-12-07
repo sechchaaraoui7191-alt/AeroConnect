@@ -140,7 +140,7 @@
                 data-search-feedback
                 role="status"
                 aria-live="polite"
-                @if (! $errors->any() && ! $searchApplied) hidden @endif
+                @if (! $errors->any() && (! $searchApplied || count($flights) === 0)) hidden @endif
             >
                 @if ($errors->any())
                     {{ $errors->first() }}
@@ -203,39 +203,6 @@
                                         {{ count($flights) === 1 ? 'vol' : 'vols' }}
                                     </span>
                                 </div>
-
-                                <div
-                                    class="db-filters"
-                                    role="group"
-                                    aria-label="Filtrer par statut"
-                                >
-                                    <button
-                                        class="db-filter"
-                                        type="button"
-                                        data-status-filter="all"
-                                        aria-pressed="true"
-                                    >
-                                        Tous
-                                    </button>
-
-                                    <button
-                                        class="db-filter"
-                                        type="button"
-                                        data-status-filter="on_time"
-                                        aria-pressed="false"
-                                    >
-                                        À l’heure
-                                    </button>
-
-                                    <button
-                                        class="db-filter"
-                                        type="button"
-                                        data-status-filter="delayed"
-                                        aria-pressed="false"
-                                    >
-                                        Retardés
-                                    </button>
-                                </div>
                             </header>
 
                             <div
@@ -251,7 +218,6 @@
                                             <th scope="col">Destination</th>
                                             <th scope="col">Départ</th>
                                             <th scope="col">Porte</th>
-                                            <th scope="col">Statut</th>
                                             <th scope="col">
                                                 <span class="db-sr-only">Favoris</span>
                                             </th>
@@ -270,7 +236,7 @@
                                             data-empty-result
                                             @if (count($flights) > 0) hidden @endif
                                         >
-                                            <td class="db-empty-state" colspan="7">
+                                            <td class="db-empty-state" colspan="6" aria-live="polite">
                                                 Aucun vol trouvé pour cette recherche.
                                                 Essayez une autre destination ou une autre date.
                                             </td>
