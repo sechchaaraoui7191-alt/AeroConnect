@@ -2,69 +2,189 @@
 
 namespace App\Http\Controllers;
 
-use App\Support\DemoFlightCatalog;
+use App\Models\Announcement;
+use App\Services\FlightSearchService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
-use Illuminate\Validation\Rule;
+use RuntimeException;
 
 class DashboardController extends Controller
 {
-    public function __invoke(Request $request): View|JsonResponse
-    {
-        $airports = DemoFlightCatalog::airports();
-        $cities = array_column($airports, 'city');
+    public function __invoke(
+        Request $request,
+        FlightSearchService $flightSearch
+    ): View|JsonResponse {
+        $searchApplied = $request->query('search') === '1';
+
         $validated = $request->validate([
-            'origin' => ['nullable', 'string', Rule::in($cities)],
-            'destination' => ['nullable', 'string', Rule::in($cities)],
-            'date' => ['nullable', 'string', 'date_format:Y-m-d'],
+            'origin' => [
+                $searchApplied ? 'required' : 'nullable',
+                'string',
+                'regex:/^[A-Z]{3}$/',
+            ],
+            'destination' => [
+                $searchApplied ? 'required' : 'nullable',
+                'string',
+                'regex:/^[A-Z]{3}$/',
+            ],
+            'origin_label' => [
+                $searchApplied ? 'required' : 'nullable',
+                'string',
+                'max:100',
+            ],
+            'destination_label' => [
+                $searchApplied ? 'required' : 'nullable',
+                'string',
+                'max:100',
+            ],
+            'date' => [
+                $searchApplied ? 'required' : 'nullable',
+                'date_format:Y-m-d',
+            ],
         ], [
-            'origin.string' => 'Choisissez une ville de départ valide.',
-            'origin.in' => 'Choisissez une ville de départ proposée dans la liste.',
-            'destination.string' => 'Choisissez une ville d’arrivée valide.',
-            'destination.in' => 'Choisissez une ville d’arrivée proposée dans la liste.',
-            'date.string' => 'Choisissez une date valide.',
-            'date.date_format' => 'Choisissez une date valide au format AAAA-MM-JJ.',
+            'origin.required' => 'Choisissez un aeroport de depart.',
+            'origin.regex' => 'Code aeroport de depart invalide.',
+            'destination.required' => 'Choisissez un aeroport d arrivee.',
+            'destination.regex' => 'Code aeroport d arrivee invalide.',
+            'origin_label.required' => 'Choisissez un aeroport de depart.',
+            'destination_label.required' => 'Choisissez un aeroport d arrivee.',
+            'date.required' => 'Choisissez une date.',
+            'date.date_format' => 'Choisissez une date valide.',
         ]);
 
-        $demoDate = now()->format('Y-m-d');
-        $origin = array_key_exists('origin', $validated) ? ($validated['origin'] ?? '') : 'Marrakech';
-        $destination = array_key_exists('destination', $validated) ? ($validated['destination'] ?? '') : 'Paris';
-        $date = $validated['date'] ?? $demoDate;
-        $searchApplied = $request->query('search') === '1';
-        $allFlights = DemoFlightCatalog::all();
-        $flights = $allFlights;
+        $origin = $validated['origin_label'] ?? '';
+        $destination = $validated['destination_label'] ?? '';
 
-        if ($searchApplied) {
-            $flights = $date !== $demoDate ? [] : array_values(array_filter(
-                $allFlights,
-                static fn (array $flight): bool => ($origin === '' || $flight['origin'] === $origin)
-                    && ($destination === '' || $flight['destination'] === $destination),
-            ));
-        }
+        $originCode = $validated['origin'] ?? '';
+        $destinationCode = $validated['destination'] ?? '';
 
-        if ($request->wantsJson()) {
-            return response()->json([
-                'flights' => $flights,
+        $date = $validated['date'] ?? now()->toDateString();
+
+        $announcements = Announcement::active()
+            ->orderByDesc('published_at')
+            ->orderByDesc('id')
+            ->limit(3)
+            ->get();
+
+        // Premiere ouverture : aucune donnee de demonstration.
+        if (! $searchApplied) {
+            return view('dashboard', [
+                'announcements' => $announcements,
+                'allFlights' => [],
+                'flights' => [],
+                'trackedFlight' => null,
+                'origin' => $origin,
+                'destination' => $destination,
+                'originCode' => $originCode,
+                'destinationCode' => $destinationCode,
                 'date' => $date,
-                'demo' => true,
+                'dateLabel' => Carbon::parse($date)
+                    ->locale('fr')
+                    ->translatedFormat('d M'),
+                'searchApplied' => false,
+                'user' => $request->user('web'),
             ]);
         }
 
-        return view('dashboard', [
-            'announcements' => \App\Models\Announcement::active()->orderByDesc('published_at')->orderByDesc('id')->limit(3)->get(),
-            'allFlights' => $allFlights,
-            'flights' => $flights,
-            'trackedFlight' => $allFlights[0],
-            'airports' => $airports,
-            'origin' => $origin,
-            'destination' => $destination,
-            'date' => $date,
-            'dateLabel' => Carbon::createFromFormat('!Y-m-d', $demoDate)->locale('fr')->translatedFormat('d M'),
-            'searchApplied' => $searchApplied,
-            'user' => $request->user('web'),
-            'demoDate' => $demoDate,
-        ]);
+        try {
+            // Recherche des vols reels avec Ignav.
+            $result = $flightSearch->searchOneWay(
+                $originCode,
+                $destinationCode,
+                $date
+            );
+
+            $flights = $this->normalizeFlights(
+                $result['itineraries'],
+                $origin,
+                $destination,
+                $date
+            );
+
+            if ($request->wantsJson()) {
+                 return response()->json([
+                    'flights' => $flights,
+                    'date' => $date,
+                ]);
+            }
+
+            return view('dashboard', [
+                'announcements' => $announcements,
+                'allFlights' => $flights,
+                'flights' => $flights,
+                'trackedFlight' => null,
+                'origin' => $origin,
+                'destination' => $destination,
+                'originCode' => $originCode,
+                'destinationCode' => $destinationCode,
+                'date' => $date,
+                'dateLabel' => Carbon::parse($date)
+                    ->locale('fr')
+                    ->translatedFormat('d M'),
+                'searchApplied' => true,
+                'user' => $request->user('web'),
+            ]);
+        } catch (RuntimeException $exception) {
+            report($exception);
+
+            return response()->json([
+                'message' => 'Impossible de recuperer les vols pour le moment.',
+            ], 502);
+        }
+    }
+
+    private function normalizeFlights(
+        array $itineraries,
+        string $origin,
+        string $destination,
+        string $date
+    ): array {
+        $flights = [];
+
+        foreach ($itineraries as $index => $itinerary) {
+            $segments = $itinerary['outbound']['segments'] ?? [];
+
+            if (empty($segments)) {
+                continue;
+            }
+
+            $firstSegment = $segments[0];
+            $lastSegment = $segments[count($segments) - 1];
+
+            $departureDateTime = $firstSegment['departure_time_local'] ?? '';
+            $arrivalDateTime = $lastSegment['arrival_time_local'] ?? '';
+
+            if ($departureDateTime === '' || $arrivalDateTime === '') {
+                continue;
+            }
+
+            $carrierCode = $firstSegment['marketing_carrier_code'] ?? '';
+            $flightNumber = $firstSegment['flight_number'] ?? '';
+
+            $price = $itinerary['price'] ?? [];
+
+            $flights[] = [
+                'id' => (string) ($itinerary['ignav_id'] ?? 'ignav-' . $index),
+                'number' => trim($carrierCode . ' ' . $flightNumber),
+                'origin' => $origin,
+                'destination' => $destination,
+                'date' => $date,
+                'departure' => substr($departureDateTime, 11, 5),
+                'arrival' => substr($arrivalDateTime, 11, 5),
+                'duration_minutes' => (int) ($itinerary['outbound']['duration_minutes'] ?? 0),
+                'price' => (float) ($price['amount'] ?? 0),
+                'currency' => $price['currency'] ?? 'MAD',
+                'gate' => '',
+                'terminal' => '',
+                'boarding' => '',
+                'status' => 'unknown',
+                'status_label' => 'Statut non communique',
+                'delay_minutes' => 0,
+            ];
+        }
+
+        return $flights;
     }
 }

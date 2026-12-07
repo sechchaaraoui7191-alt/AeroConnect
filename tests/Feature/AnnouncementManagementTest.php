@@ -90,8 +90,26 @@ class AnnouncementManagementTest extends TestCase
             ->assertSee('Annonce active 1')->assertSee('Annonce active 3')->assertDontSee('Annonce active 4')
             ->assertDontSee('Invisible')->assertDontSee('<script>alert("annonce")</script>', false)
             ->assertSee('&lt;script&gt;', false);
-        $this->getJson(route('dashboard', ['search' => 1]))->assertOk()->assertJsonStructure(['flights', 'date', 'demo'])->assertJsonMissingPath('announcements');
-    }
+        Http::fake([
+    'https://ignav.com/api/fares/one-way' => Http::response([
+        'itineraries' => [],
+    ]),
+]);
+
+$date = now()->format('Y-m-d');
+
+$this->getJson(route('dashboard', [
+    'search' => 1,
+    'origin' => 'CMN',
+    'destination' => 'MAD',
+    'origin_label' => 'Casablanca Mohammed V',
+    'destination_label' => 'Madrid Barajas',
+    'date' => $date,
+]))
+    ->assertOk()
+    ->assertJsonStructure(['flights', 'date'])
+    ->assertJsonMissingPath('announcements')
+    ->assertJsonMissingPath('demo');    }
 
     public function test_invalid_fields_and_dates_are_rejected(): void
     {

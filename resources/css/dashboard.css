@@ -108,7 +108,75 @@ button.db-avatar { display: grid; place-items: center; border: 0; color: #fff; b
     border-radius: 12px;
     background: #fff;
 }
-.db-search-field { min-width: 0; display: flex; align-items: center; gap: 13px; }
+
+/* Airport autocomplete */
+.db-search-field {
+    position: relative;
+}
+
+.db-autocomplete {
+    position: relative;
+    display: block;
+    flex: 1;
+    min-width: 0;
+}
+
+.db-airport-suggestions {
+    position: absolute;
+    top: calc(100% + 12px);
+    left: -8px;
+    right: -8px;
+    z-index: 1000;
+    max-height: 280px;
+    overflow-y: auto;
+    margin: 0;
+    padding: 6px;
+    list-style: none;
+    background: #fff;
+    border: 1px solid var(--db-border);
+    border-radius: 10px;
+    box-shadow: 0 12px 30px rgb(20 35 60 / 16%);
+}
+
+.db-airport-suggestions[hidden] {
+    display: none;
+}
+
+.db-airport-suggestions li {
+    margin: 0;
+    padding: 0;
+}
+
+.db-airport-suggestions button {
+    display: block;
+    width: 100%;
+    padding: 11px 12px;
+    border: 0;
+    border-radius: 7px;
+    background: transparent;
+    color: var(--db-ink);
+    text-align: left;
+    cursor: pointer;
+}
+
+.db-airport-suggestions button:hover,
+.db-airport-suggestions button:focus-visible {
+    background: #f1f5fb;
+    outline: none;
+}
+
+.db-airport-suggestions button strong {
+    display: block;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.db-airport-suggestions button small {
+    display: block;
+    margin-top: 3px;
+    color: var(--db-muted);
+    font-size: 12px;
+}
 .db-search-field > span { min-width: 0; flex: 1; }
 .db-search-field > svg { width: 25px; height: 25px; }
 .db-date-field { border-left: 1px solid var(--db-border); padding-left: 18px; }
@@ -514,5 +582,31 @@ dialog.db-dialog::backdrop { background: rgb(17 28 48 / 35%); }
         animation: none !important;
         transition: none !important;
         scroll-behavior: auto !important;
+    }
+}
+/* Airport loading indicator */
+
+.db-airport-loading {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 13px 12px;
+    color: var(--db-muted);
+    font-size: 13px;
+}
+
+.db-airport-loading-spinner {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+    border: 2px solid var(--db-border);
+    border-top-color: var(--db-blue);
+    border-radius: 50%;
+    animation: airport-spin 0.7s linear infinite;
+}
+
+@keyframes airport-spin {
+    to {
+        transform: rotate(360deg);
     }
 }

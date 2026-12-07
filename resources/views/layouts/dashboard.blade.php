@@ -34,9 +34,8 @@
                         <x-dashboard.icon name="bell" /><span class="db-unread-dot" aria-hidden="true"></span>
                     </button>
                     <section id="notifications-menu" class="db-popover" aria-label="Notifications" hidden>
-                        <h2>Notifications</h2>
-                        <p>AE306 · Lyon : retard estimé à 20 minutes.</p>
-                        <p class="db-demo-note">Information issue des vols d’exemple.</p>
+                       <h2>Notifications</h2>
+                       <p>Aucune nouvelle notification.</p>
                     </section>
                 </div>
                 <div class="db-menu-wrapper">

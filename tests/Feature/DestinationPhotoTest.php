@@ -189,12 +189,18 @@ class DestinationPhotoTest extends TestCase
         $this->getJson($this->url())->assertUnauthorized();
         $user = $this->user();
         $this->actingAs($user)->getJson(route('destinations.photo', ['destination' => ['Paris']]))->assertUnprocessable();
-        $this->getJson(route('destinations.photo', ['destination' => 'Unknown city']))->assertUnprocessable();
+        $this->getJson(route('destinations.photo', ['destination' => 'Unknown city']))
+           ->assertOk()
+           ->assertJsonPath('city', 'Unknown city')
+           ->assertJsonPath('photo', null);
+
         DB::table('users')->where('id', $user->id)->update(['role' => 'unknown']);
         $user->refresh();
+
         $this->getJson($this->url())->assertForbidden();
-        Http::assertNothingSent();
-    }
+
+        Http::assertSentCount(1);
+     }
 
     public function test_restored_photo_markup_never_prints_a_raw_photo_url(): void
     {

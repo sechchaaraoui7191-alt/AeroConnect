@@ -8,6 +8,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DestinationPhotoController;
 use App\Http\Controllers\RegisterController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\AirportSearchController;
 
 Route::redirect('/', '/connexion');
 
@@ -78,6 +79,13 @@ Route::middleware('auth:web')->group(function () {
     Route::get('/dashboard', DashboardController::class)
         ->middleware(['role:voyageur,administrateur', 'cache.headers:no_store;private'])
         ->name('dashboard');
+    Route::get('/api/airports', AirportSearchController::class)
+    ->middleware([
+        'role:voyageur,personnel,administrateur',
+        'cache.headers:no_store;private',
+        'throttle:30,1,airport-search',
+    ])
+    ->name('airports.search');
 
     Route::get('/destinations/photo', DestinationPhotoController::class)
         ->middleware([

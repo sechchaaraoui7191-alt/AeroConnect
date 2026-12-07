@@ -34,5 +34,9 @@ return [
             'channel' => env('SLACK_BOT_USER_DEFAULT_CHANNEL'),
         ],
     ],
+    'ignav' => [
+        'base_url' => env('IGNAV_BASE_URL', 'https://ignav.com/api'),
+         'api_key' => env('IGNAV_API_KEY'),
+     ],
 
 ];
