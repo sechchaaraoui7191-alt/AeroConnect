@@ -90,26 +90,28 @@ class AnnouncementManagementTest extends TestCase
             ->assertSee('Annonce active 1')->assertSee('Annonce active 3')->assertDontSee('Annonce active 4')
             ->assertDontSee('Invisible')->assertDontSee('<script>alert("annonce")</script>', false)
             ->assertSee('&lt;script&gt;', false);
+        config(['services.ignav.api_key' => 'IgnavTestFixture', 'services.ignav.base_url' => 'https://ignav.com/api']);
         Http::fake([
-    'https://ignav.com/api/fares/one-way' => Http::response([
-        'itineraries' => [],
-    ]),
-]);
+            'https://ignav.com/api/fares/one-way' => Http::response([
+                'itineraries' => [],
+            ]),
+        ]);
 
-$date = now()->format('Y-m-d');
+        $date = now()->format('Y-m-d');
 
-$this->getJson(route('dashboard', [
-    'search' => 1,
-    'origin' => 'CMN',
-    'destination' => 'MAD',
-    'origin_label' => 'Casablanca Mohammed V',
-    'destination_label' => 'Madrid Barajas',
-    'date' => $date,
-]))
-    ->assertOk()
-    ->assertJsonStructure(['flights', 'date'])
-    ->assertJsonMissingPath('announcements')
-    ->assertJsonMissingPath('demo');    }
+        $this->getJson(route('dashboard', [
+            'search' => 1,
+            'origin' => 'CMN',
+            'destination' => 'MAD',
+            'origin_label' => 'Casablanca Mohammed V',
+            'destination_label' => 'Madrid Barajas',
+            'date' => $date,
+        ]))
+            ->assertOk()
+            ->assertJsonStructure(['flights', 'date'])
+            ->assertJsonMissingPath('announcements')
+            ->assertJsonMissingPath('demo');
+    }
 
     public function test_invalid_fields_and_dates_are_rejected(): void
     {

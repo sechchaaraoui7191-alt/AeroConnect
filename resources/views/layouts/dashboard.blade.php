@@ -17,18 +17,30 @@
             </a>
 
             <nav class="db-nav" aria-label="Navigation principale">
-                <a @if (! request()->routeIs('admin.*')) class="is-active" aria-current="page" @endif href="{{ route('dashboard') }}">Mon espace</a>
-                <a href="{{ request()->routeIs('admin.*') ? route('dashboard').'#flight-search' : '#flight-search' }}" data-show-search>Vols</a>
-                <a href="{{ request()->routeIs('admin.*') ? route('dashboard').'#airport-services' : '#airport-services' }}">Services</a>
+                <a @if (request()->routeIs('dashboard')) class="is-active" aria-current="page" @endif href="{{ route('dashboard') }}">Mon espace</a>
+                <a href="{{ request()->routeIs('dashboard') ? '#flight-search' : route('dashboard').'#flight-search' }}" data-show-search>Vols</a>
+                <a href="{{ request()->routeIs('dashboard') ? '#airport-services' : route('dashboard').'#airport-services' }}">Services</a>
                 @can('viewAny', \App\Models\Announcement::class)
                     <a @if (request()->routeIs('admin.*')) class="is-active" aria-current="page" @endif href="{{ route('admin.announcements.index') }}">Annonces</a>
                 @endcan
-                <button type="button" class="db-nav-link" data-open-dialog="avis-dialog" aria-haspopup="dialog" aria-controls="avis-dialog">Avis</button>
-                <button type="button" class="db-nav-link" data-open-dialog="posts-dialog" aria-haspopup="dialog" aria-controls="posts-dialog">Posts</button>
-                <button type="button" class="db-nav-link" data-open-dialog="help-dialog">Aide</button>
+                @if (request()->routeIs('posts.*'))
+                    <details class="ps-header-menu ps-nav-menu"><summary>Avis</summary><section class="db-popover"><h2>Avis</h2><p>L’espace des avis sera bientôt disponible.</p></section></details>
+                @else
+                    <button type="button" class="db-nav-link" data-open-dialog="avis-dialog" aria-haspopup="dialog" aria-controls="avis-dialog">Avis</button>
+                @endif
+                <a @if (request()->routeIs('posts.*')) class="is-active" aria-current="page" @endif href="{{ route('posts.index') }}">Posts</a>
+                @if (request()->routeIs('posts.*'))
+                    <details class="ps-header-menu ps-nav-menu"><summary>Aide</summary><section class="db-popover"><h2>Partager et échanger</h2><p>Créez un post, aimez les publications et rejoignez les conversations.</p><p>Le menu « … » permet de modifier ou supprimer vos posts. Les commandes de vos commentaires se trouvent sous leur texte.</p></section></details>
+                @else
+                    <button type="button" class="db-nav-link" data-open-dialog="help-dialog">Aide</button>
+                @endif
             </nav>
 
             <div class="db-header-actions">
+                @if (request()->routeIs('posts.*'))
+                    <details class="db-menu-wrapper ps-header-menu"><summary class="db-icon-button" aria-label="Notifications"><x-dashboard.icon name="bell" /></summary><section class="db-popover" aria-label="Notifications"><h2>Notifications</h2><p>Aucune nouvelle notification.</p></section></details>
+                    <details class="db-menu-wrapper ps-header-menu"><summary class="db-avatar ps-header-avatar" aria-label="Profil de {{ $user->name }}">{{ \Illuminate\Support\Str::upper(\Illuminate\Support\Str::substr(trim($user->name), 0, 1)) }}</summary><section class="db-popover" aria-label="Votre profil"><h2>{{ $user->name }}</h2><p>{{ $user->email }}</p><p>{{ ucfirst($user->role->value) }}</p></section></details>
+                @else
                 <div class="db-menu-wrapper">
                     <button class="db-icon-button" type="button" data-toggle-menu="notifications-menu" aria-label="Notifications" aria-expanded="false" aria-controls="notifications-menu">
                         <x-dashboard.icon name="bell" /><span class="db-unread-dot" aria-hidden="true"></span>
@@ -46,6 +58,7 @@
                         <p>{{ ucfirst($user->role->value) }}</p>
                     </section>
                 </div>
+                @endif
                 <form class="db-logout-form" method="POST" action="{{ route('logout') }}">
                     @csrf
                     <button class="db-icon-button" type="submit" aria-label="Se déconnecter" title="Se déconnecter"><x-dashboard.icon name="logout" /></button>

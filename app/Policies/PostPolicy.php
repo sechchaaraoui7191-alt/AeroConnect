@@ -1,0 +1,25 @@
+<?php
+
+namespace App\Policies;
+
+use App\Enums\UserRole;
+use App\Models\Post;
+use App\Models\User;
+
+class PostPolicy
+{
+    public function create(User $user): bool
+    {
+        return in_array($user->role, [UserRole::Voyageur, UserRole::Administrateur], true);
+    }
+
+    public function update(User $user, Post $post): bool
+    {
+        return $this->create($user) && ($user->role === UserRole::Administrateur || (int) $post->author_id === (int) $user->id);
+    }
+
+    public function delete(User $user, Post $post): bool
+    {
+        return $this->update($user, $post);
+    }
+}

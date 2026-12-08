@@ -61,6 +61,25 @@ Route::middleware('guest:web')->group(function () {
 });
 
 Route::middleware('auth:web')->group(function () {
+    Route::middleware(['role:voyageur,administrateur', 'cache.headers:no_store;private'])->group(function () {
+        Route::get('/posts', [\App\Http\Controllers\PostController::class, 'index'])->name('posts.index');
+        Route::get('/posts/creer', [\App\Http\Controllers\PostController::class, 'create'])->name('posts.create');
+        Route::post('/posts', [\App\Http\Controllers\PostController::class, 'store'])->middleware('throttle:15,1,posts-create')->name('posts.store');
+        Route::get('/posts/{post}', [\App\Http\Controllers\PostController::class, 'show'])->name('posts.show');
+        Route::get('/posts/{post}/image', [\App\Http\Controllers\PostController::class, 'image'])->name('posts.image');
+        Route::get('/posts/{post}/modifier', [\App\Http\Controllers\PostController::class, 'edit'])->name('posts.edit');
+        Route::put('/posts/{post}', [\App\Http\Controllers\PostController::class, 'update'])->name('posts.update');
+        Route::get('/posts/{post}/supprimer', [\App\Http\Controllers\PostController::class, 'confirmDelete'])->name('posts.confirm-delete');
+        Route::delete('/posts/{post}', [\App\Http\Controllers\PostController::class, 'destroy'])->name('posts.destroy');
+        Route::post('/posts/{post}/likes', [\App\Http\Controllers\PostInteractionController::class, 'like'])->middleware('throttle:60,1,post-likes')->name('posts.like');
+        Route::delete('/posts/{post}/likes', [\App\Http\Controllers\PostInteractionController::class, 'unlike'])->middleware('throttle:60,1,post-likes')->name('posts.unlike');
+        Route::post('/posts/{post}/commentaires', [\App\Http\Controllers\PostInteractionController::class, 'storeComment'])->middleware('throttle:20,1,post-comments')->name('posts.comments.store');
+        Route::get('/commentaires/{comment}/modifier', [\App\Http\Controllers\PostInteractionController::class, 'editComment'])->name('posts.comments.edit');
+        Route::put('/commentaires/{comment}', [\App\Http\Controllers\PostInteractionController::class, 'updateComment'])->name('posts.comments.update');
+        Route::get('/commentaires/{comment}/supprimer', [\App\Http\Controllers\PostInteractionController::class, 'confirmDeleteComment'])->name('posts.comments.confirm-delete');
+        Route::delete('/commentaires/{comment}', [\App\Http\Controllers\PostInteractionController::class, 'destroyComment'])->name('posts.comments.destroy');
+    });
+
     Route::get('/annonces/{announcement}/image', \App\Http\Controllers\AnnouncementImageController::class)
         ->middleware('role:voyageur,administrateur')->name('announcements.image');
 
@@ -81,7 +100,7 @@ Route::middleware('auth:web')->group(function () {
         ->name('dashboard');
     Route::get('/api/airports', AirportSearchController::class)
     ->middleware([
-        'role:voyageur,personnel,administrateur',
+        'role:voyageur,administrateur',
         'cache.headers:no_store;private',
         'throttle:30,1,airport-search',
     ])
