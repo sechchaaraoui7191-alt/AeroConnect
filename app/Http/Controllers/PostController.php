@@ -9,6 +9,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 use Throwable;
 
@@ -16,16 +17,27 @@ class PostController extends Controller
 {
     public function index(Request $request): View
     {
+        $filters = $request->validate([
+            'kind' => ['nullable', Rule::in(['lost', 'found'])],
+            'state' => ['nullable', Rule::in(['open', 'resolved'])],
+        ], ['kind.in' => 'Choisissez perdu ou trouvé.', 'state.in' => 'Choisissez en cours ou résolu.']);
         $user = $request->user('web');
         $query = Post::with('author')->withCount(['likes', 'comments'])
             ->withExists(['likes as liked_by_me' => fn ($query) => $query->where('user_id', $user->id)]);
         if ($request->boolean('mine')) {
             $query->where('author_id', $user->id);
         }
+        if (! empty($filters['kind'])) {
+            $query->where('kind', $filters['kind']);
+        }
+        if (! empty($filters['state'])) {
+            $query->where('status', $filters['state']);
+        }
 
         return view('posts.index', [
             'user' => $user, 'posts' => $query->latest('id')->simplePaginate(8)->withQueryString(),
             'mine' => $request->boolean('mine'), 'myPostCount' => Post::where('author_id', $user->id)->count(),
+            'kind' => $filters['kind'] ?? '', 'state' => $filters['state'] ?? '',
         ]);
     }
 
@@ -42,12 +54,12 @@ class PostController extends Controller
     {
         Gate::authorize('create', Post::class);
 
-        return view('posts.form', ['user' => $request->user('web'), 'post' => new Post]);
+        return view('posts.form', ['user' => $request->user('web'), 'post' => new Post(['kind' => 'lost', 'status' => 'open'])]);
     }
 
     public function store(SavePostRequest $request): RedirectResponse
     {
-        $post = new Post($request->safe()->only(['title', 'body']));
+        $post = new Post($request->safe()->only(['title', 'body', 'kind', 'location', 'occurred_on', 'status']));
         $post->author()->associate($request->user('web'));
         $this->saveWithImage($request, $post);
 
@@ -63,7 +75,7 @@ class PostController extends Controller
 
     public function update(SavePostRequest $request, Post $post): RedirectResponse
     {
-        $post->fill($request->safe()->only(['title', 'body']));
+        $post->fill($request->safe()->only(['title', 'body', 'kind', 'location', 'occurred_on', 'status']));
         $this->saveWithImage($request, $post);
 
         return redirect()->route('posts.show', $post)->with('success', 'Votre post a été modifié.');

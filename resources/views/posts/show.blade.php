@@ -6,11 +6,11 @@
     @include('posts.feedback')
     @include('posts.card', ['inFeed' => false])
     <section class="ps-comments" id="comments" aria-labelledby="comments-title">
-        <header><h1 id="comments-title">La conversation<span>{{ $post->comments_count }}</span></h1><p>Vos idées font aussi partie du voyage.</p></header>
+        <header><h1 id="comments-title">La conversation<span>{{ $post->comments_count }}</span></h1><p>Un détail peut aider à retrouver un objet.</p></header>
         <form class="ps-comment-compose" action="{{ route('posts.comments.store', $post) }}" method="POST">
             @csrf
             <label for="comment-body">Ajouter un commentaire</label>
-            <textarea id="comment-body" name="body" rows="3" maxlength="1000" required placeholder="Un conseil, une question, un petit mot…">{{ old('body') }}</textarea>
+            <textarea id="comment-body" name="body" rows="3" maxlength="1000" required placeholder="Une information utile ou une question sur l’objet…">{{ old('body') }}</textarea>
             <button class="ps-primary" type="submit">Commenter <x-dashboard.icon name="arrow" /></button>
         </form>
         <div class="ps-comment-list">

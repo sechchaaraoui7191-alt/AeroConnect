@@ -88,7 +88,10 @@ class PostInteractionController extends Controller
         if ($request->input('context') === 'feed') {
             $page = max(1, min(100000, (int) $request->input('page', 1)));
 
-            return redirect()->route('posts.index', ['page' => $page, 'mine' => $request->boolean('mine') ? 1 : null])->withFragment('post-'.$post->id);
+            return redirect()->route('posts.index', ['page' => $page, 'mine' => $request->boolean('mine') ? 1 : null,
+                'kind' => in_array($request->input('kind'), ['lost', 'found'], true) ? $request->input('kind') : null,
+                'state' => in_array($request->input('state'), ['open', 'resolved'], true) ? $request->input('state') : null,
+            ])->withFragment('post-'.$post->id);
         }
 
         return redirect()->route('posts.show', $post)->withFragment('post-'.$post->id);

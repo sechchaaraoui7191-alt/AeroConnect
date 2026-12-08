@@ -30,7 +30,7 @@
                 @endif
                 <a @if (request()->routeIs('posts.*')) class="is-active" aria-current="page" @endif href="{{ route('posts.index') }}">Posts</a>
                 @if (request()->routeIs('posts.*'))
-                    <details class="ps-header-menu ps-nav-menu"><summary>Aide</summary><section class="db-popover"><h2>Partager et échanger</h2><p>Créez un post, aimez les publications et rejoignez les conversations.</p><p>Le menu « … » permet de modifier ou supprimer vos posts. Les commandes de vos commentaires se trouvent sous leur texte.</p></section></details>
+                    <details class="ps-header-menu ps-nav-menu"><summary>Aide</summary><section class="db-popover"><h2>Objets perdus et trouvés</h2><p>Signalez un objet perdu ou trouvé, échangez des informations dans les commentaires et conservez vos likes.</p><p>Le menu « … » permet de modifier ou supprimer vos posts. Depuis Modifier, passez le signalement en « Résolu » lorsque l’objet est retrouvé ou rendu.</p></section></details>
                 @else
                     <button type="button" class="db-nav-link" data-open-dialog="help-dialog">Aide</button>
                 @endif

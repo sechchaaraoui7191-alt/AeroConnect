@@ -43,8 +43,8 @@ class PostsTest extends TestCase
         foreach (['posts.show', 'posts.edit', 'posts.confirm-delete', 'posts.image'] as $route) {
             $this->get(route($route, $post))->assertRedirect(route('login'));
         }
-        $this->post(route('posts.store'), ['body' => 'Intrusion'])->assertRedirect(route('login'));
-        $this->put(route('posts.update', $post), ['body' => 'Intrusion'])->assertRedirect(route('login'));
+        $this->post(route('posts.store'), ['body' => 'Intrusion'] + $this->itemData())->assertRedirect(route('login'));
+        $this->put(route('posts.update', $post), ['body' => 'Intrusion'] + $this->itemData())->assertRedirect(route('login'));
         $this->delete(route('posts.destroy', $post))->assertRedirect(route('login'));
         $this->post(route('posts.like', $post))->assertRedirect(route('login'));
         $this->delete(route('posts.unlike', $post))->assertRedirect(route('login'));
@@ -61,12 +61,12 @@ class PostsTest extends TestCase
     {
         $user = $this->user();
         $other = $this->user();
-        $this->actingAs($user)->get(route('posts.index'))->assertOk()->assertSee('Et si vous ouvriez la conversation ?');
+        $this->actingAs($user)->get(route('posts.index'))->assertOk()->assertSee('Aucun signalement pour le moment.');
         $this->get(route('posts.create'))->assertOk()->assertSee('Publier mon post');
         $this->post(route('posts.store'), [
             'title' => '</title><script>alert(1)</script>', 'body' => '<img src=x onerror=alert(1)>',
             'author_id' => $other->id, 'image_path' => 'injected.php',
-        ])->assertRedirect();
+        ] + $this->itemData())->assertRedirect();
         $post = Post::firstOrFail();
         $this->assertSame($user->id, $post->author_id);
         $this->assertNull($post->image_path);
@@ -81,16 +81,16 @@ class PostsTest extends TestCase
         $admin = $this->user(UserRole::Administrateur);
         $post = $this->postBy($author);
         $this->actingAs($other)->get(route('posts.edit', $post))->assertForbidden();
-        $this->put(route('posts.update', $post), ['body' => 'Intrusion'])->assertForbidden();
+        $this->put(route('posts.update', $post), ['body' => 'Intrusion'] + $this->itemData())->assertForbidden();
         $this->get(route('posts.confirm-delete', $post))->assertForbidden();
         $this->delete(route('posts.destroy', $post))->assertForbidden();
         $this->actingAs($author)->get(route('posts.edit', $post))->assertOk();
-        $this->put(route('posts.update', $post), ['body' => 'Texte modifié', 'author_id' => $other->id])->assertRedirect(route('posts.show', $post));
+        $this->put(route('posts.update', $post), ['body' => 'Texte modifié', 'author_id' => $other->id] + $this->itemData())->assertRedirect(route('posts.show', $post));
         $this->assertSame($author->id, $post->fresh()->author_id);
         $this->get(route('posts.confirm-delete', $post))->assertOk()->assertSee('Confirmer la suppression');
         $this->assertDatabaseCount('posts', 1);
         $this->actingAs($admin)->get(route('posts.edit', $post))->assertOk();
-        $this->put(route('posts.update', $post), ['body' => 'Modération'])->assertRedirect();
+        $this->put(route('posts.update', $post), ['body' => 'Modération'] + $this->itemData())->assertRedirect();
         $this->assertSame($author->id, $post->fresh()->author_id);
         $this->delete(route('posts.destroy', $post))->assertRedirect(route('posts.index'));
         $this->assertDatabaseCount('posts', 0);
@@ -143,9 +143,9 @@ class PostsTest extends TestCase
     public function test_invalid_fields_invalid_images_and_blank_comments_are_rejected(): void
     {
         $this->actingAs($user = $this->user());
-        $this->post(route('posts.store'), ['body' => ' ', 'title' => str_repeat('t', 151)])->assertSessionHasErrors(['body', 'title']);
-        $this->post(route('posts.store'), ['body' => str_repeat('t', 5001)])->assertSessionHasErrors('body');
-        $this->post(route('posts.store'), ['body' => 'Texte', 'image' => UploadedFile::fake()->createWithContent('fake.png', '<?php echo 1;')])->assertSessionHasErrors('image');
+        $this->post(route('posts.store'), ['body' => ' ', 'title' => str_repeat('t', 151)] + $this->itemData())->assertSessionHasErrors(['body', 'title']);
+        $this->post(route('posts.store'), ['body' => str_repeat('t', 5001)] + $this->itemData())->assertSessionHasErrors('body');
+        $this->post(route('posts.store'), ['body' => 'Texte', 'image' => UploadedFile::fake()->createWithContent('fake.png', '<?php echo 1;')] + $this->itemData())->assertSessionHasErrors('image');
         $post = $this->postBy($user);
         $this->post(route('posts.comments.store', $post), ['body' => ' '])->assertSessionHasErrors('body');
         $this->post(route('posts.comments.store', $post), ['body' => str_repeat('t', 1001)])->assertSessionHasErrors('body');
@@ -156,20 +156,20 @@ class PostsTest extends TestCase
     public function test_photos_are_private_replaceable_and_removed_with_the_post(): void
     {
         $user = $this->user();
-        $this->actingAs($user)->post(route('posts.store'), ['body' => 'Une photo de voyage.', 'image' => $this->image()])->assertRedirect();
+        $this->actingAs($user)->post(route('posts.store'), ['body' => 'Une photo de voyage.', 'image' => $this->image()] + $this->itemData())->assertRedirect();
         $post = Post::firstOrFail();
         $old = $post->image_path;
         Storage::disk('local')->assertExists($old);
         $this->get(route('posts.image', $post))->assertOk()->assertHeader('X-Content-Type-Options', 'nosniff');
-        $this->put(route('posts.update', $post), ['body' => 'Nouvelle photo.', 'image' => $this->image()])->assertRedirect();
+        $this->put(route('posts.update', $post), ['body' => 'Nouvelle photo.', 'image' => $this->image()] + $this->itemData())->assertRedirect();
         Storage::disk('local')->assertMissing($old);
         $path = $post->fresh()->image_path;
         Storage::disk('local')->assertExists($path);
-        $this->put(route('posts.update', $post), ['body' => 'Sans photo.', 'remove_image' => 1])->assertRedirect();
+        $this->put(route('posts.update', $post), ['body' => 'Sans photo.', 'remove_image' => 1] + $this->itemData())->assertRedirect();
         Storage::disk('local')->assertMissing($path);
         $this->assertNull($post->fresh()->image_path);
         $this->get(route('posts.image', $post))->assertNotFound();
-        $this->put(route('posts.update', $post), ['body' => 'Encore une photo.', 'image' => $this->image()])->assertRedirect();
+        $this->put(route('posts.update', $post), ['body' => 'Encore une photo.', 'image' => $this->image()] + $this->itemData())->assertRedirect();
         $path = $post->fresh()->image_path;
         $this->post(route('posts.like', $post))->assertRedirect();
         $this->post(route('posts.comments.store', $post), ['body' => 'Super !'])->assertRedirect();
@@ -206,7 +206,7 @@ class PostsTest extends TestCase
         $user = $this->user();
         DB::table('users')->where('id', $user->id)->update(['role' => 'superuser']);
         $this->actingAs($user->fresh())->get(route('posts.index'))->assertForbidden();
-        $this->post(route('posts.store'), ['body' => 'Intrusion'])->assertForbidden();
+        $this->post(route('posts.store'), ['body' => 'Intrusion'] + $this->itemData())->assertForbidden();
         $this->assertDatabaseCount('posts', 0);
     }
 
@@ -217,11 +217,56 @@ class PostsTest extends TestCase
 
     private function postBy(User $author, string $title = 'Une escale à découvrir'): Post
     {
-        $post = new Post(['title' => $title, 'body' => 'Un conseil de voyage.']);
+        $post = new Post(['title' => $title, 'body' => 'Un conseil de voyage.'] + $this->itemData());
         $post->author()->associate($author);
         $post->save();
 
         return $post;
+    }
+
+    public function test_lost_and_found_details_are_required_and_validated(): void
+    {
+        $this->actingAs($this->user())->post(route('posts.store'), ['body' => 'Description'])->assertSessionHasErrors(['title', 'kind', 'location', 'occurred_on', 'status']);
+        $this->post(route('posts.store'), array_replace($this->itemData(), [
+            'body' => 'Description', 'kind' => 'other', 'status' => 'closed',
+            'location' => str_repeat('a', 181), 'occurred_on' => now()->addDay()->toDateString(),
+        ]))->assertSessionHasErrors(['kind', 'status', 'location', 'occurred_on']);
+        $this->assertDatabaseCount('posts', 0);
+    }
+
+    public function test_lost_and_found_filters_combine_with_ownership_and_likes_preserve_them(): void
+    {
+        $user = $this->user();
+        $other = $this->user();
+        $lost = $this->postBy($user, 'Clés perdues');
+        $found = $this->postBy($user, 'Portefeuille trouvé');
+        $found->update(['kind' => 'found', 'status' => 'resolved']);
+        $foreign = $this->postBy($other, 'Autre objet perdu');
+        $this->actingAs($user)->get(route('posts.index', ['kind' => 'found', 'state' => 'resolved']))->assertOk()
+            ->assertSee('Portefeuille trouvé')->assertDontSee('Clés perdues')->assertDontSee('Autre objet perdu')->assertSee('Résolu');
+        $this->get(route('posts.index', ['kind' => 'lost', 'state' => 'open', 'mine' => 1]))->assertOk()
+            ->assertSee('Clés perdues')->assertDontSee('Autre objet perdu')->assertDontSee('Portefeuille trouvé');
+        $this->post(route('posts.like', $found), ['context' => 'feed', 'kind' => 'found', 'state' => 'resolved'])
+            ->assertRedirect(route('posts.index', ['page' => 1, 'kind' => 'found', 'state' => 'resolved']).'#post-'.$found->id);
+    }
+
+    public function test_only_author_or_admin_can_mark_an_item_resolved(): void
+    {
+        $user = $this->user();
+        $post = $this->postBy($user, 'Téléphone perdu');
+        $data = array_replace($this->itemData(), ['title' => 'Téléphone perdu', 'body' => 'Téléphone noir', 'status' => 'resolved']);
+        $this->actingAs($this->user())->put(route('posts.update', $post), $data)->assertForbidden();
+        $this->assertSame('open', $post->fresh()->status);
+        $this->actingAs($user)->put(route('posts.update', $post), $data)->assertRedirect();
+        $this->assertSame('resolved', $post->fresh()->status);
+        $this->get(route('posts.show', $post))->assertOk()->assertSee('Résolu')->assertSee('Terminal 1');
+        $this->actingAs($this->user(UserRole::Administrateur))->put(route('posts.update', $post), array_replace($data, ['status' => 'open']))->assertRedirect();
+        $this->assertSame('open', $post->fresh()->status);
+    }
+
+    private function itemData(): array
+    {
+        return ['title' => 'Sac bleu', 'kind' => 'lost', 'location' => 'Terminal 1', 'occurred_on' => now()->toDateString(), 'status' => 'open'];
     }
 
     private function image(): File

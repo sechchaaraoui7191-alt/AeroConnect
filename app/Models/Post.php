@@ -8,7 +8,12 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Post extends Model
 {
-    protected $fillable = ['title', 'body'];
+    protected $fillable = ['title', 'body', 'kind', 'location', 'occurred_on', 'status'];
+
+    protected function casts(): array
+    {
+        return ['occurred_on' => 'date'];
+    }
 
     public function author(): BelongsTo
     {
