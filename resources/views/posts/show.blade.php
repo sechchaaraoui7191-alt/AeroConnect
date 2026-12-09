@@ -1,10 +1,16 @@
 @extends('layouts.dashboard')
 @section('title', e(($post->title ?: 'Discussion').' — Posts AeroConnect'))
 @section('content')
-<main class="db-main ps-page ps-discussion">
-    <a class="ps-back" href="{{ route('posts.index') }}">← Retour aux posts</a>
+<main class="ps-post-overlay" aria-label="Publication">
+    <a class="ps-post-close" href="{{ route('posts.index') }}" aria-label="Fermer le post et revenir à la grille">×</a>
+    <div class="ps-post-window {{ $post->photoPaths() ? '' : 'ps-post-text-only' }}" id="post-{{ $post->id }}">
+    @if ($post->photoPaths())<div class="ps-post-visual">@include('posts.gallery')</div>@endif
+    <div class="ps-post-side">
     @include('posts.feedback')
-    @include('posts.card', ['inFeed' => false])
+    @php($inFeed = false)
+    @include('posts.detail-header')
+    <div class="ps-post-scroll">
+    @include('posts.detail-copy')
     <section class="ps-comments" id="comments" aria-label="Commentaires">
 
         <div class="ps-comment-list">
@@ -13,6 +19,9 @@
             @endforeach
         </div>
         @include('posts.pagination', ['paginator' => $comments])
+    </section>
+    </div>
+    @include('posts.detail-actions')
         <form class="ps-comment-compose" action="{{ route('posts.comments.store', $post) }}" method="POST">
             @csrf
             <label class="ps-sr-only" for="comment-body">Ajouter un commentaire</label>
@@ -27,6 +36,7 @@
             <textarea id="comment-body" name="body" rows="1" maxlength="1000" required placeholder="Ajouter un commentaire…">{{ old('body') }}</textarea>
             <button class="ps-primary" type="submit">Publier</button>
         </form>
-    </section>
+    </div>
+    </div>
 </main>
 @endsection

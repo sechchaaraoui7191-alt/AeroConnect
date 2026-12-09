@@ -110,7 +110,7 @@ class PostsTest extends TestCase
         $this->delete(route('posts.unlike', $post))->assertRedirect();
         $this->assertDatabaseHas('post_likes', ['post_id' => $post->id, 'user_id' => $first->id]);
         $this->assertDatabaseCount('post_likes', 1);
-        $this->get(route('posts.index'))->assertOk()->assertSee('J’aime');
+        $this->get(route('posts.show', $post))->assertOk()->assertSee('J’aime')->assertSee('ps-post-window', false);
         $this->actingAs($first)->get(route('posts.show', $post))->assertOk()->assertSee('Retirer mon like');
         $this->post(route('posts.like', $post), ['context' => 'feed', 'page' => 2, 'mine' => 1])->assertRedirect(route('posts.index', ['page' => 2, 'mine' => 1]).'#post-'.$post->id);
     }
