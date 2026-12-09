@@ -313,7 +313,7 @@ class PostsTest extends TestCase
         $this->assertCount(3, $post->fresh()->photoPaths());
         $this->assertSame($legacy, $post->fresh()->photoPaths()[0]);
         $this->put(route('posts.update', $post), ['body' => 'Sac', 'remove_photos' => [99]] + $this->itemData())->assertSessionHasErrors('remove_photos.0');
-        $this->get(route('posts.show', $post))->assertOk()->assertSee('Photo suivante')->assertSee('3 / 3');
+        $this->get(route('posts.show', $post))->assertOk()->assertSee('Photo suivante')->assertSee('Voir la photo 3')->assertDontSee('ps-gallery-count', false);
         $this->post(route('posts.comments.store', $post), ['body' => 'Commentaire témoin'])->assertRedirect();
         $this->get(route('posts.show', $post))->assertOk()->assertSeeInOrder(['Commentaire témoin', 'Ajouter un commentaire']);
         $this->app['auth']->forgetGuards();

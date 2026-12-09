@@ -6,11 +6,11 @@
     @include('posts.feedback')
     <div class="ps-feed-layout">
         <section class="ps-feed" aria-label="Fil des publications">
-            <nav class="ps-tabs" aria-label="Filtrer les publications"><a href="{{ route('posts.index', ['kind' => $kind, 'state' => $state]) }}" @if (! $mine) aria-current="page" @endif>Tous les posts</a><a href="{{ route('posts.index', ['mine' => 1, 'kind' => $kind, 'state' => $state]) }}" @if ($mine) aria-current="page" @endif>Mes posts</a><span>Les plus récents d’abord</span></nav>
+            <nav class="ps-tabs" aria-label="Filtrer les publications"><a href="{{ route('posts.index', ['kind' => $kind, 'state' => $state]) }}" @if (! $mine) aria-current="page" @endif>Tous les posts</a><a href="{{ route('posts.index', ['mine' => 1, 'kind' => $kind, 'state' => $state]) }}" @if ($mine) aria-current="page" @endif>Mes posts</a></nav>
             <form class="ps-item-filters" method="GET" action="{{ route('posts.index') }}">
                 @if ($mine)<input type="hidden" name="mine" value="1">@endif
-                <label for="item-kind-filter">Type<select id="item-kind-filter" name="kind"><option value="">Tous les objets</option><option value="lost" @selected($kind === 'lost')>Objets perdus</option><option value="found" @selected($kind === 'found')>Objets trouvés</option></select></label>
-                <label for="item-state-filter">État<select id="item-state-filter" name="state"><option value="">Tous les états</option><option value="open" @selected($state === 'open')>En cours</option><option value="resolved" @selected($state === 'resolved')>Résolus</option></select></label>
+                @include('posts.filter', ['name' => 'kind', 'label' => 'Type', 'value' => $kind, 'options' => ['' => 'Tous les objets', 'lost' => 'Objets perdus', 'found' => 'Objets trouvés']])
+                @include('posts.filter', ['name' => 'state', 'label' => 'État', 'value' => $state, 'options' => ['' => 'Tous les états', 'open' => 'En cours', 'resolved' => 'Résolus']])
                 <button class="ps-secondary" type="submit">Filtrer</button>
             </form>
             @forelse ($posts as $post)

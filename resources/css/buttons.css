@@ -1,0 +1,16 @@
+/* Shared raised action buttons; compact icon and menu controls retain their purpose. */
+.db-page :is(.db-primary,.db-admin-secondary,.db-admin-danger,.db-filter,.ps-primary,.ps-secondary,.db-select-flight) {
+    display:inline-flex;align-items:center;justify-content:center;gap:10px;
+    border:1px solid #0057ff;border-radius:11px;background:#0057ff;color:#fff!important;
+    font-weight:600;text-decoration:none;box-shadow:0 4px 0 #0040c3,0 9px 18px rgb(0 87 255 / 14%);
+    transition:transform .18s ease,box-shadow .18s ease,background .18s ease;
+}
+.db-page :is(.db-primary,.db-admin-secondary,.db-admin-danger,.db-filter,.ps-primary,.ps-secondary,.db-select-flight):hover {
+    background:#004ce0;border-color:#004ce0;transform:translateY(-2px);box-shadow:0 6px 0 #003caf,0 12px 22px rgb(0 87 255 / 17%);
+}
+.db-page :is(.db-primary,.db-admin-secondary,.db-admin-danger,.db-filter,.ps-primary,.ps-secondary,.db-select-flight):active {
+    transform:translateY(3px);box-shadow:0 1px 0 #003caf;
+}
+.db-page .db-filter[aria-pressed='false']{background:#edf4ff;color:#0057ff!important;box-shadow:0 3px 0 #c6d9ff;}
+.db-page :is(button:disabled,[aria-disabled='true']){transform:none;cursor:not-allowed;}
+@media(prefers-reduced-motion:reduce){.db-page :is(.db-primary,.db-admin-secondary,.db-admin-danger,.db-filter,.ps-primary,.ps-secondary,.db-select-flight){transition:none;transform:none;}}

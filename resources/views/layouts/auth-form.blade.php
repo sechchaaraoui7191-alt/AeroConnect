@@ -31,7 +31,11 @@
             color: white; border: 0; border-radius: 8px; font: inherit;
             font-weight: bold; cursor: pointer;
         }
-        button:hover { background: #1d4ed8; }
+        button { background:#0057ff; border-radius:11px; box-shadow:0 4px 0 #0040c3,0 9px 18px rgb(0 87 255 / 14%); transition:transform .18s ease,box-shadow .18s ease,background .18s ease; }
+        button:hover:not(:disabled) { background:#004ce0; transform:translateY(-2px); box-shadow:0 6px 0 #003caf,0 12px 22px rgb(0 87 255 / 17%); }
+        button:active:not(:disabled) { transform:translateY(3px); box-shadow:0 1px 0 #003caf; }
+        button:disabled { cursor:not-allowed; opacity:.55; }
+        @media(prefers-reduced-motion:reduce){button{transition:none;}button:hover:not(:disabled),button:active:not(:disabled){transform:none;}}
         button:focus-visible, a:focus-visible {
             outline: 3px solid #17243b; outline-offset: 3px;
         }
