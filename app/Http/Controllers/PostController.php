@@ -47,6 +47,8 @@ class PostController extends Controller
         $post->loadExists(['likes as liked_by_me' => fn ($query) => $query->where('user_id', $request->user('web')->id)]);
 
         return view('posts.show', ['user' => $request->user('web'), 'post' => $post,
+            'previousPost' => Post::where('id', '>', $post->id)->orderBy('id')->value('id'),
+            'nextPost' => Post::where('id', '<', $post->id)->orderByDesc('id')->value('id'),
             'comments' => $post->comments()->with('author')->oldest('id')->simplePaginate(15)]);
     }
 

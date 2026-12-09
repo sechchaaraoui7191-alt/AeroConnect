@@ -320,6 +320,20 @@ class PostsTest extends TestCase
         $this->get(route('posts.photo', [$post, 0]))->assertRedirect(route('login'));
     }
 
+    public function test_post_navigation_follows_grid_order_and_handles_the_ends(): void
+    {
+        $user = $this->user();
+        $oldest = $this->postBy($user);
+        $middle = $this->postBy($user);
+        $newest = $this->postBy($user);
+        $this->actingAs($user)->get(route('posts.show', $middle))->assertOk()
+            ->assertViewHas('previousPost', $newest->id)->assertViewHas('nextPost', $oldest->id)
+            ->assertSee('Post précédent')->assertSee('Post suivant');
+        $this->get(route('posts.show', $newest))->assertOk()->assertViewHas('previousPost', null)->assertViewHas('nextPost', $middle->id);
+        $oldest->delete();
+        $this->get(route('posts.show', $middle))->assertOk()->assertViewHas('nextPost', null)->assertDontSee('aria-label="Post suivant"', false);
+    }
+
     private function image(): File
     {
         return UploadedFile::fake()->createWithContent('voyage.png', base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+j7XQAAAAASUVORK5CYII='));

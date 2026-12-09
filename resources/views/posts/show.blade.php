@@ -3,6 +3,12 @@
 @section('content')
 <main class="ps-post-overlay" aria-label="Publication">
     <a class="ps-post-close" href="{{ route('posts.index') }}" aria-label="Fermer le post et revenir à la grille">×</a>
+    @if ($previousPost)
+        <a class="ps-post-nav ps-post-prev" href="{{ route('posts.show', $previousPost) }}" rel="prev" aria-label="Post précédent"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6" /></svg></a>
+    @endif
+    @if ($nextPost)
+        <a class="ps-post-nav ps-post-next" href="{{ route('posts.show', $nextPost) }}" rel="next" aria-label="Post suivant"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6" /></svg></a>
+    @endif
     <div class="ps-post-window {{ $post->photoPaths() ? '' : 'ps-post-text-only' }}" id="post-{{ $post->id }}">
     @if ($post->photoPaths())<div class="ps-post-visual">@include('posts.gallery')</div>@endif
     <div class="ps-post-side">
