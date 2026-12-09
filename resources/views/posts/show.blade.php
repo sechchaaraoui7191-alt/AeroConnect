@@ -18,7 +18,7 @@
         @include('posts.pagination', ['paginator' => $comments])
         <form class="ps-comment-compose" action="{{ route('posts.comments.store', $post) }}" method="POST">
             @csrf
-            <label class="ps-sr-only" for="comment-body">Ajouter un commentaire</label><span class="ps-compose-face" aria-hidden="true">☺</span>
+            <label class="ps-sr-only" for="comment-body">Ajouter un commentaire</label>
             <textarea id="comment-body" name="body" rows="1" maxlength="1000" required placeholder="Ajouter un commentaire…">{{ old('body') }}</textarea>
             <button class="ps-primary" type="submit">Publier</button>
         </form>
