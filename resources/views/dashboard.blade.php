@@ -10,7 +10,7 @@
         data-user-id="{{ $user->id }}"
         data-login-url="{{ route('login') }}"
     >
-        <h1 class="db-greeting">Bonjour, {{ $user->name }}.</h1>
+        <h1 class="db-greeting">Bienvenue, <span>{{ $user->name }}</span>.</h1>
 
         {{-- Flight search form --}}
         <form
