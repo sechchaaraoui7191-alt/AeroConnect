@@ -11,7 +11,7 @@
         <p class="ps-body">{{ $inFeed ? \Illuminate\Support\Str::limit($post->body, 700) : $post->body }}</p>
         @if ($inFeed && \Illuminate\Support\Str::length($post->body) > 700)<a class="ps-read-more" href="{{ route('posts.show', $post) }}">Lire la suite →</a>@endif
     </div>
-    @if ($post->image_path)<a class="ps-media" href="{{ route('posts.image', $post) }}" target="_blank" rel="noopener" aria-label="Agrandir la photo du post de {{ $post->author->name }}"><img src="{{ route('posts.image', $post) }}" alt="{{ $post->title ?: 'Photo partagée par '.$post->author->name }}" loading="lazy"></a>@endif
+    @if (! ($hideMedia ?? false)) @include('posts.gallery') @endif
     <footer class="ps-card-footer">
         <form method="POST" action="{{ $post->liked_by_me ? route('posts.unlike', $post) : route('posts.like', $post) }}">
             @csrf @if ($post->liked_by_me) @method('DELETE') @endif

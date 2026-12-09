@@ -12,7 +12,16 @@ class Post extends Model
 
     protected function casts(): array
     {
-        return ['occurred_on' => 'date'];
+        return ['occurred_on' => 'date', 'image_paths' => 'array'];
+    }
+
+    public function photoPaths(): array
+    {
+        if (is_array($this->image_paths) && count($this->image_paths) > 0) {
+            return array_values($this->image_paths);
+        }
+
+        return $this->image_path ? [$this->image_path] : [];
     }
 
     public function author(): BelongsTo

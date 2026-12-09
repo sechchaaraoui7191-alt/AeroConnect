@@ -71,7 +71,7 @@ class PostsTest extends TestCase
         $this->assertSame($user->id, $post->author_id);
         $this->assertNull($post->image_path);
         $this->get(route('posts.show', $post))->assertOk()->assertSee('&lt;script&gt;', false)->assertDontSee('<script>alert(1)</script>', false)->assertDontSee('<img src=x', false);
-        $this->get(route('posts.index'))->assertOk()->assertSee($user->name)->assertSee('1 post partagé');
+        $this->get(route('posts.index'))->assertOk()->assertSee($user->name)->assertDontSee('ps-sidebar', false)->assertDontSee('ps-hero', false);
     }
 
     public function test_post_permissions_and_confirmation_preserve_other_authors(): void
@@ -267,6 +267,57 @@ class PostsTest extends TestCase
     private function itemData(): array
     {
         return ['title' => 'Sac bleu', 'kind' => 'lost', 'location' => 'Terminal 1', 'occurred_on' => now()->toDateString(), 'status' => 'open'];
+    }
+
+    public function test_five_photos_are_private_and_can_be_replaced_individually(): void
+    {
+        $user = $this->user();
+        $data = ['body' => 'Mon sac', 'images' => array_map(fn () => $this->image(), range(1, 5))] + $this->itemData();
+        $this->actingAs($user)->post(route('posts.store'), $data)->assertRedirect();
+        $post = Post::firstOrFail();
+        $paths = $post->photoPaths();
+        $this->assertCount(5, $paths);
+        foreach ($paths as $index => $path) {
+            Storage::disk('local')->assertExists($path);
+            $this->get(route('posts.photo', [$post, $index]))->assertOk();
+        }
+        $this->get(route('posts.photo', [$post, 5]))->assertNotFound();
+        $this->put(route('posts.update', $post), ['body' => 'Mon sac', 'images' => [$this->image()]] + $this->itemData())->assertSessionHasErrors('images');
+        $this->assertSame($paths, $post->fresh()->photoPaths());
+        $this->put(route('posts.update', $post), ['body' => 'Mon sac', 'remove_photos' => [0], 'images' => [$this->image()]] + $this->itemData())->assertRedirect()->assertSessionHasNoErrors();
+        Storage::disk('local')->assertMissing($paths[0]);
+        $newPaths = $post->fresh()->photoPaths();
+        $this->assertCount(5, $newPaths);
+        $this->assertSame($paths[1], $newPaths[0]);
+        $this->actingAs($this->user())->put(route('posts.update', $post), ['body' => 'Intrusion', 'remove_photos' => [1]] + $this->itemData())->assertForbidden();
+        $this->actingAs($user)->delete(route('posts.destroy', $post))->assertRedirect();
+        foreach ($newPaths as $path) {
+            Storage::disk('local')->assertMissing($path);
+        }
+        $this->assertDatabaseCount('posts', 0);
+    }
+
+    public function test_gallery_validation_and_legacy_photo_retention(): void
+    {
+        $this->actingAs($this->user());
+        $this->post(route('posts.store'), ['body' => 'Sac', 'images' => array_map(fn () => $this->image(), range(1, 6))] + $this->itemData())->assertSessionHasErrors('images');
+        $this->post(route('posts.store'), ['body' => 'Sac', 'images' => ['incorrect']] + $this->itemData())->assertSessionHasErrors('images.0');
+        $this->assertDatabaseCount('posts', 0);
+        $this->post(route('posts.store'), ['body' => 'Sac', 'image' => $this->image()] + $this->itemData())->assertRedirect();
+        $post = Post::firstOrFail();
+        $legacy = $post->image_path;
+        $post->image_paths = null;
+        $post->save();
+        $this->assertSame([$legacy], $post->fresh()->photoPaths());
+        $this->put(route('posts.update', $post), ['body' => 'Sac', 'images' => [$this->image(), $this->image()]] + $this->itemData())->assertSessionHasNoErrors()->assertRedirect();
+        $this->assertCount(3, $post->fresh()->photoPaths());
+        $this->assertSame($legacy, $post->fresh()->photoPaths()[0]);
+        $this->put(route('posts.update', $post), ['body' => 'Sac', 'remove_photos' => [99]] + $this->itemData())->assertSessionHasErrors('remove_photos.0');
+        $this->get(route('posts.show', $post))->assertOk()->assertSee('Photo suivante')->assertSee('3 / 3');
+        $this->post(route('posts.comments.store', $post), ['body' => 'Commentaire témoin'])->assertRedirect();
+        $this->get(route('posts.show', $post))->assertOk()->assertSeeInOrder(['Commentaire témoin', 'Ajouter un commentaire']);
+        $this->app['auth']->forgetGuards();
+        $this->get(route('posts.photo', [$post, 0]))->assertRedirect(route('login'));
     }
 
     private function image(): File

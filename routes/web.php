@@ -67,6 +67,7 @@ Route::middleware('auth:web')->group(function () {
         Route::post('/posts', [\App\Http\Controllers\PostController::class, 'store'])->middleware('throttle:15,1,posts-create')->name('posts.store');
         Route::get('/posts/{post}', [\App\Http\Controllers\PostController::class, 'show'])->name('posts.show');
         Route::get('/posts/{post}/image', [\App\Http\Controllers\PostController::class, 'image'])->name('posts.image');
+        Route::get('/posts/{post}/photos/{photo}', [\App\Http\Controllers\PostController::class, 'image'])->whereNumber('photo')->name('posts.photo');
         Route::get('/posts/{post}/modifier', [\App\Http\Controllers\PostController::class, 'edit'])->name('posts.edit');
         Route::put('/posts/{post}', [\App\Http\Controllers\PostController::class, 'update'])->name('posts.update');
         Route::get('/posts/{post}/supprimer', [\App\Http\Controllers\PostController::class, 'confirmDelete'])->name('posts.confirm-delete');

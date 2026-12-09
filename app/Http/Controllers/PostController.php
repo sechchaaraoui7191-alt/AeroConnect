@@ -36,7 +36,7 @@ class PostController extends Controller
 
         return view('posts.index', [
             'user' => $user, 'posts' => $query->latest('id')->simplePaginate(8)->withQueryString(),
-            'mine' => $request->boolean('mine'), 'myPostCount' => Post::where('author_id', $user->id)->count(),
+            'mine' => $request->boolean('mine'),
             'kind' => $filters['kind'] ?? '', 'state' => $filters['state'] ?? '',
         ]);
     }
@@ -91,43 +91,49 @@ class PostController extends Controller
     public function destroy(Post $post): RedirectResponse
     {
         Gate::authorize('delete', $post);
-        $path = $post->image_path;
+        $paths = $post->photoPaths();
         $post->delete();
-        if ($path) {
-            Storage::disk('local')->delete($path);
+        if ($paths) {
+            Storage::disk('local')->delete($paths);
         }
 
         return redirect()->route('posts.index')->with('success', 'Le post a été supprimé.');
     }
 
-    public function image(Post $post): StreamedResponse
+    public function image(Post $post, string $photo = '0'): StreamedResponse
     {
-        abort_unless($post->image_path && Storage::disk('local')->exists($post->image_path), 404);
+        $path = $post->photoPaths()[(int) $photo] ?? null;
+        abort_unless($path && Storage::disk('local')->exists($path), 404);
 
-        return Storage::disk('local')->response($post->image_path, null, ['Cache-Control' => 'private, no-store', 'X-Content-Type-Options' => 'nosniff']);
+        return Storage::disk('local')->response($path, null, ['Cache-Control' => 'private, no-store', 'X-Content-Type-Options' => 'nosniff']);
     }
 
     private function saveWithImage(SavePostRequest $request, Post $post): void
     {
-        $oldPath = $post->image_path;
-        $newPath = null;
-        if ($request->hasFile('image')) {
-            $newPath = $request->file('image')->store('post-images', 'local');
-            abort_unless(is_string($newPath) && $newPath !== '', 500, 'Impossible d’enregistrer l’image.');
-            $post->image_path = $newPath;
-        } elseif ($request->boolean('remove_image')) {
-            $post->image_path = null;
-        }
+        $oldPaths = $post->photoPaths();
+        $removed = array_map('intval', $request->input('remove_photos', []) ?? []);
+        $paths = $request->boolean('remove_image') || $request->hasFile('image') ? [] : array_values(array_filter($oldPaths, fn ($path, $index) => ! in_array($index, $removed, true), ARRAY_FILTER_USE_BOTH));
+        $newPaths = [];
         try {
+            $files = $request->hasFile('image') ? [$request->file('image')] : ($request->file('images', []) ?? []);
+            foreach ($files as $file) {
+                $path = $file->store('post-images', 'local');
+                abort_unless(is_string($path) && $path !== '', 500, 'Impossible d’enregistrer une photo.');
+                $newPaths[] = $path;
+                $paths[] = $path;
+            }
+            $post->image_paths = $paths ?: null;
+            $post->image_path = $paths[0] ?? null;
             $post->save();
         } catch (Throwable $exception) {
-            if ($newPath) {
-                Storage::disk('local')->delete($newPath);
+            if ($newPaths) {
+                Storage::disk('local')->delete($newPaths);
             }
             throw $exception;
         }
-        if ($oldPath && $oldPath !== $post->image_path) {
-            Storage::disk('local')->delete($oldPath);
+        $obsolete = array_values(array_diff($oldPaths, $paths));
+        if ($obsolete) {
+            Storage::disk('local')->delete($obsolete);
         }
     }
 }
