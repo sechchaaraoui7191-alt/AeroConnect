@@ -1,7 +1,7 @@
 @extends('layouts.dashboard')
 @section('title', 'Posts — Objets perdus et trouvés — AeroConnect')
 @section('content')
-<main class="db-main ps-page">
+<main class="db-main ps-page ps-explore-page">
     <header class="ps-feed-heading"><h1>Objets perdus &amp; trouvés</h1><a class="ps-primary" href="{{ route('posts.create') }}"><x-dashboard.icon name="plus" />Signaler un objet</a></header>
     @include('posts.feedback')
     <div class="ps-feed-layout">
@@ -13,11 +13,13 @@
                 @include('posts.filter', ['name' => 'state', 'label' => 'État', 'value' => $state, 'options' => ['' => 'Tous les états', 'open' => 'En cours', 'resolved' => 'Résolus']])
                 <button class="ps-secondary" type="submit">Filtrer</button>
             </form>
+            <div class="ps-explore-grid">
             @forelse ($posts as $post)
-                @include('posts.card', ['inFeed' => true])
+                @include('posts.tile')
             @empty
                 <div class="ps-empty"><span class="ps-empty-icon"><x-dashboard.icon name="search" /></span><h2>Aucun signalement pour le moment.</h2><p>{{ ($kind || $state) ? 'Aucun objet ne correspond à ces filtres. Essayez une autre sélection.' : 'Vous avez perdu ou trouvé un objet ? Publiez un signalement pour faciliter les retrouvailles.' }}</p><a class="ps-primary" href="{{ route('posts.create') }}">Signaler un objet <x-dashboard.icon name="arrow" /></a></div>
             @endforelse
+            </div>
             @include('posts.pagination', ['paginator' => $posts])
         </section>
 
