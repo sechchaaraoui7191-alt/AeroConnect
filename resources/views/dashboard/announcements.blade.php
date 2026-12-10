@@ -20,7 +20,7 @@
                 default => 'Information',
             };
         @endphp
-        <article class="db-announcement">
+        <article class="db-announcement db-announcement-card">
             <div class="db-announcement-meta">
                 <span class="db-announcement-category">{{ $categoryLabel }}</span>
                 @if ($announcementDate)
@@ -28,11 +28,7 @@
                 @endif
             </div>
             <h3>{{ $announcementTitle }}</h3>
-            @if ($announcement->image_path)
-                <a href="{{ route('announcements.image', $announcement) }}" target="_blank" rel="noopener" aria-label="Agrandir l’image : {{ $announcementTitle }}">
-                    <img class="db-announcement-image" src="{{ route('announcements.image', $announcement) }}" alt="{{ $announcementTitle }}" loading="lazy">
-                </a>
-            @endif
+            @include('dashboard.announcement-gallery')
             @can('update', $announcement)
                 <a class="db-text-button" href="{{ route('admin.announcements.edit', $announcement) }}">Modifier</a>
             @endcan

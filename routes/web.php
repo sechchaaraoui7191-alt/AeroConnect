@@ -81,6 +81,9 @@ Route::middleware('auth:web')->group(function () {
         Route::delete('/commentaires/{comment}', [\App\Http\Controllers\PostInteractionController::class, 'destroyComment'])->name('posts.comments.destroy');
     });
 
+    Route::get('/annonces/{announcement}/photos/{photo}', \App\Http\Controllers\AnnouncementImageController::class)
+        ->whereNumber('photo')->middleware('role:voyageur,administrateur')->name('announcements.photo');
+
     Route::get('/annonces/{announcement}/image', \App\Http\Controllers\AnnouncementImageController::class)
         ->middleware('role:voyageur,administrateur')->name('announcements.image');
 

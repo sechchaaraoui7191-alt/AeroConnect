@@ -250,6 +250,49 @@ class AnnouncementManagementTest extends TestCase
         $this->assertDatabaseHas('announcements', ['title' => 'Accès au terminal', 'status' => 'draft']);
     }
 
+    public function test_five_announcement_photos_can_be_managed_individually(): void
+    {
+        Storage::fake('local');
+        $admin = $this->user(UserRole::Administrateur);
+        $this->actingAs($admin)->post(route('admin.announcements.store'), array_replace($this->payload(), [
+            'content' => null, 'images' => array_map(fn () => $this->imageFile(), range(1, 5)),
+        ]))->assertSessionHasNoErrors()->assertRedirect();
+        $announcement = Announcement::firstOrFail();
+        $paths = $announcement->photoPaths();
+        $this->assertCount(5, $paths);
+        foreach ($paths as $index => $path) {
+            Storage::disk('local')->assertExists($path);
+            $this->get(route('announcements.photo', [$announcement, $index]))->assertOk();
+        }
+        $this->get(route('announcements.photo', [$announcement, 5]))->assertNotFound();
+        $this->put(route('admin.announcements.update', $announcement), $this->payload() + ['images' => [$this->imageFile()]])->assertSessionHasErrors('images');
+        $this->assertSame($paths, $announcement->fresh()->photoPaths());
+        $this->put(route('admin.announcements.update', $announcement), $this->payload() + ['remove_photos' => [0], 'images' => [$this->imageFile()]])->assertSessionHasNoErrors()->assertRedirect();
+        Storage::disk('local')->assertMissing($paths[0]);
+        $this->assertCount(5, $announcement->fresh()->photoPaths());
+        $newPaths = $announcement->fresh()->photoPaths();
+        $this->put(route('admin.announcements.update', $announcement), array_replace($this->payload(), ['content' => null, 'remove_photos' => range(0, 4)]))->assertSessionHasErrors('content');
+        $this->put(route('admin.announcements.update', $announcement), $this->payload() + ['remove_photos' => [99]])->assertSessionHasErrors('remove_photos.0');
+        $traveler = $this->user(UserRole::Voyageur);
+        $this->actingAs($traveler)->get(route('announcements.photo', [$announcement, 1]))->assertNotFound();
+        $announcement->update(['status' => 'published', 'published_at' => now()->subMinute()]);
+        $this->get(route('announcements.photo', [$announcement, 1]))->assertOk();
+        $this->put(route('admin.announcements.update', $announcement), $this->payload() + ['remove_photos' => [0]])->assertForbidden();
+        $this->actingAs($admin)->delete(route('admin.announcements.destroy', $announcement))->assertRedirect();
+        foreach ($newPaths as $path) {
+            Storage::disk('local')->assertMissing($path);
+        }
+    }
+
+    public function test_six_photos_and_invalid_gallery_files_are_rejected(): void
+    {
+        Storage::fake('local');
+        $this->actingAs($this->user(UserRole::Administrateur));
+        $this->post(route('admin.announcements.store'), $this->payload() + ['images' => array_map(fn () => $this->imageFile(), range(1, 6))])->assertSessionHasErrors('images');
+        $this->post(route('admin.announcements.store'), $this->payload() + ['images' => ['invalid']])->assertSessionHasErrors('images.0');
+        $this->assertDatabaseCount('announcements', 0);
+    }
+
     private function imageFile(): File
     {
         return UploadedFile::fake()->createWithContent('annonce.png', base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+j7XQAAAAASUVORK5CYII='));

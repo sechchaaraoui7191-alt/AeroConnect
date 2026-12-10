@@ -35,7 +35,7 @@ class AnnouncementController extends Controller
     public function store(SaveAnnouncementRequest $request): RedirectResponse
     {
         Gate::authorize('create', Announcement::class);
-        $announcement = new Announcement($request->safe()->except(['image', 'remove_image']));
+        $announcement = new Announcement($request->safe()->only(['title', 'content', 'category', 'status', 'published_at', 'expires_at']));
         $announcement->author()->associate($request->user('web'));
         $this->saveWithImage($request, $announcement);
 
@@ -52,7 +52,7 @@ class AnnouncementController extends Controller
     public function update(SaveAnnouncementRequest $request, Announcement $announcement): RedirectResponse
     {
         Gate::authorize('update', $announcement);
-        $announcement->fill($request->safe()->except(['image', 'remove_image']));
+        $announcement->fill($request->safe()->only(['title', 'content', 'category', 'status', 'published_at', 'expires_at']));
         $this->saveWithImage($request, $announcement);
 
         return redirect()->route('admin.announcements.index')->with('success', 'Annonce modifiée.');
@@ -68,10 +68,10 @@ class AnnouncementController extends Controller
     public function destroy(Announcement $announcement): RedirectResponse
     {
         Gate::authorize('delete', $announcement);
-        $path = $announcement->image_path;
+        $paths = $announcement->photoPaths();
         $announcement->delete();
-        if ($path) {
-            Storage::disk('local')->delete($path);
+        if ($paths) {
+            Storage::disk('local')->delete($paths);
         }
 
         return redirect()->route('admin.announcements.index')->with('success', 'Annonce supprimée.');
@@ -79,25 +79,30 @@ class AnnouncementController extends Controller
 
     private function saveWithImage(SaveAnnouncementRequest $request, Announcement $announcement): void
     {
-        $oldPath = $announcement->image_path;
-        $newPath = null;
-        if ($request->hasFile('image')) {
-            $newPath = $request->file('image')->store('announcement-images', 'local');
-            abort_unless(is_string($newPath) && $newPath !== '', 500, 'Impossible d’enregistrer l’image.');
-            $announcement->image_path = $newPath;
-        } elseif ($request->boolean('remove_image')) {
-            $announcement->image_path = null;
-        }
+        $oldPaths = $announcement->photoPaths();
+        $removed = array_map('intval', $request->input('remove_photos', []) ?? []);
+        $paths = $request->boolean('remove_image') || $request->hasFile('image') ? [] : array_values(array_filter($oldPaths, fn ($path, $index) => ! in_array($index, $removed, true), ARRAY_FILTER_USE_BOTH));
+        $newPaths = [];
         try {
+            $files = $request->hasFile('image') ? [$request->file('image')] : ($request->file('images', []) ?? []);
+            foreach ($files as $file) {
+                $path = $file->store('announcement-images', 'local');
+                abort_unless(is_string($path) && $path !== '', 500, 'Impossible d’enregistrer une photo.');
+                $newPaths[] = $path;
+                $paths[] = $path;
+            }
+            $announcement->image_paths = $paths ?: null;
+            $announcement->image_path = $paths[0] ?? null;
             $announcement->save();
         } catch (Throwable $exception) {
-            if ($newPath) {
-                Storage::disk('local')->delete($newPath);
+            if ($newPaths) {
+                Storage::disk('local')->delete($newPaths);
             }
             throw $exception;
         }
-        if ($oldPath && $oldPath !== $announcement->image_path) {
-            Storage::disk('local')->delete($oldPath);
+        $obsolete = array_values(array_diff($oldPaths, $paths));
+        if ($obsolete) {
+            Storage::disk('local')->delete($obsolete);
         }
     }
 }

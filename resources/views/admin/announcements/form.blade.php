@@ -14,12 +14,14 @@
         <input id="title" name="title" value="{{ old('title', $announcement->title) }}" maxlength="150" required>
         <label for="content">Texte (facultatif si vous ajoutez une image)</label>
         <textarea id="content" name="content" rows="8" maxlength="5000">{{ old('content', $announcement->content) }}</textarea>
-        <label for="image">Image de l’annonce</label>
-        <input type="file" id="image" name="image" accept="image/jpeg,image/png,image/webp">
-        @if ($announcement->image_path)
-            <img class="db-announcement-image" src="{{ route('announcements.image', $announcement) }}" alt="{{ $announcement->title }}">
-            <label class="db-admin-image-remove"><input type="checkbox" name="remove_image" value="1" @checked(old('remove_image'))> Retirer l’image actuelle</label>
-            <p class="db-demo-note">Choisir une nouvelle image remplace l’ancienne. Pour retirer une image sans la remplacer, conservez un texte.</p>
+        <label for="images">Photos de l’annonce (5 au maximum)</label>
+        <input type="file" id="images" name="images[]" multiple accept="image/jpeg,image/png,image/webp">
+        @if ($announcement->photoPaths())
+            <div class="ps-photo-editor">
+            @foreach ($announcement->photoPaths() as $index => $path)
+                <label><img src="{{ route('announcements.photo', [$announcement, $index]) }}" alt="Photo {{ $index + 1 }}"><span><input type="checkbox" name="remove_photos[]" value="{{ $index }}" @checked(in_array((string) $index, old('remove_photos', [])))>Retirer cette photo</span></label>
+            @endforeach
+            </div>
         @endif
         <div class="db-admin-fields">
             <div><label for="category">Catégorie</label><select id="category" name="category" required>
