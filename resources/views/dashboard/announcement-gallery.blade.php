@@ -1,5 +1,5 @@
 @if ($announcement->photoPaths())
-<div class="ps-gallery" role="region" aria-label="Photos de l’annonce">
+<div class="ps-gallery" data-announcement-carousel role="region" aria-label="Photos de l’annonce">
     <div class="ps-gallery-track" tabindex="0" aria-label="Faites défiler les photos horizontalement">
         @foreach ($announcement->photoPaths() as $index => $path)
             <figure class="ps-gallery-slide" id="announcement-photo-{{ $announcement->id }}-{{ $index }}">
