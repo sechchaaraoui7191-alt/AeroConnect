@@ -18,9 +18,13 @@ class SaveAnnouncementRequest extends FormRequest
 
     protected function prepareForValidation(): void
     {
-        if ($this->input('status') === 'published' && ! $this->filled('published_at')) {
-            $this->merge(['published_at' => now()->format('Y-m-d H:i:s')]);
+        $announcement = $this->route('announcement');
+        $date = null;
+        if ($this->input('status') === 'published') {
+            $date = $announcement?->status === 'published' && $announcement->published_at?->isPast()
+                ? $announcement->published_at : now();
         }
+        $this->merge(['published_at' => $date?->format('Y-m-d H:i:s')]);
     }
 
     public function rules(): array

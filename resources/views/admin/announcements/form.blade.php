@@ -33,7 +33,6 @@
                 <option value="draft" @selected(old('status', $announcement->status) === 'draft')>Brouillon</option>
                 <option value="published" @selected(old('status', $announcement->status) === 'published')>Publiée</option>
             </select></div>
-            <div><label for="published_at">Date de publication</label><input id="published_at" type="datetime-local" name="published_at" value="{{ old('published_at', $announcement->published_at?->format('Y-m-d\TH:i')) }}"></div>
             <div><label for="expires_at">Date d’expiration (facultative)</label><input id="expires_at" type="datetime-local" name="expires_at" value="{{ old('expires_at', $announcement->expires_at?->format('Y-m-d\TH:i')) }}"></div>
         </div>
         <div class="db-admin-actions"><button class="db-primary db-admin-action" type="submit">Enregistrer l’annonce</button><a class="db-admin-secondary" href="{{ route('admin.announcements.index') }}">Annuler</a></div>

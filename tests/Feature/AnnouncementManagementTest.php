@@ -119,23 +119,29 @@ class AnnouncementManagementTest extends TestCase
         $this->post(route('admin.announcements.store'), [
             'title' => str_repeat('x', 151), 'content' => '', 'status' => 'injected', 'category' => 'injected',
             'published_at' => 'invalid', 'expires_at' => 'invalid',
-        ])->assertSessionHasErrors(['title', 'content', 'status', 'category', 'published_at', 'expires_at']);
+        ])->assertSessionHasErrors(['title', 'content', 'status', 'category', 'expires_at']);
         $this->post(route('admin.announcements.store'), array_replace($this->payload(), [
             'status' => 'published', 'published_at' => '2026-12-06T12:00', 'expires_at' => '2026-12-06T11:00',
         ]))->assertSessionHasErrors('expires_at');
         $this->assertDatabaseCount('announcements', 0);
     }
 
-    public function test_programming_unpublishing_and_author_deletion_preserve_expected_visibility(): void
+    public function test_automatic_publication_unpublishing_and_author_deletion(): void
     {
+        $this->freezeTime();
         $admin = $this->user(UserRole::Administrateur);
         $this->actingAs($admin);
+        $this->get(route('admin.announcements.create'))->assertOk()->assertDontSee('name="published_at"', false);
         $this->post(route('admin.announcements.store'), array_replace($this->payload(), [
             'status' => 'published', 'published_at' => now()->addDay()->format('Y-m-d H:i:s'),
         ]))->assertRedirect();
         $announcement = Announcement::firstOrFail();
-        $this->assertSame(0, Announcement::active()->count());
+        $this->assertSame(1, Announcement::active()->count());
+        $this->assertTrue($announcement->published_at->equalTo(now()->startOfSecond()));
+        $originalDate = $announcement->published_at->toDateTimeString();
         $this->travel(2)->days();
+        $this->put(route('admin.announcements.update', $announcement), array_replace($this->payload(), ['status' => 'published', 'published_at' => now()->addWeek()->toDateTimeString()]))->assertSessionHasNoErrors()->assertRedirect();
+        $this->assertSame($originalDate, $announcement->fresh()->published_at->toDateTimeString());
         $this->assertSame(1, Announcement::active()->count());
         $this->put(route('admin.announcements.update', $announcement), $this->payload())->assertRedirect();
         $this->assertSame(0, Announcement::active()->count());
