@@ -84,7 +84,8 @@
         }
     </style>
     @include('auth.theme')
-    <link rel="stylesheet" href="{{ asset('css/auth-sky.css') }}?v=1">
+    <link rel="stylesheet" href="{{ asset('css/auth-sky.css') }}?v=2">
+    <noscript><style>.auth-sky .sky-login-panel{opacity:1!important;visibility:visible!important;transform:none!important;pointer-events:auto!important}.auth-sky .sky-plane{display:none!important}</style></noscript>
 </head>
 
 <body class="auth-page auth-sky" data-sky-login data-keep-visible="{{ $errors->any() || session('status') || session('success') || old('email') ? 'true' : 'false' }}">
@@ -93,19 +94,11 @@
             <source src="{{ asset('media/auth/clouds.mp4') }}" type="video/mp4">
         </video>
     </div>
-    <header class="sky-header">
-        <a class="sky-brand" href="{{ route('login') }}">AeroConnect<span>Votre voyage commence ici</span></a>
-        <a class="sky-register" href="{{ route('register') }}">Créer un compte <span aria-hidden="true">↗</span></a>
-    </header>
     <div class="sky-layout">
-        <section class="sky-invitation" aria-labelledby="sky-title">
-            <p class="sky-eyebrow">Un nouvel horizon vous attend</p>
-            <h2 id="sky-title">Prenez votre<br><em>envol.</em></h2>
-            <p class="sky-intro">Vos vols, vos découvertes et votre communauté,<br>réunis dans un même espace.</p>
+        <section class="sky-invitation" aria-label="Décollage vers la connexion">
             <button class="sky-plane" type="button" data-sky-plane aria-label="Afficher le formulaire de connexion" aria-controls="sky-login-panel">
                 <img src="{{ asset('media/auth/airplane-cutout.png') }}" alt="" width="2108" height="704" fetchpriority="high" data-sky-plane-image>
             </button>
-            <p class="sky-hint" data-sky-hint>Approchez votre curseur de l’avion pour vous connecter.</p>
             <button class="sky-open" type="button" data-sky-open aria-controls="sky-login-panel">Afficher la connexion <span aria-hidden="true">→</span></button>
         </section>
 
@@ -168,7 +161,7 @@
 
     </main>
     </div>
-    <script src="{{ asset('js/auth-sky.js') }}?v=1" defer></script>
+    <script src="{{ asset('js/auth-sky.js') }}?v=2" defer></script>
 
 </body>
 </html>
