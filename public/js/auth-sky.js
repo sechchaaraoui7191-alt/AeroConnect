@@ -14,6 +14,8 @@
     let previousPoint = null;
     let distance = 0;
     let takingOff = false;
+    let targetProgress = progress;
+    let smoothingFrame = null;
     let underReady = !!underside?.complete && underside.naturalWidth > 0;
     const clamp = (value) => Math.max(0, Math.min(1, value));
     const smooth = (start, end, value) => {
@@ -22,23 +24,42 @@
     };
     const render = () => {
         scene.style.setProperty('--flight-progress', String(progress));
-        const crossfade = underReady ? smooth(.22, .48, progress) : 0;
-        scene.style.setProperty('--plane-front-opacity', String((1 - crossfade) * (1 - smooth(.84, 1, progress))));
-        scene.style.setProperty('--plane-under-opacity', String(crossfade * (1 - smooth(.84, 1, progress))));
+        const exit = 1 - smooth(.84, 1, progress);
+        // The poses never overlap: the cloud passage conceals the change in viewpoint.
+        scene.style.setProperty('--plane-front-opacity', String((underReady ? 1 - smooth(.27, .36, progress) : 1) * exit));
+        scene.style.setProperty('--plane-under-opacity', String((underReady ? smooth(.40, .50, progress) : 0) * exit));
         scene.style.setProperty('--plane-rise', `${smooth(.28, 1, progress) * -140}svh`);
         scene.style.setProperty('--plane-scale', String(1 + smooth(0, .65, progress) * .95));
-        scene.style.setProperty('--form-reveal', String(smooth(.38, .96, progress)));
-        scene.style.setProperty('--cloud-wash', String(Math.sin(Math.PI * progress) * .65));
-        scene.classList.toggle('sky-flight-started', progress > .38);
+        scene.style.setProperty('--form-reveal', String(smooth(.50, .98, progress)));
+        scene.style.setProperty('--cloud-wash', String(smooth(.24, .38, progress) * (1 - smooth(.41, .56, progress)) * .72));
+        scene.classList.toggle('sky-flight-started', progress > .50);
         scene.classList.toggle('sky-flight-complete', progress >= 1);
         panel.inert = progress < 1;
         plane.inert = progress >= 1;
     };
     const showForm = (focus = false) => {
         takingOff = false;
+        if (smoothingFrame !== null) window.cancelAnimationFrame(smoothingFrame);
+        smoothingFrame = null;
         progress = 1;
+        targetProgress = 1;
         render();
         if (focus) panel.querySelector('input:not([type="hidden"])')?.focus({ preventScroll: true });
+    };
+    const followCursor = () => {
+        if (smoothingFrame !== null) return;
+        let previousTime = null;
+        const animate = (time) => {
+            smoothingFrame = null;
+            if (takingOff) return;
+            const elapsed = previousTime === null ? 16 : Math.min(50, time - previousTime);
+            previousTime = time;
+            progress += (targetProgress - progress) * (1 - Math.exp(-elapsed / 110));
+            if (targetProgress - progress < .0004) progress = targetProgress;
+            render();
+            if (progress < targetProgress) smoothingFrame = window.requestAnimationFrame(animate);
+        };
+        smoothingFrame = window.requestAnimationFrame(animate);
     };
     const takeOff = () => {
         if (reduced.matches || progress >= 1) return showForm(true);
@@ -62,8 +83,13 @@
         const point = { x: event.clientX, y: event.clientY };
         if (previousPoint) {
             distance += Math.min(80, Math.hypot(point.x - previousPoint.x, point.y - previousPoint.y));
-            progress = Math.min(1, distance / 1000);
-            render();
+            targetProgress = Math.min(1, distance / 1000);
+            // Finish the short cloud passage even if the pointer pauses halfway through it.
+            if (targetProgress > .28 && targetProgress < .55) {
+                targetProgress = .55;
+                distance = 550;
+            }
+            followCursor();
         }
         previousPoint = point;
     }, { passive: true });

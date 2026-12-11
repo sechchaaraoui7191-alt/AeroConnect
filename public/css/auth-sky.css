@@ -3,11 +3,11 @@ body.auth-page.auth-sky {
     overflow-x: hidden; background: #dcecf8 !important; isolation: isolate;
 }
 .sky-backdrop { position: fixed; inset: 0; z-index: -1; background: linear-gradient(155deg,#87c7f4,#e2eef9 60%,#f4f8fc); overflow: hidden; }
-.sky-backdrop video { width: 100%; height: 100%; object-fit: cover; object-position: center 35%; filter: saturate(.85); transform: scale(calc(1 + var(--flight-progress,0)*.06)); transition: transform .6s ease-out; }
+.sky-backdrop video { width: 100%; height: 100%; object-fit: cover; object-position: center 35%; filter: saturate(.85); transform: scale(calc(1 + var(--flight-progress,0)*.025)); transition: transform .6s ease-out; }
 .sky-backdrop::after { content: ''; position: absolute; inset: 0; background: rgba(235,246,255,.18); }
 .sky-layout { position: relative; display: grid; place-items: center; min-height: 100svh; padding: 28px 20px; }
 .sky-invitation { display: contents; }
-.sky-layout::before { content: ''; position: fixed; z-index: 2; inset: -15%; pointer-events: none; opacity: var(--cloud-wash,0); background: radial-gradient(ellipse at 50% 45%,#fff 0%,#ffffffb3 20%,transparent 58%); filter: blur(26px); transform: scale(calc(.6 + var(--flight-progress,0)*1.1)); transition: opacity .45s ease-out,transform .6s ease-out; }
+.sky-layout::before { content: ''; position: fixed; z-index: 4; inset: -15%; pointer-events: none; opacity: var(--cloud-wash,0); background: radial-gradient(ellipse at 50% 45%,#f3f9ff 0%,#f3f9ffdb 25%,transparent 65%); filter: blur(35px); transform: scale(calc(.9 + var(--flight-progress,0)*.6)); }
 .auth-sky .sky-plane {
     position: fixed; z-index: 3; left: 50%; top: 50%;
     width: min(82vw,950px); height: min(68svh,620px); min-width: 240px; margin: 0; padding: 0;
@@ -17,7 +17,7 @@ body.auth-page.auth-sky {
     cursor: pointer; -webkit-tap-highlight-color: transparent;
 }
 .auth-sky .sky-plane:hover { background: transparent; }
-.sky-plane img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 24px 20px rgba(25,55,92,.24)); transition: opacity .3s linear,transform .4s ease-out; }
+.sky-plane img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 24px 20px rgba(25,55,92,.24)); }
 .sky-plane-front { opacity: var(--plane-front-opacity,1); transform: perspective(1000px) rotateX(calc(var(--flight-progress,0)*24deg)); }
 .sky-plane-under { opacity: var(--plane-under-opacity,0); transform: scale(1.12); }
 .auth-sky .sky-open {
@@ -34,9 +34,9 @@ body.auth-page.auth-sky {
     backdrop-filter: blur(16px); visibility: hidden; pointer-events: none;
     z-index: 1;
     opacity: var(--form-reveal,0);
-    transform: perspective(1100px) translateY(calc((1 - var(--form-reveal,0))*65px)) rotateX(calc((1 - var(--form-reveal,0))*14deg)) scale(calc(.92 + var(--form-reveal,0)*.08));
+    transform: perspective(1100px) translateY(calc((1 - var(--form-reveal,0))*24px)) rotateX(calc((1 - var(--form-reveal,0))*6deg)) scale(calc(.97 + var(--form-reveal,0)*.03));
     transform-origin: center bottom;
-    filter: blur(calc((1 - var(--form-reveal,0))*12px));
+    filter: blur(calc((1 - var(--form-reveal,0))*4px));
     transition: opacity .5s ease-out,transform .65s cubic-bezier(.16,1,.3,1),filter .5s ease-out;
 }
 .sky-flight-started .sky-login-panel { visibility: visible; }

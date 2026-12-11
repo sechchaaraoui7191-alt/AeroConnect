@@ -84,7 +84,7 @@
         }
     </style>
     @include('auth.theme')
-    <link rel="stylesheet" href="{{ asset('css/auth-sky.css') }}?v=3">
+    <link rel="stylesheet" href="{{ asset('css/auth-sky.css') }}?v=4">
     <noscript><style>.auth-sky .sky-login-panel{opacity:1!important;visibility:visible!important;transform:none!important;pointer-events:auto!important}.auth-sky .sky-plane{display:none!important}</style></noscript>
 </head>
 
@@ -162,7 +162,7 @@
 
     </main>
     </div>
-    <script src="{{ asset('js/auth-sky.js') }}?v=3" defer></script>
+    <script src="{{ asset('js/auth-sky.js') }}?v=4" defer></script>
 
 </body>
 </html>
