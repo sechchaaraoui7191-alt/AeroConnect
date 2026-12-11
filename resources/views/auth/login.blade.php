@@ -83,9 +83,10 @@
             background: #1d4ed8;
         }
     </style>
+    @include('auth.theme')
 </head>
 
-<body>
+<body class="auth-page">
 
     <main class="card">
 

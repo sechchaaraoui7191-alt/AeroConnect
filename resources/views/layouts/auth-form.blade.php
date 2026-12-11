@@ -48,8 +48,9 @@
         }
         .links { margin: 20px 0 0; font-size: 14px; }
     </style>
+    @include('auth.theme')
 </head>
-<body>
+<body class="auth-page">
     <main class="card">
         <div class="brand">AeroConnect</div>
         @if (session('status') && !request()->routeIs('password.request'))

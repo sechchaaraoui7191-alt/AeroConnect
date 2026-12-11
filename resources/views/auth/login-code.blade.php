@@ -89,9 +89,10 @@
         }
         button:disabled { opacity: 0.5; cursor: not-allowed; }
     </style>
+    @include('auth.theme')
 </head>
 
-<body>
+<body class="auth-page">
     <main class="card">
         <div class="brand">AeroConnect</div>
 
