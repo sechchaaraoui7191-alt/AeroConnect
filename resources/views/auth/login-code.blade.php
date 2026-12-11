@@ -93,6 +93,7 @@
 </head>
 
 <body class="auth-page">
+    @include('auth.cloud-background')
     <main class="card">
         <div class="brand">AeroConnect</div>
 

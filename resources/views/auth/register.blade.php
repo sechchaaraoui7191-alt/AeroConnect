@@ -8,6 +8,7 @@
     @include('auth.theme')
 </head>
 <body class="auth-page auth-register min-h-screen overflow-y-auto bg-gradient-to-br from-blue-950 via-blue-900 to-sky-800 flex items-center justify-center p-3 text-slate-800 antialiased">
+    @include('auth.cloud-background')
 
     <div class="auth-register-card w-full max-w-lg bg-white rounded-2xl shadow-2xl border border-sky-100 overflow-hidden">
         <!-- En-tête bleu & blanc -->
