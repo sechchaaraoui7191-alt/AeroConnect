@@ -84,7 +84,7 @@
         }
     </style>
     @include('auth.theme')
-    <link rel="stylesheet" href="{{ asset('css/auth-sky.css') }}?v=4">
+    <link rel="stylesheet" href="{{ asset('css/auth-sky.css') }}?v=5">
     <noscript><style>.auth-sky .sky-login-panel{opacity:1!important;visibility:visible!important;transform:none!important;pointer-events:auto!important}.auth-sky .sky-plane{display:none!important}</style></noscript>
 </head>
 
@@ -97,8 +97,8 @@
     <div class="sky-layout">
         <section class="sky-invitation" aria-label="Décollage vers la connexion">
             <button class="sky-plane" type="button" data-sky-plane aria-label="Afficher le formulaire de connexion" aria-controls="sky-login-panel">
-                <img class="sky-plane-front" src="{{ asset('media/auth/airplane-front.png') }}" alt="" fetchpriority="high" data-sky-plane-image>
-                <img class="sky-plane-under" src="{{ asset('media/auth/airplane-under.png') }}" alt="" loading="eager" data-sky-plane-under>
+                <canvas data-sky-aircraft aria-hidden="true"></canvas>
+                <img class="sky-plane-placeholder" src="{{ asset('media/auth/airplane-front.png') }}" alt="" fetchpriority="high">
             </button>
             <button class="sky-open" type="button" data-sky-open aria-controls="sky-login-panel">Afficher la connexion <span aria-hidden="true">→</span></button>
         </section>
@@ -162,7 +162,17 @@
 
     </main>
     </div>
-    <script src="{{ asset('js/auth-sky.js') }}?v=4" defer></script>
+    @vite('resources/js/auth-sky.js')
+    <script>
+        // The login remains usable if the module cannot load at all.
+        window.setTimeout(function () {
+            const scene = document.querySelector('[data-sky-login]');
+            if (scene && scene.dataset.threeReady !== 'true') {
+                scene.classList.add('sky-flight-complete');
+                scene.querySelector('[data-sky-panel]').inert = false;
+            }
+        }, 7000);
+    </script>
 
 </body>
 </html>
