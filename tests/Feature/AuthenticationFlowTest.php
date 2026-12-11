@@ -49,6 +49,18 @@ class AuthenticationFlowTest extends TestCase
         Notification::fake();
     }
 
+    public function test_login_sky_scene_preserves_accessible_form_and_reveals_after_an_error(): void
+    {
+        $this->get(route('login'))->assertOk()
+            ->assertSee('data-sky-login', false)->assertSee('data-keep-visible="false"', false)
+            ->assertSee('media/auth/clouds.mp4', false)->assertSee('media/auth/airplane-cutout.png', false)
+            ->assertSee('autoplay muted loop playsinline', false)
+            ->assertSee('Afficher la connexion')->assertSee('name="password"', false)
+            ->assertSee(route('login.submit'), false)->assertSee('name="_token"', false);
+        $this->withSession(['_old_input' => ['email' => 'voyageur@example.test']])->get(route('login'))
+            ->assertOk()->assertSee('data-keep-visible="true"', false)->assertSee('voyageur@example.test');
+    }
+
     public function test_voyageur_registration_ignores_admin_fields_and_leaves_a_guest(): void
     {
         $this->get(route('register'))->assertOk();
