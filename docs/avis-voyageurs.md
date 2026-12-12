@@ -2,11 +2,12 @@
 
 La rubrique `/avis` est réservée aux comptes connectés (voyageurs et administrateurs). Le lien Avis de la navigation ouvre cette page.
 
-- Carte mondiale Leaflet 1.9.4, zoom, déplacement et sélection au clic. Chaque repère indique la note moyenne ; son survol et son intitulé accessible indiquent le nombre d’avis.
+- Carte mondiale Leaflet 1.9.4 occupant tout l’écran sous la navigation, palette adoucie et décor de voyage discret. Recherche flottante et panneau de destination refermable ; sur mobile, ce panneau apparaît en bas de la carte. Zoom, déplacement et sélection au clic. Chaque repère indique la note moyenne ; son survol et son intitulé accessible indiquent le nombre d’avis.
 - Recherche mondiale de villes, pays et autres lieux par Photon/OpenStreetMap. Les suggestions sont distinguées par pays, le premier résultat est sélectionné automatiquement. Un pays regroupe les avis publiés dans ses villes.
-- Avis avec auteur, note de 1 à 5, texte de 10 à 5 000 caractères, date automatique et jusqu’à 5 photos JPEG/PNG/WebP de 5 Mo chacune. Photos privées, accessibles uniquement après connexion ; galerie horizontale et consultation de l’original.
+- Les expériences et le formulaire de partage s’ouvrent dans deux onglets du panneau, sans quitter la carte. Avis avec auteur, note de 1 à 5, texte de 10 à 5 000 caractères, date automatique et jusqu’à 5 photos JPEG/PNG/WebP de 5 Mo chacune. Photos privées, accessibles uniquement après connexion ; galerie horizontale, visualisation en grand et aperçu des photos avant publication.
 - Moyenne et nombre d’avis calculés sur la destination sélectionnée, indépendamment de la pagination.
 - Les lieux issus du géocodage sont vérifiés par un jeton chiffré valable 7 jours. La destination est enregistrée lors du premier avis, jamais lors d’une simple recherche.
+- Le clic utilise le géocodage inverse filtré sur la couche `city`, dans un rayon de 100 km. Les rues/commerces ne sont pas utilisés comme destinations ; dans une zone sans ville, un message invite à choisir un autre point. Les recherches textuelles utilisent les couches `city` et `country`. Les différents objets OSM d’une même ville sont rapprochés des avis existants par pays, nom et proximité géographique.
 
 ## Installation après récupération
 

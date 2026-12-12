@@ -172,4 +172,41 @@ class TravelerReviewsTest extends TestCase
         $this->actingAs($user)->getJson(route('reviews.search', ['q' => 'Tokyo']))->assertStatus(503)->assertJsonStructure(['message']);
         $this->get(route('reviews.index', ['destination' => $review->review_destination_id]))->assertOk()->assertSee('Essaouira');
     }
+
+    public function test_map_click_reuses_existing_city_even_when_osm_returns_a_different_identifier(): void
+    {
+        $user = $this->user();
+        $review = $this->publish($user, $this->place(), 5, 'Mon expérience et mes découvertes à Essaouira.');
+        Http::fake(['photon.komoot.io/reverse*' => Http::response(['features' => [[
+            'geometry' => ['coordinates' => [-9.76, 31.52]],
+            'properties' => ['osm_id' => 45678, 'osm_type' => 'N', 'name' => 'Essaouira', 'country' => 'Maroc', 'countrycode' => 'MA', 'type' => 'city'],
+        ]]], 200)]);
+        $response = $this->actingAs($user)->getJson(route('reviews.search', ['lat' => 31.52, 'lon' => -9.76]))->assertOk();
+        Http::assertSent(fn ($request) => str_contains($request->url(), 'layer=city') && str_contains($request->url(), 'radius=100'));
+        $this->getJson(route('reviews.index', ['place' => $response->json('places.0.token')]))
+            ->assertOk()->assertJsonPath('place.external_key', 'R:123');
+        $this->get(route('reviews.index', ['place' => $response->json('places.0.token')]))
+            ->assertOk()->assertViewHas('count', 1)->assertSee($review->body);
+        $this->assertDatabaseCount('review_destinations', 1);
+    }
+
+    public function test_reverse_geocoding_does_not_select_a_street_or_a_shop_as_a_destination(): void
+    {
+        Http::fake(['photon.komoot.io/reverse*' => Http::response(['features' => [[
+            'geometry' => ['coordinates' => [-9.76, 31.52]],
+            'properties' => ['osm_id' => 12345, 'osm_type' => 'W', 'name' => 'Rue du port', 'type' => 'street'],
+        ]]], 200)]);
+        $this->actingAs($this->user())->getJson(route('reviews.search', ['lat' => 31.52, 'lon' => -9.76]))->assertOk()->assertJsonCount(0, 'places');
+    }
+
+    public function test_selected_city_renders_experiences_and_photo_composer_inside_the_map_panel(): void
+    {
+        $user = $this->user();
+        $review = $this->publish($user, $this->place(), 4);
+        $this->actingAs($user)->get(route('reviews.index', ['destination' => $review->review_destination_id]))
+            ->assertOk()->assertSee('rv-immersive rv-panel-open', false)->assertSee('data-destination-panel', false)
+            ->assertSee('data-review-tab="experiences"', false)->assertSee('data-review-tab="compose"', false)
+            ->assertSee('data-review-photo-dialog', false)->assertSee('data-upload-preview', false)
+            ->assertSee('name="images[]"', false)->assertSee('Publier mon avis');
+    }
 }

@@ -1,6 +1,6 @@
-<section class="rv-community" aria-labelledby="reviews-title">
+<section class="rv-community" data-review-section="experiences" aria-labelledby="reviews-title">
     <header class="rv-section-heading">
-        <div><p class="rv-eyebrow">{{ $place ? 'CARNET DE DESTINATION' : 'LES DERNIÈRES ESCALES' }}</p><h2 id="reviews-title">{{ $place ? $place['name'] : 'Leurs voyages, vos inspirations' }}</h2>@if($place && $place['country'] && $place['country'] !== $place['name'])<p>{{ $place['country'] }}</p>@endif</div>
+        <div><p class="rv-eyebrow">{{ $place ? 'CARNET DE DESTINATION' : 'LES DERNIÈRES ESCALES' }}</p><h2 id="reviews-title" tabindex="-1">{{ $place ? $place['name'] : 'Leurs voyages, vos inspirations' }}</h2>@if($place && $place['country'] && $place['country'] !== $place['name'])<p>{{ $place['country'] }}</p>@endif</div>
         <div class="rv-score">@if($count)<strong>{{ number_format($average, 1, ',', ' ') }}<small>/ 5</small></strong><div><span class="rv-stars" aria-label="Note moyenne : {{ $average }} sur 5">★</span><p>{{ $count }} {{ $count > 1 ? 'avis voyageurs' : 'avis voyageur' }}</p></div>@else<p>Aucun avis pour le moment</p>@endif</div>
     </header>
     @if(!$place)<p class="rv-subtitle">Sélectionnez une destination pour retrouver ses avis et partager votre expérience.</p>@endif
@@ -18,12 +18,12 @@
             <p class="rv-body">{{ $review->body }}</p>
         </article>
     @empty
-        <div class="rv-empty"><span aria-hidden="true">◎</span><h3>Cette destination attend votre histoire.</h3><p>Un souvenir, un conseil, une belle découverte… Soyez la première personne à partager son expérience.</p></div>
+        <div class="rv-empty"><span aria-hidden="true">◎</span><h3>Cette destination attend votre histoire.</h3><p>Un souvenir, un conseil, une belle découverte… Soyez la première personne à partager son expérience.</p>@if($place)<button type="button" class="rv-button" data-share-experience>Raconter mon expérience ↗</button>@endif</div>
     @endforelse
     </div>
     <div class="rv-pagination">{{ $reviews->links() }}</div>
 </section>
-<section class="rv-compose" id="review-compose" aria-labelledby="compose-title">
+<section class="rv-compose" data-review-section="compose" id="review-compose" aria-labelledby="compose-title">
     <div><p class="rv-eyebrow">VOTRE VOYAGE COMPTE</p><h2 id="compose-title">Partagez votre escale.</h2><p>Vos conseils aident d’autres voyageurs à préparer leur prochain départ.</p></div>
     @if($place)
     <form action="{{ route('reviews.store') }}" method="POST" enctype="multipart/form-data">
@@ -33,6 +33,7 @@
         <fieldset class="rv-star-input"><legend>Votre note</legend><div>@for($star=1;$star<=5;$star++)<label><input type="radio" name="rating" value="{{ $star }}" @checked((string)old('rating') === (string)$star) required><span>{{ $star }} ★</span></label>@endfor</div></fieldset>
         <label for="review-body">Votre expérience</label><textarea id="review-body" name="body" minlength="10" maxlength="5000" rows="4" placeholder="Ce que vous avez aimé, vos conseils et vos découvertes…" required>{{ old('body') }}</textarea>
         <label for="review-images">Vos photos <small>(facultatif, 5 au maximum)</small></label><input id="review-images" name="images[]" type="file" accept="image/jpeg,image/png,image/webp" multiple aria-describedby="review-photo-help"><small id="review-photo-help">JPG, PNG ou WebP · 5 Mo par photo.</small>
+        <div class="rv-upload-preview" data-upload-preview aria-label="Aperçu de vos photos"></div>
         <button type="submit" class="rv-button">Publier mon avis <span aria-hidden="true">↗</span></button>
     </form>
     @else<p class="rv-select-first">Recherchez d’abord une ville ou un pays, ou sélectionnez un lieu sur la carte.</p>@endif

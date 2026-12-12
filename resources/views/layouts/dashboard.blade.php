@@ -9,7 +9,7 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @stack('head')
 </head>
-<body class="db-page">
+<body class="db-page {{ request()->routeIs('reviews.*') ? 'rv-mode' : '' }}">
     <header class="db-header">
         <div class="db-header-inner">
             <a class="db-brand" href="{{ route('dashboard') }}" aria-label="AeroConnect, mon espace">

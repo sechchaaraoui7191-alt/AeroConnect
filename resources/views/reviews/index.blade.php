@@ -4,36 +4,42 @@
     @vite('resources/js/reviews.js')
 @endpush
 @section('content')
-<main class="rv-page" data-reviews data-search-url="{{ route('reviews.search') }}" data-index-url="{{ route('reviews.index') }}">
-    <header class="rv-heading">
-        <div><p class="rv-eyebrow">LE MONDE, RACONTÉ PAR VOUS</p><h1>Avis voyageurs<span>.</span></h1><p>Une destination en tête ? Découvrez les expériences de ceux qui y sont allés.</p></div>
-        <a class="rv-button" href="#review-compose">Partager mon expérience <span aria-hidden="true">↗</span></a>
-    </header>
-    @if(session('success'))<p class="rv-notice" role="status">{{ session('success') }}</p>@endif
-    @if($errors->any())<div class="rv-error" role="alert"><strong>Vérifiez votre avis</strong><ul>@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>@endif
-    <section class="rv-explore" aria-label="Explorer les destinations">
-        <div class="rv-map-wrap">
-            <div id="review-map" class="rv-map" role="region" aria-label="Carte mondiale interactive des avis voyageurs" tabindex="0" data-tiles="{{ config('reviews.tiles') }}" data-attribution="{{ config('reviews.attribution') }}"></div>
-            <span class="rv-map-label">Votre prochaine histoire commence ici</span>
-        </div>
-        <aside class="rv-search-panel">
-            <span class="rv-compass" aria-hidden="true">◎</span><p class="rv-eyebrow">À VOUS D’EXPLORER</p>
-            <h2>Où partons-nous ?</h2><p>Une ville, un pays, une envie d’ailleurs.</p>
+<main class="rv-page rv-immersive {{ $place || $errors->any() || session('success') ? 'rv-panel-open' : '' }}" data-reviews data-search-url="{{ route('reviews.search') }}" data-index-url="{{ route('reviews.index') }}" data-form-errors="{{ $errors->any() ? 'true' : 'false' }}">
+    <section class="rv-stage" aria-label="Explorer le monde et les expériences des voyageurs">
+        <div id="review-map" class="rv-map" role="region" aria-label="Carte mondiale interactive des avis voyageurs" tabindex="0" data-tiles="{{ config('reviews.tiles') }}" data-attribution="{{ config('reviews.attribution') }}"></div>
+        <div class="rv-atmosphere" aria-hidden="true"></div>
+        <aside class="rv-explorer">
+            <p class="rv-eyebrow">LE MONDE, RACONTÉ PAR VOUS</p>
+            <h1>Chaque escale,<br>une histoire<span>.</span></h1>
+            <p class="rv-explorer-caption">Cliquez sur une ville. Découvrez ses voyageurs.</p>
             <form action="{{ route('reviews.index') }}" method="GET" data-place-search>
-                <label for="destination-query">Rechercher une destination</label>
-                <div class="rv-search-field"><input id="destination-query" type="search" name="q" value="{{ request('q') }}" placeholder="Ville ou pays…" minlength="2" maxlength="120" required autocomplete="off"><button type="submit" aria-label="Rechercher une destination">↗</button></div>
+                <label class="rv-sr-only" for="destination-query">Rechercher une destination</label>
+                <div class="rv-search-field"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><input id="destination-query" type="search" name="q" value="{{ request('q') }}" placeholder="Votre prochaine destination…" minlength="2" maxlength="120" required autocomplete="off"><button type="submit" aria-label="Rechercher une destination">↗</button></div>
             </form>
             <p class="rv-search-status" data-search-status role="status" aria-live="polite">{{ $searchError }}</p>
             <ul class="rv-search-results" data-search-results aria-label="Destinations trouvées">
                 @foreach($results as $result)<li><a href="{{ route('reviews.index', ['place' => $result['token']]) }}">{{ $result['name'] }} <small>{{ $result['country'] }}</small></a></li>@endforeach
             </ul>
-            <div class="rv-map-help"><span aria-hidden="true">✦</span><p>Cliquez sur un repère pour découvrir ses avis, ou sur la carte pour explorer un nouveau lieu.</p></div>
-            <p class="rv-provider">Recherche géographique : Photon · données OpenStreetMap.</p>
+        </aside>
+        <div class="rv-map-actions">
+            <button class="rv-world-button" type="button" data-world-view><span aria-hidden="true">◎</span> Vue monde</button>
+            <button class="rv-button" type="button" data-share-experience>Partager une expérience <span aria-hidden="true">＋</span></button>
+        </div>
+        <div class="rv-travel-note" aria-hidden="true"><svg viewBox="0 0 160 70" fill="none"><path d="M4 59C45 80 44 6 82 29c23 14-7 42-18 19C52 23 110 2 143 17" stroke="currentColor" stroke-dasharray="3 5"/><path d="m137 8 18 7-17 8 4-8-5-7Z" fill="currentColor"/></svg><span>Le voyage commence par une rencontre.</span></div>
+        <p class="rv-map-guide"><span class="rv-guide-dot" aria-hidden="true"></span> Des lieux à découvrir. Des histoires à partager.</p>
+        <p class="rv-map-status" data-map-status role="status"></p>
+        <aside class="rv-destination-panel" data-destination-panel aria-label="Expériences de la destination" @if(!$place && !$errors->any() && !session('success')) hidden @endif>
+            <header class="rv-panel-toolbar"><span>VOTRE CARNET DE VOYAGE</span><button type="button" data-close-reviews aria-label="Fermer les expériences et revenir à la carte">×</button></header>
+            <nav class="rv-panel-tabs" aria-label="Consulter ou partager"><button type="button" data-review-tab="experiences" aria-pressed="true">Les expériences</button><button type="button" data-review-tab="compose" aria-pressed="false">Partager la mienne ↗</button></nav>
+            <div class="rv-panel-scroll" data-panel-scroll>
+                @if(session('success'))<p class="rv-notice" role="status">{{ session('success') }}</p>@endif
+                @if($errors->any())<div class="rv-error" role="alert"><strong>Vérifiez votre avis</strong><ul>@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>@endif
+                <div data-review-content>@include('reviews.list')</div>
+            </div>
         </aside>
     </section>
-    <noscript><p class="rv-notice">Activez JavaScript pour déplacer la carte. La recherche et la publication restent disponibles ci-dessous.</p></noscript>
-    <p class="rv-map-status" data-map-status role="status"></p>
-    <div data-review-content>@include('reviews.list')</div>
+    <dialog class="rv-photo-dialog" data-review-photo-dialog aria-label="Photos du voyage"><button type="button" data-close-photo aria-label="Fermer la photo">×</button><img alt="Photo du voyage en grand format"><div><button type="button" data-photo-prev aria-label="Photo précédente">‹</button><span data-photo-position></span><button type="button" data-photo-next aria-label="Photo suivante">›</button></div></dialog>
+    <noscript><style>.rv-mode{overflow:auto}.rv-stage{position:relative;min-height:90vh}.rv-explorer{position:relative;top:auto;left:auto;margin:20px}.rv-destination-panel[hidden]{display:block!important}.rv-destination-panel{position:relative;top:auto;right:auto;bottom:auto;width:auto;margin:20px;max-height:none}.rv-panel-scroll{overflow:visible}.rv-map-actions,.rv-panel-tabs,.rv-panel-toolbar button{display:none}</style><p class="rv-notice">Activez JavaScript pour explorer la carte. La recherche et la publication restent accessibles.</p></noscript>
     <script type="application/json" data-review-markers>{!! json_encode($markers, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!}</script>
     <script type="application/json" data-selected-place>{!! json_encode($place, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!}</script>
 </main>
