@@ -24,6 +24,10 @@ Aucune clé API supplémentaire n’est nécessaire avec les fournisseurs par d�
 
 ## Services géographiques
 
+Le thème par défaut utilise une carte nocturne NASA GIBS (composite VIIRS City Lights 2012, historique) avec contours Natural Earth embarqués. Les repères dorés représentent uniquement des destinations ayant de vrais avis. Les arcs sont des liens décoratifs entre ces destinations, pas des vols proposés ni des trajets attribués aux utilisateurs. La couverture du panneau reprend une photo réellement partagée dans les avis affichés.
+
+La vue détaillée OpenStreetMap est proposée par un bouton et s’active automatiquement au-delà du zoom 8. Elle sert également de repli si les tuiles NASA échouent. `REVIEWS_NIGHT_TILE_URL` permet de changer le fournisseur nocturne compatible. Les attributions des couches affichées restent visibles. Les contours des pays proviennent de Natural Earth (domaine public), voir `public/media/maps/README.txt`.
+
 Par défaut, les tuiles proviennent de `https://tile.openstreetmap.org/{z}/{x}/{y}.png` et le géocodage de `https://photon.komoot.io`. Les deux nécessitent Internet. Les fournisseurs sont configurables via `REVIEWS_TILE_URL`, `REVIEWS_TILE_ATTRIBUTION` et `REVIEWS_GEOCODER_URL` (ce dernier doit être compatible avec l’API Photon).
 
 Les recherches sont limitées à 20 par minute par compte/session réseau et mises en cache un jour. Il n’y a ni téléchargement massif ni préchargement des tuiles. L’attribution OpenStreetMap reste visible et la politique de référent de la page autorise l’envoi de l’origine vers le serveur de tuiles. Les services publics sont sans garantie de disponibilité ; pour un trafic élevé, choisir un fournisseur adapté. Si la carte ou le géocodage échoue, les avis enregistrés et les sélections existantes restent consultables.

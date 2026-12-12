@@ -6,7 +6,7 @@
 @section('content')
 <main class="rv-page rv-immersive {{ $place || $errors->any() || session('success') ? 'rv-panel-open' : '' }}" data-reviews data-search-url="{{ route('reviews.search') }}" data-index-url="{{ route('reviews.index') }}" data-form-errors="{{ $errors->any() ? 'true' : 'false' }}">
     <section class="rv-stage" aria-label="Explorer le monde et les expériences des voyageurs">
-        <div id="review-map" class="rv-map" role="region" aria-label="Carte mondiale interactive des avis voyageurs" tabindex="0" data-tiles="{{ config('reviews.tiles') }}" data-attribution="{{ config('reviews.attribution') }}"></div>
+        <div id="review-map" class="rv-map" role="region" aria-label="Carte mondiale interactive des avis voyageurs" tabindex="0" data-tiles="{{ config('reviews.tiles') }}" data-attribution="{{ config('reviews.attribution') }}" data-night-tiles="{{ config('reviews.night_tiles') }}" data-world-outline="{{ asset('media/maps/world-countries.geojson') }}"></div>
         <div class="rv-atmosphere" aria-hidden="true"></div>
         <aside class="rv-explorer">
             <p class="rv-eyebrow">LE MONDE, RACONTÉ PAR VOUS</p>
@@ -25,8 +25,8 @@
             <button class="rv-world-button" type="button" data-world-view><span aria-hidden="true">◎</span> Vue monde</button>
             <button class="rv-button" type="button" data-share-experience>Partager une expérience <span aria-hidden="true">＋</span></button>
         </div>
-        <div class="rv-travel-note" aria-hidden="true"><svg viewBox="0 0 160 70" fill="none"><path d="M4 59C45 80 44 6 82 29c23 14-7 42-18 19C52 23 110 2 143 17" stroke="currentColor" stroke-dasharray="3 5"/><path d="m137 8 18 7-17 8 4-8-5-7Z" fill="currentColor"/></svg><span>Le voyage commence par une rencontre.</span></div>
-        <p class="rv-map-guide"><span class="rv-guide-dot" aria-hidden="true"></span> Des lieux à découvrir. Des histoires à partager.</p>
+        <div class="rv-view-tools"><button type="button" data-night-toggle aria-pressed="true">◎ Vue nocturne</button><button type="button" data-city-zoom @if(!$place) hidden @endif>⌕ Zoomer sur la ville</button></div>
+        <p class="rv-map-guide"><span class="rv-guide-dot" aria-hidden="true"></span> Voyages partagés · liens entre destinations</p>
         <p class="rv-map-status" data-map-status role="status"></p>
         <aside class="rv-destination-panel" data-destination-panel aria-label="Expériences de la destination" @if(!$place && !$errors->any() && !session('success')) hidden @endif>
             <header class="rv-panel-toolbar"><span>VOTRE CARNET DE VOYAGE</span><button type="button" data-close-reviews aria-label="Fermer les expériences et revenir à la carte">×</button></header>

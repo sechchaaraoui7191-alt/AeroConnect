@@ -1,8 +1,13 @@
 <section class="rv-community" data-review-section="experiences" aria-labelledby="reviews-title">
+    @php($coverReview = $reviews->getCollection()->first(fn ($item) => !empty($item->image_paths)))
     <header class="rv-section-heading">
         <div><p class="rv-eyebrow">{{ $place ? 'CARNET DE DESTINATION' : 'LES DERNIÈRES ESCALES' }}</p><h2 id="reviews-title" tabindex="-1">{{ $place ? $place['name'] : 'Leurs voyages, vos inspirations' }}</h2>@if($place && $place['country'] && $place['country'] !== $place['name'])<p>{{ $place['country'] }}</p>@endif</div>
+        @if($place && $coverReview)<figure class="rv-city-cover"><img src="{{ route('reviews.photo', [$coverReview, 0]) }}" alt="Souvenir partagé à {{ $place['name'] }}" loading="lazy" width="700" height="260"><figcaption>Photo partagée par {{ $coverReview->author->name }}</figcaption></figure>@endif
         <div class="rv-score">@if($count)<strong>{{ number_format($average, 1, ',', ' ') }}<small>/ 5</small></strong><div><span class="rv-stars" aria-label="Note moyenne : {{ $average }} sur 5">★</span><p>{{ $count }} {{ $count > 1 ? 'avis voyageurs' : 'avis voyageur' }}</p></div>@else<p>Aucun avis pour le moment</p>@endif</div>
     </header>
+    @if($place)
+        <button class="rv-button rv-add-review" type="button" data-share-experience>＋ Ajouter mon avis</button>
+    @endif
     @if(!$place)<p class="rv-subtitle">Sélectionnez une destination pour retrouver ses avis et partager votre expérience.</p>@endif
     <div class="rv-review-grid">
     @forelse($reviews as $review)

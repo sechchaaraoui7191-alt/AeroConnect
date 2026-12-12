@@ -143,6 +143,9 @@ class TravelerReviewsTest extends TestCase
         $this->post(route('reviews.store'), $data + ['images' => array_map(fn () => $image(), range(1, 5))])->assertRedirect()->assertSessionHasNoErrors();
         $review = TravelerReview::sole();
         $this->assertCount(5, $review->image_paths);
+        $this->get(route('reviews.index', ['destination' => $review->review_destination_id]))->assertOk()
+            ->assertSee('rv-city-cover', false)->assertSee('data-night-tiles', false)
+            ->assertSee('data-world-outline', false)->assertSee('Ajouter mon avis');
         foreach ($review->image_paths as $path) {
             Storage::disk('local')->assertExists($path);
         }

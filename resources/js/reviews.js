@@ -2,6 +2,8 @@ import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import '../css/reviews.css';
 import '../css/reviews-map.css';
+import '../css/reviews-night.css';
+import { destinationArc } from './review-routes.js';
 
 const root = document.querySelector('[data-reviews]');
 if (root) {
@@ -15,8 +17,10 @@ if (root) {
     let selectedPlace = JSON.parse(root.querySelector('[data-selected-place]').textContent);
     let previewUrls = [];
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const map = L.map(el, { scrollWheelZoom: true, worldCopyJump: true, zoomControl: false, zoomSnap: .5 }).setView([25, 10], 2.5);
-    L.control.zoom({ position: 'bottomright' }).addTo(map);
+    const reviewPlaces = JSON.parse(root.querySelector('[data-review-markers]').textContent);
+    const map = L.map(el, { scrollWheelZoom: true, worldCopyJump: true, zoomControl: false, zoomSnap: .5, minZoom: 2, maxZoom: 18 }).setView([25, 10], 2.5);
+    L.control.zoom({ position: 'bottomleft' }).addTo(map);
+    map.attributionControl.setPrefix(false);
     const header = document.querySelector('.db-header');
     const resizeMap = () => {
         document.body.style.setProperty('--rv-header-height', `${header.getBoundingClientRect().height}px`);
@@ -27,8 +31,46 @@ if (root) {
     resizeMap();
     const attribution = document.createElement('a');
     attribution.href = 'https://www.openstreetmap.org/copyright'; attribution.textContent = el.dataset.attribution;
-    const tiles = L.tileLayer(el.dataset.tiles, { maxZoom: 18, minZoom: 2, attribution: attribution.outerHTML }).addTo(map);
+    const tiles = L.tileLayer(el.dataset.tiles, { maxZoom: 18, minZoom: 2, attribution: attribution.outerHTML });
     tiles.on('tileerror', () => { root.querySelector('[data-map-status]').textContent = 'Le fond de carte ne se charge pas. La recherche et les avis restent disponibles.'; });
+    map.createPane('night').style.zIndex = '210';
+    map.createPane('world-borders').style.zIndex = '350';
+    map.getPane('world-borders').style.pointerEvents = 'none';
+    map.createPane('travel-links').style.zIndex = '410';
+    map.getPane('travel-links').style.pointerEvents = 'none';
+    const night = L.tileLayer(el.dataset.nightTiles, { pane: 'night', maxZoom: 8, maxNativeZoom: 8, minZoom: 2, attribution: 'Lumières 2012 : NASA/NOAA · <a href="https://earthdata.nasa.gov/gibs">NASA GIBS</a>' });
+    let nightPreferred = true, nightFailed = false, nightErrors = 0;
+    const nightButton = root.querySelector('[data-night-toggle]');
+    const syncBasemap = () => {
+        const isNight = nightPreferred && !nightFailed && map.getZoom() <= 8;
+        if (isNight) { if (!map.hasLayer(night)) night.addTo(map); if (map.hasLayer(tiles)) tiles.remove(); }
+        else { if (!map.hasLayer(tiles)) tiles.addTo(map); if (map.hasLayer(night)) night.remove(); }
+        root.classList.toggle('rv-detail-view', !isNight);
+        map.getPane('world-borders').style.display = isNight ? '' : 'none';
+        map.getPane('travel-links').style.opacity = map.getZoom() <= 7 ? '1' : '0';
+        nightButton.setAttribute('aria-pressed', String(isNight));
+        nightButton.textContent = isNight ? '◎ Vue nocturne' : '▧ Vue détaillée';
+    };
+    night.on('tileerror', () => { if (++nightErrors >= 3 && !nightFailed) { nightFailed = true; syncBasemap(); root.querySelector('[data-map-status]').textContent = 'La vue nocturne est indisponible. La carte détaillée reste accessible.'; } });
+    nightButton.addEventListener('click', () => {
+        nightPreferred = nightButton.getAttribute('aria-pressed') !== 'true';
+        if (nightPreferred) { nightFailed = false; nightErrors = 0; if (map.getZoom() > 8) map.setZoom(7); }
+        syncBasemap();
+    });
+    map.on('zoomend', syncBasemap); syncBasemap();
+    fetch(el.dataset.worldOutline).then(response => { if (!response.ok) throw new Error; return response.json(); })
+        .then(data => L.geoJSON(data, { pane: 'world-borders', interactive: false, style: {color: '#5984a4', weight: .6, opacity: .55, fillColor: '#234d6c', fillOpacity: .17}, attribution: '<a href="https://www.naturalearthdata.com/">Natural Earth</a>' }).addTo(map)).catch(() => {});
+    const links = L.layerGroup().addTo(map);
+    const drawLinks = origin => {
+        links.clearLayers();
+        const start = origin ? [Number(origin.latitude), Number(origin.longitude)] : reviewPlaces.length ? [reviewPlaces[0].lat, reviewPlaces[0].lon] : null;
+        if (!start) return;
+        reviewPlaces.filter(p => Math.abs(p.lat-start[0])+Math.abs(p.lon-start[1])>.02).slice(0,14).forEach((place,index) => {
+            const arc = destinationArc(start,[place.lat,place.lon]); const color = index%3 === 0 ? '#ffc65b' : '#71b7e3';
+            L.polyline(arc, {pane:'travel-links', color, weight:6, opacity:.06, interactive:false}).addTo(links);
+            L.polyline(arc, {pane:'travel-links', color, weight:1.1, opacity:.55, interactive:false}).addTo(links);
+        });
+    };
     let selected = null, requestNumber = 0, searchController = null;
     const clearPreviews = () => { previewUrls.forEach(url => URL.revokeObjectURL(url)); previewUrls = []; };
     const showTab = (name, focus = false) => {
@@ -42,15 +84,20 @@ if (root) {
         ++requestNumber; searchController?.abort();
         panel.hidden = true; root.classList.remove('rv-panel-open'); el.focus({preventScroll: true});
     };
-    const focusPlace = place => {
+    const focusPlace = (place, detail = false) => {
         if (!place) return;
         const coords = [Number(place.latitude), Number(place.longitude)];
-        const zoom = place.kind === 'country' ? 5 : 11;
+        const zoom = detail ? 11 : Math.max(3, Math.min(map.getZoom(), 7));
         const offset = window.innerWidth <= 800 ? [0, map.getSize().y * .23] : [panel.getBoundingClientRect().width / 2 + 20, 0];
         const center = map.unproject(map.project(coords, zoom).add(offset), zoom);
         map.flyTo(center, zoom, { animate: !motion.matches, duration: 1 });
         if (selected) selected.remove();
-        selected = L.circleMarker(coords, { radius: 12, color: '#0057ff', fillColor: '#0057ff', fillOpacity: .15 }).addTo(map);
+        selected = L.layerGroup([
+            L.circleMarker(coords, {radius:20,color:'#ffd077',weight:1,opacity:.4,fillOpacity:.06,fillColor:'#ffc454',interactive:false}),
+            L.circleMarker(coords, {radius:8,color:'#fff2b5',weight:2,fillColor:'#ffbc3b',fillOpacity:1,className:'rv-selected-light',interactive:false})
+        ]).addTo(map);
+        root.querySelector('[data-city-zoom]').hidden = false;
+        drawLinks(place);
     };
     async function selectDestination(params, keepResults = false) {
         searchController?.abort();
@@ -94,8 +141,13 @@ if (root) {
         event.preventDefault(); const q = new FormData(event.currentTarget).get('q').trim(); if (q.length >= 2) search({q});
     });
     map.on('click', event => search({lat: event.latlng.lat, lon: event.latlng.wrap().lng}));
-    for (const place of JSON.parse(root.querySelector('[data-review-markers]').textContent)) {
-        const icon = L.divIcon({ className: 'rv-pin', html: `<span>${Number(place.average).toFixed(1)} ★</span>`, iconSize: [67,34], iconAnchor: [33,17] });
+    for (const place of reviewPlaces) {
+        const pin = document.createElement('span'); pin.className = 'rv-city-pin';
+        pin.append(document.createElement('i'));
+        const caption = document.createElement('span'); caption.className='rv-pin-caption';
+        const rating = document.createElement('strong'); rating.textContent=`★ ${Number(place.average).toFixed(1)}`;
+        const name = document.createElement('small'); name.textContent=place.name; caption.append(rating,name); pin.append(caption);
+        const icon = L.divIcon({ className: 'rv-pin', html: pin.outerHTML, iconSize: [116,42], iconAnchor: [6,21] });
         const marker = L.marker([place.lat, place.lon], { icon, title: `${place.name} : ${place.average}/5, ${place.count} avis`, keyboard: true }).addTo(map);
         const label = document.createElement('span'); label.textContent = `${place.name} · ${place.count} avis`;
         marker.bindTooltip(label, {className: 'rv-place-tooltip'}); marker.on('click', () => selectDestination({destination: place.id}));
@@ -112,11 +164,14 @@ if (root) {
     root.querySelector('[data-world-view]').addEventListener('click', () => {
         ++requestNumber; searchController?.abort(); closePanel(); selectedPlace = null;
         selected?.remove(); selected = null; queryInput.value = ''; results.hidden = true; status.textContent = '';
+        root.querySelector('[data-city-zoom]').hidden = true; drawLinks(null);
         history.replaceState(null, '', root.dataset.indexUrl);
         map.flyTo([25,10], 2.5, {animate: !motion.matches, duration: 1});
     });
+    root.querySelector('[data-city-zoom]').addEventListener('click', () => { if (selectedPlace) focusPlace(selectedPlace, true); });
     if (!panel.hidden) showTab(root.dataset.formErrors === 'true' ? 'compose' : 'experiences');
     focusPlace(selectedPlace);
+    if (!selectedPlace) drawLinks(null);
     root.addEventListener('change', event => {
         if (event.target.id !== 'review-images') return;
         const files = [...event.target.files];
