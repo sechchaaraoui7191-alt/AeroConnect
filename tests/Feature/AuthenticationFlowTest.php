@@ -53,7 +53,7 @@ class AuthenticationFlowTest extends TestCase
     {
         $this->get(route('login'))->assertOk()
             ->assertSee('data-sky-login', false)->assertSee('data-keep-visible="false"', false)
-            ->assertSee('media/auth/clouds.mp4', false)->assertSee('media/auth/airplane-pexels-27500180.png', false)
+            ->assertSee('media/auth/clouds.mp4', false)->assertSee('media/auth/airplane-pexels-12494286.png', false)
             ->assertDontSee('data-sky-plane-under', false)
             ->assertSee('autoplay muted loop playsinline', false)
             ->assertSee('Afficher la connexion')->assertSee('name="password"', false)

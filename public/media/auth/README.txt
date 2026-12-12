@@ -1,8 +1,8 @@
 Cloud background: nuage.MP4.mp4 supplied by the user, copied without modification to clouds.mp4. Played muted in the login page.
-Current login aircraft: airplane-pexels-27500180.png, extracted from the real photograph by Coen Crevels chosen by the user.
-Source: https://www.pexels.com/photo/a-large-airplane-flying-in-the-sky-27500180/
+Current login aircraft: airplane-pexels-12494286.png, extracted from the real photograph by Andrew Patrick Photo chosen by the user. Both wings and their tips are fully visible.
+Source: https://www.pexels.com/photo/close-up-shot-of-an-airplane-flying-12494286/
 License: https://www.pexels.com/license/ (free website use and modification; no implied endorsement).
-Prepared with built-in image editing: remove only the gray sky with alpha transparency; retain the photographed aircraft, lighting, landing gear and original cropped wings. No new aircraft viewpoint is generated during the animation.
+Prepared with built-in image editing: remove only the gray sky with alpha transparency; retain the photographed aircraft, lighting, landing gear and complete wings with transparent margins on all sides. No new aircraft viewpoint is generated during the animation.
 The older assets below are retained as references and are no longer used on the login page.
 Airplane source: codex-clipboard-9ae61b5a-cb9e-44d3-8eae-7a9001e35de8.png supplied by the user.
 Airplane cutout: prepared with the built-in image generation/editing tool, saved as airplane-cutout.png with alpha transparency.
