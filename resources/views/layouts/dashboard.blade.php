@@ -4,9 +4,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex, nofollow">
-    <meta name="referrer" content="no-referrer">
+    <meta name="referrer" content="{{ request()->routeIs('reviews.*') ? 'strict-origin-when-cross-origin' : 'no-referrer' }}">
     <title>@yield('title', 'Mon espace — AeroConnect')</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @stack('head')
 </head>
 <body class="db-page">
     <header class="db-header">
@@ -23,21 +24,19 @@
                 @can('viewAny', \App\Models\Announcement::class)
                     <a @if (request()->routeIs('admin.*')) class="is-active" aria-current="page" @endif href="{{ route('admin.announcements.index') }}">Annonces</a>
                 @endcan
-                @if (request()->routeIs('posts.*'))
-                    <details class="ps-header-menu ps-nav-menu"><summary>Avis</summary><section class="db-popover"><h2>Avis</h2><p>L’espace des avis sera bientôt disponible.</p></section></details>
-                @else
-                    <button type="button" class="db-nav-link" data-open-dialog="avis-dialog" aria-haspopup="dialog" aria-controls="avis-dialog">Avis</button>
-                @endif
+                <a @if (request()->routeIs('reviews.*')) class="is-active" aria-current="page" @endif href="{{ route('reviews.index') }}">Avis</a>
                 <a @if (request()->routeIs('posts.*')) class="is-active" aria-current="page" @endif href="{{ route('posts.index') }}">Posts</a>
                 @if (request()->routeIs('posts.*'))
                     <details class="ps-header-menu ps-nav-menu"><summary>Aide</summary><section class="db-popover"><h2>Objets perdus et trouvés</h2><p>Signalez un objet perdu ou trouvé, échangez des informations dans les commentaires et conservez vos likes.</p><p>Le menu « … » permet de modifier ou supprimer vos posts. Depuis Modifier, passez le signalement en « Résolu » lorsque l’objet est retrouvé ou rendu.</p></section></details>
+                @elseif (request()->routeIs('reviews.*'))
+                    <details class="ps-header-menu ps-nav-menu"><summary>Aide</summary><section class="db-popover"><h2>Avis voyageurs</h2><p>Recherchez une ville ou un pays, ou sélectionnez un lieu sur la carte. Consultez sa note moyenne et les expériences des voyageurs, puis partagez votre avis avec une note et jusqu’à cinq photos.</p></section></details>
                 @else
                     <button type="button" class="db-nav-link" data-open-dialog="help-dialog">Aide</button>
                 @endif
             </nav>
 
             <div class="db-header-actions">
-                @if (request()->routeIs('posts.*'))
+                @if (request()->routeIs('posts.*', 'reviews.*'))
                     <details class="db-menu-wrapper ps-header-menu"><summary class="db-icon-button" aria-label="Notifications"><x-dashboard.icon name="bell" /></summary><section class="db-popover" aria-label="Notifications"><h2>Notifications</h2><p>Aucune nouvelle notification.</p></section></details>
                     <details class="db-menu-wrapper ps-header-menu"><summary class="db-avatar ps-header-avatar" aria-label="Profil de {{ $user->name }}">{{ \Illuminate\Support\Str::upper(\Illuminate\Support\Str::substr(trim($user->name), 0, 1)) }}</summary><section class="db-popover" aria-label="Votre profil"><h2>{{ $user->name }}</h2><p>{{ $user->email }}</p><p>{{ ucfirst($user->role->value) }}</p></section></details>
                 @else

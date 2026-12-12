@@ -1,8 +1,3 @@
-<dialog class="db-dialog" id="avis-dialog" aria-labelledby="avis-dialog-title">
-    <header class="db-dialog-header"><h2 id="avis-dialog-title">Avis</h2><button class="db-dialog-close" type="button" data-close-dialog aria-label="Fermer les avis"><x-dashboard.icon name="close" /></button></header>
-    <div class="db-dialog-content"><p>L’espace des avis sera bientôt disponible.</p></div>
-</dialog>
-
 <dialog class="db-dialog" id="terminal-dialog" aria-labelledby="terminal-dialog-title">
     <header class="db-dialog-header"><h2 id="terminal-dialog-title">Plan du terminal</h2><button class="db-dialog-close" type="button" data-close-dialog aria-label="Fermer le plan"><x-dashboard.icon name="close" /></button></header>
     <div class="db-dialog-content">

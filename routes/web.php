@@ -62,6 +62,10 @@ Route::middleware('guest:web')->group(function () {
 
 Route::middleware('auth:web')->group(function () {
     Route::middleware(['role:voyageur,administrateur', 'cache.headers:no_store;private'])->group(function () {
+        Route::get('/avis', [\App\Http\Controllers\TravelerReviewController::class, 'index'])->name('reviews.index');
+        Route::get('/avis/destinations', [\App\Http\Controllers\TravelerReviewController::class, 'search'])->middleware('throttle:20,1,review-search')->name('reviews.search');
+        Route::post('/avis', [\App\Http\Controllers\TravelerReviewController::class, 'store'])->middleware('throttle:10,1,review-publish')->name('reviews.store');
+        Route::get('/avis/{review}/photos/{photo}', [\App\Http\Controllers\TravelerReviewController::class, 'image'])->whereNumber('photo')->name('reviews.photo');
         Route::get('/posts', [\App\Http\Controllers\PostController::class, 'index'])->name('posts.index');
         Route::get('/posts/creer', [\App\Http\Controllers\PostController::class, 'create'])->name('posts.create');
         Route::post('/posts', [\App\Http\Controllers\PostController::class, 'store'])->middleware('throttle:15,1,posts-create')->name('posts.store');

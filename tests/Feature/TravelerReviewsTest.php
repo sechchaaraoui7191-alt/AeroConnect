@@ -1,0 +1,175 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Enums\UserRole;
+use App\Models\ReviewDestination;
+use App\Models\TravelerReview;
+use App\Models\User;
+use App\Services\ReviewDestinationService;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Storage;
+use Tests\TestCase;
+
+class TravelerReviewsTest extends TestCase
+{
+    protected function setUp(): void
+    {
+        parent::setUp();
+        config(['database.default' => 'sqlite', 'database.connections.sqlite' => [
+            'driver' => 'sqlite', 'database' => ':memory:', 'prefix' => '', 'foreign_key_constraints' => true,
+        ], 'cache.default' => 'array', 'session.driver' => 'array', 'mail.default' => 'array']);
+        DB::purge('sqlite');
+        $this->assertSame('', DB::connection()->select('PRAGMA database_list')[0]->file);
+        $this->assertSame(0, Artisan::call('migrate', ['--force' => true]));
+        $this->withoutVite();
+        Storage::fake('local');
+        Http::preventStrayRequests();
+    }
+
+    private function user(): User
+    {
+        return User::factory()->create(['role' => UserRole::Voyageur]);
+    }
+
+    private function place(string $name = 'Essaouira', string $country = 'Maroc', string $code = 'MA', string $key = 'R:123', string $kind = 'city'): array
+    {
+        return ['external_key' => $key, 'name' => $name, 'country' => $country, 'country_code' => $code, 'kind' => $kind, 'latitude' => 31.51, 'longitude' => -9.77];
+    }
+
+    private function token(array $place): string
+    {
+        return app(ReviewDestinationService::class)->present($place)['token'];
+    }
+
+    private function publish(User $author, array $place, int $rating, string $body = 'Une expérience de voyage inoubliable.'): TravelerReview
+    {
+        $destination = ReviewDestination::firstOrCreate(['external_key' => $place['external_key']], $place);
+        $review = new TravelerReview(['rating' => $rating, 'body' => $body]);
+        $review->author()->associate($author);
+        $review->destination()->associate($destination);
+        $review->save();
+
+        return $review;
+    }
+
+    public function test_reviews_and_geocoding_require_login(): void
+    {
+        $this->get(route('reviews.index'))->assertRedirect(route('login'));
+        $this->getJson(route('reviews.search', ['q' => 'Tokyo']))->assertUnauthorized();
+        $this->post(route('reviews.store'), [])->assertRedirect(route('login'));
+        $this->get(route('reviews.photo', [1, 0]))->assertRedirect(route('login'));
+        Http::assertNothingSent();
+    }
+
+    public function test_empty_page_and_navigation_work_without_geocoding_request(): void
+    {
+        $this->actingAs($this->user())->get(route('reviews.index'))->assertOk()->assertSee('Avis voyageurs')
+            ->assertSee('data-reviews', false)->assertSee('strict-origin-when-cross-origin', false)
+            ->assertSee('Recherchez d’abord')->assertViewHas('count', 0);
+        Http::assertNothingSent();
+    }
+
+    public function test_worldwide_search_uses_provider_caches_results_and_issues_verified_tokens(): void
+    {
+        Http::fake(['photon.komoot.io/*' => Http::response(['features' => [[
+            'geometry' => ['coordinates' => [139.76, 35.68]],
+            'properties' => ['osm_id' => 999, 'osm_type' => 'R', 'name' => 'Tokyo', 'country' => 'Japon', 'countrycode' => 'jp', 'type' => 'city'],
+        ]]], 200)]);
+        $this->actingAs($this->user());
+        $response = $this->getJson(route('reviews.search', ['q' => 'Tokyo']))->assertOk()->assertJsonPath('places.0.name', 'Tokyo')->assertJsonPath('places.0.country_code', 'JP');
+        $place = app(ReviewDestinationService::class)->decode($response->json('places.0.token'));
+        $this->assertEquals(139.76, $place['longitude']);
+        $this->getJson(route('reviews.search', ['q' => 'Tokyo']))->assertOk();
+        Http::assertSentCount(1);
+        $this->assertDatabaseCount('review_destinations', 0);
+    }
+
+    public function test_map_click_uses_reverse_geocoding_and_validation_prevents_invalid_coordinates(): void
+    {
+        Http::fake(['photon.komoot.io/reverse*' => Http::response(['features' => [[
+            'geometry' => ['coordinates' => [-9.77, 31.51]], 'properties' => ['osm_id' => 123, 'osm_type' => 'R', 'name' => 'Essaouira', 'country' => 'Maroc', 'type' => 'city'],
+        ]]], 200)]);
+        $this->actingAs($this->user())->getJson(route('reviews.search', ['lat' => 31.51, 'lon' => -9.77]))->assertOk()->assertJsonPath('places.0.name', 'Essaouira');
+        $this->getJson(route('reviews.search', ['lat' => 100, 'lon' => 0]))->assertUnprocessable()->assertJsonValidationErrors('lat');
+        Http::assertSentCount(1);
+    }
+
+    public function test_selection_filters_reviews_and_averages_only_selected_destination(): void
+    {
+        $user = $this->user();
+        $one = $this->publish($user, $this->place(), 5, 'Excellent séjour à Essaouira.');
+        $this->publish($user, $this->place(), 3);
+        $this->publish($user, $this->place('Tokyo', 'Japon', 'JP', 'R:999'), 1, 'Une expérience différente à Tokyo.');
+        $response = $this->actingAs($user)->get(route('reviews.index', ['destination' => $one->review_destination_id]));
+        $response->assertOk()->assertViewHas('count', 2)->assertViewHas('average', 4.0)->assertSee('Excellent séjour')
+            ->assertDontSee('Une expérience différente à Tokyo.');
+        $this->getJson(route('reviews.index', ['place' => $this->token($this->place())]))->assertOk()->assertJsonPath('place.name', 'Essaouira')->assertJsonStructure(['html', 'place']);
+    }
+
+    public function test_country_selection_includes_its_cities_and_excludes_other_countries(): void
+    {
+        $user = $this->user();
+        $this->publish($user, $this->place(), 5);
+        $this->publish($user, $this->place('Rabat', 'Maroc', 'MA', 'R:456'), 3);
+        $this->publish($user, $this->place('Tokyo', 'Japon', 'JP', 'R:999'), 1);
+        $this->actingAs($user)->get(route('reviews.index', ['place' => $this->token($this->place('Maroc', 'Maroc', 'MA', 'R:MA', 'country'))]))
+            ->assertOk()->assertViewHas('count', 2)->assertViewHas('average', 4.0);
+    }
+
+    public function test_publication_assigns_current_author_and_automatic_date_and_safely_renders_body(): void
+    {
+        $user = $this->user();
+        $other = $this->user();
+        $this->actingAs($user)->post(route('reviews.store'), ['place' => $this->token($this->place()), 'rating' => 5, 'body' => '<script>alert("hello")</script> Beau voyage.', 'author_id' => $other->id, 'created_at' => '2000-01-01'])
+            ->assertRedirect()->assertSessionHasNoErrors();
+        $review = TravelerReview::sole();
+        $this->assertSame($user->id, $review->author_id);
+        $this->assertTrue($review->created_at->isToday());
+        $this->get(route('reviews.index'))->assertOk()->assertSee('&lt;script&gt;', false)->assertDontSee('<script>alert(', false);
+    }
+
+    public function test_five_real_photos_are_private_and_invalid_photos_or_six_files_are_rejected(): void
+    {
+        $user = $this->user();
+        $data = ['place' => $this->token($this->place()), 'rating' => 4, 'body' => 'Très belle expérience de voyage.'];
+        $image = fn () => UploadedFile::fake()->createWithContent('vacances.png', base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+j7XQAAAAASUVORK5CYII='));
+        $this->actingAs($user)->post(route('reviews.store'), $data + ['images' => array_map(fn () => $image(), range(1, 6))])->assertSessionHasErrors('images');
+        $this->post(route('reviews.store'), $data + ['images' => [UploadedFile::fake()->create('script.svg', 2, 'image/svg+xml')]])->assertSessionHasErrors('images.0');
+        $this->assertDatabaseCount('traveler_reviews', 0);
+        $this->post(route('reviews.store'), $data + ['images' => array_map(fn () => $image(), range(1, 5))])->assertRedirect()->assertSessionHasNoErrors();
+        $review = TravelerReview::sole();
+        $this->assertCount(5, $review->image_paths);
+        foreach ($review->image_paths as $path) {
+            Storage::disk('local')->assertExists($path);
+        }
+        $this->get(route('reviews.photo', [$review, 0]))->assertOk()->assertHeader('X-Content-Type-Options', 'nosniff');
+        $this->get(route('reviews.photo', [$review, 5]))->assertNotFound();
+        $this->app['auth']->forgetGuards();
+        $this->get(route('reviews.photo', [$review, 0]))->assertRedirect(route('login'));
+    }
+
+    public function test_invalid_and_expired_places_and_ratings_cannot_create_reviews(): void
+    {
+        $this->actingAs($this->user());
+        $valid = ['place' => $this->token($this->place()), 'rating' => 5, 'body' => 'Un voyage vraiment très agréable.'];
+        $this->postJson(route('reviews.store'), array_replace($valid, ['place' => 'forged-token']))->assertUnprocessable()->assertJsonValidationErrors('place');
+        $this->postJson(route('reviews.store'), array_replace($valid, ['rating' => 6]))->assertUnprocessable()->assertJsonValidationErrors('rating');
+        $this->travel(8)->days();
+        $this->postJson(route('reviews.store'), $valid)->assertUnprocessable()->assertJsonValidationErrors('place');
+        $this->assertDatabaseCount('traveler_reviews', 0);
+        $this->assertDatabaseCount('review_destinations', 0);
+    }
+
+    public function test_provider_failure_returns_recoverable_error_and_existing_reviews_still_load(): void
+    {
+        Http::fake(['photon.komoot.io/*' => Http::response([], 503)]);
+        $user = $this->user();
+        $review = $this->publish($user, $this->place(), 5);
+        $this->actingAs($user)->getJson(route('reviews.search', ['q' => 'Tokyo']))->assertStatus(503)->assertJsonStructure(['message']);
+        $this->get(route('reviews.index', ['destination' => $review->review_destination_id]))->assertOk()->assertSee('Essaouira');
+    }
+}
