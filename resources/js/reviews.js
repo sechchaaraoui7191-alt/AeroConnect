@@ -93,8 +93,8 @@ if (root) {
         map.flyTo(center, zoom, { animate: !motion.matches, duration: 1 });
         if (selected) selected.remove();
         selected = L.layerGroup([
-            L.circleMarker(coords, {radius:20,color:'#93c5fd',weight:1,opacity:.4,fillOpacity:.06,fillColor:'#60a5fa',interactive:false}),
-            L.circleMarker(coords, {radius:8,color:'#dbeafe',weight:2,fillColor:'#3b82f6',fillOpacity:1,className:'rv-selected-light',interactive:false})
+            L.circleMarker(coords, {radius:20,color:'#ffd077',weight:1,opacity:.4,fillOpacity:.06,fillColor:'#ffc454',interactive:false}),
+            L.circleMarker(coords, {radius:8,color:'#fff2b5',weight:2,fillColor:'#ffbc3b',fillOpacity:1,className:'rv-selected-light',interactive:false})
         ]).addTo(map);
         root.querySelector('[data-city-zoom]').hidden = false;
         drawLinks(place);

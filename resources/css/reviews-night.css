@@ -48,9 +48,9 @@
 .rv-immersive .rv-score { border:0; margin:12px 0 0; padding:0; gap:10px; color:#f2f4f9; }
 .rv-immersive .rv-score>strong { font-size:27px; }
 .rv-immersive .rv-score strong small { color:#9cacc0; font-size:11px; }
-.rv-immersive .rv-score>strong::before { content:'★'; color:#93b4ff; font-size:22px; margin-right:7px; }
+.rv-immersive .rv-score>strong::before { content:'★'; color:#f4bf46; font-size:22px; margin-right:7px; }
 .rv-immersive .rv-score p { color:#9dacc0; font-size:10px!important; }
-.rv-stars { color:#93b4ff; }
+.rv-stars { color:#f4bf46; }
 .rv-city-cover { position:relative; margin:14px 0 0; border-radius:8px; overflow:hidden; background:#1b344a; }
 .rv-city-cover img { display:block; width:100%; height:135px; object-fit:cover; }
 .rv-city-cover figcaption { position:absolute; bottom:0; left:0; right:0; padding:15px 8px 5px; background:linear-gradient(transparent,#091829ca); color:#f0f3f6; font-size:8px; }
@@ -62,7 +62,7 @@
 .rv-immersive .rv-review h3 { font-size:11px; color:#e7eef7; }
 .rv-immersive .rv-review header p { color:#98aabf; font-size:8px; margin-top:3px; }
 .rv-immersive .rv-avatar { width:28px; height:28px; font-size:11px; color:#c0d6ff; background:#223c61; border:1px solid #7daaff33; }
-.rv-immersive .rv-rating { color:#a8c8ff; background:none; padding:0; font-size:10px; }
+.rv-immersive .rv-rating { color:#f6c454; background:none; padding:0; font-size:10px; }
 .rv-immersive .rv-destination { color:#b7c7d8; font-size:9px; margin:5px 0 9px; }
 .rv-immersive .rv-photos { float:right; width:100px; margin:0 0 5px 12px; border-radius:6px; scrollbar-width:thin; }
 .rv-immersive .rv-photos img { height:72px; }
@@ -80,13 +80,13 @@
 .rv-immersive .rv-compose textarea::placeholder { color:#8c9fb8; }
 .rv-immersive .rv-compose label small,.rv-immersive .rv-compose form>small { color:#97acc2; }
 .rv-immersive .rv-star-input span { color:#a5b5cb; background:#112034; border-color:#91a8c22e; }
-.rv-immersive .rv-star-input input:checked+span { color:#bed6ff; background:#3b82f622; border-color:#6b9ef3a8; }
+.rv-immersive .rv-star-input input:checked+span { color:#ffcd6b; background:#dab35b17; border-color:#d5ae56a8; }
 .rv-stage .rv-pin>.rv-city-pin { display:flex; align-items:center; gap:5px; border:0; border-radius:0; background:none; color:#eef3f8; padding:0; box-shadow:none; text-align:left; }
-.rv-city-pin>i { display:block; width:10px; height:10px; border-radius:50%; flex-shrink:0; background:#60a5fa; border:1px solid #dbeafe; box-shadow:0 0 0 4px #3b82f62b,0 0 15px #60a5fad9; }
+.rv-city-pin>i { display:block; width:10px; height:10px; border-radius:50%; flex-shrink:0; background:#ffc250; border:1px solid #ffedb5; box-shadow:0 0 0 4px #ffca422b,0 0 15px #ffc34dd9; }
 .rv-pin-caption { display:block; padding:5px 8px; background:#1a293dcc; border:1px solid #a9bfd027; border-radius:5px; line-height:1.1; box-shadow:0 3px 12px #0003; }
 .rv-pin-caption strong { display:block; color:#ffcf70; font-size:11px; }
 .rv-pin-caption small { display:block; color:#d8e4ef; font-size:9px; margin-top:3px; max-width:100px; overflow:hidden; text-overflow:ellipsis; }
-.rv-selected-light { filter:drop-shadow(0 0 7px #60a5fa); }
+.rv-selected-light { filter:drop-shadow(0 0 7px #ffc34d); }
 .rv-place-tooltip { color:#dfebf8; background:#17283be8; border-color:#8da9c34d; box-shadow:none; }
 .rv-photo-dialog { background:#142338; border-color:#9bb2c636; }
 .rv-photo-dialog [data-close-photo],.rv-photo-dialog>div { color:#dfebf6; }
