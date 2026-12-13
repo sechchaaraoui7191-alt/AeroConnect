@@ -17,7 +17,7 @@
                 <p class="db-travel-expression">Le monde vous attend.<br>Osez votre prochaine aventure.</p>
             </div>
             <figure class="db-travel-visual">
-                <img src="{{ asset('media/dashboard/santorini-welcome.png') }}" width="735" height="490" alt="Les maisons blanches et les coupoles bleues de Santorin face à la mer Égée" fetchpriority="high" decoding="async">
+                <img src="{{ asset('media/dashboard/new-york-welcome.png') }}" width="1200" height="675" alt="Les gratte-ciel de Manhattan et l’Empire State Building illuminés au crépuscule" fetchpriority="high" decoding="async">
             </figure>
             <svg class="db-travel-shape" width="0" height="0" aria-hidden="true" focusable="false"><defs><clipPath id="dashboard-travel-curve" clipPathUnits="objectBoundingBox"><path d="M .47 0 H .98 Q 1 0 1 .04 V .74 C 1 .9 .89 1 .72 1 H .28 C .15 1 .06 .89 .025 .74 C -.025 .53 .005 .36 .14 .27 C .27 .18 .39 .23 .47 0 Z"/></clipPath></defs></svg>
         </section>
