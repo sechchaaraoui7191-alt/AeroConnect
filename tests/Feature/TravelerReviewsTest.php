@@ -35,6 +35,21 @@ class TravelerReviewsTest extends TestCase
         return User::factory()->create(['role' => UserRole::Voyageur]);
     }
 
+    public function test_confirmation_city_links_filter_only_the_requested_city(): void
+    {
+        $author = $this->user();
+        $this->publish($author, $this->place('Casablanca', 'Maroc', 'MA', 'R:11'), 4, 'Une belle découverte de Casablanca.');
+        $this->publish($author, $this->place('Paris', 'France', 'FR', 'R:22'), 5, 'Une belle découverte de Paris.');
+        $this->actingAs($author)->get(route('reviews.index', ['city' => 'casablanca']))->assertOk()
+            ->assertViewHas('count', 1)->assertSee('Une belle découverte de Casablanca.')->assertDontSee('Une belle découverte de Paris.');
+        $this->get(route('reviews.index', ['city' => 'Paris']))->assertOk()
+            ->assertViewHas('count', 1)->assertSee('Une belle découverte de Paris.')->assertDontSee('Une belle découverte de Casablanca.');
+        Http::assertNothingSent();
+        Http::fake(['*' => Http::response(['features' => []])]);
+        $this->get(route('reviews.index', ['city' => 'Ville inconnue']))->assertOk()->assertViewHas('count', 0)
+            ->assertDontSee('Une belle découverte de Paris.')->assertDontSee('Une belle découverte de Casablanca.');
+    }
+
     public function test_review_management_is_limited_to_author_and_admin_and_updates_photos(): void
     {
         $owner = $this->user();

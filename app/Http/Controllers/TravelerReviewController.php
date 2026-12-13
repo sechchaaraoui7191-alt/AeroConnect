@@ -72,7 +72,8 @@ class TravelerReviewController extends Controller
 
     public function index(Request $request, ReviewDestinationService $places)
     {
-        $input = $request->validate(['place' => 'nullable|string|max:5000', 'destination' => 'nullable|integer|exists:review_destinations,id', 'q' => 'nullable|string|min:2|max:120']);
+        $input = $request->validate(['place' => 'nullable|string|max:5000', 'destination' => 'nullable|integer|exists:review_destinations,id', 'q' => 'nullable|string|min:2|max:120', 'city' => 'nullable|string|min:2|max:120']);
+        $city = trim($input['city'] ?? '');
         $place = null;
         if (! empty($input['destination'])) {
             $destination = ReviewDestination::findOrFail($input['destination']);
@@ -82,7 +83,22 @@ class TravelerReviewController extends Controller
         }
         $results = [];
         $searchError = null;
-        if (! empty($input['q'])) {
+        if ($city !== '') {
+            $matches = ReviewDestination::whereRaw('LOWER(name) = ?', [mb_strtolower($city)])->where('kind', '!=', 'country')->orderBy('id')->get();
+            if ($matches->isNotEmpty()) {
+                $place = $places->present($matches->first()->only(['external_key', 'name', 'country', 'country_code', 'kind', 'latitude', 'longitude']));
+            } else {
+                try {
+                    $results = $places->search(['q' => $city]);
+                    $place = collect($results)->first(fn ($result) => $result['kind'] !== 'country' && mb_strtolower($result['name']) === mb_strtolower($city));
+                } catch (Throwable) {
+                    $searchError = 'La recherche de cette ville est momentanément indisponible.';
+                }
+                if (! $place && ! $searchError) {
+                    $searchError = 'Aucun avis disponible pour cette ville. Recherchez-la sur la carte pour partager votre expérience.';
+                }
+            }
+        } elseif (! empty($input['q'])) {
             try {
                 $results = $places->search(['q' => $input['q']]);
             } catch (Throwable) {
@@ -93,7 +109,9 @@ class TravelerReviewController extends Controller
             }
         }
         $query = TravelerReview::query()->with(['author', 'destination']);
-        if ($place) {
+        if ($city !== '') {
+            $query->whereHas('destination', fn ($query) => $query->whereRaw('LOWER(name) = ?', [mb_strtolower($city)])->where('kind', '!=', 'country'));
+        } elseif ($place) {
             $query->whereHas('destination', function ($query) use ($place) {
                 if ($place['kind'] === 'country' && $place['country_code']) {
                     $query->where('country_code', $place['country_code']);
