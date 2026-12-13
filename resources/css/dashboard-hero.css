@@ -18,7 +18,7 @@ body.db-page .db-travel-hero .db-greeting>span { color: #326cdb; font-family: in
 @media(min-width:961px) {
     .db-dashboard-page .db-header { position: relative; z-index: 10; background: transparent; }
     .db-dashboard-page .db-travel-hero { grid-template-columns: minmax(0, .9fr) minmax(0, 1.3fr); min-height: 330px; }
-    .db-dashboard-page .db-travel-intro { padding: 32px 18px 68px 0; }
+    .db-dashboard-page .db-travel-intro { padding: 32px 18px 68px clamp(44px,6vw,112px); }
     .db-dashboard-page .db-travel-visual { position: absolute; top: -72px; bottom: -36px; left: 30%; right: 0; min-height: 0; margin: 0; pointer-events: none; }
     .db-dashboard-page .db-travel-visual img { object-position: center top; }
     .db-dashboard-page .db-travel-hero+.db-search { width: calc(100% - 104px); margin-top: -15px; padding: 17px 24px; border-radius: 26px; }

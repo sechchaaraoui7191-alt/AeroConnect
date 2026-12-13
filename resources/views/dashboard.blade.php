@@ -14,7 +14,7 @@
             <div class="db-travel-intro">
                 <p class="db-travel-eyebrow">Explorez. Rêvez. Découvrez.</p>
                 <h1 class="db-greeting" id="dashboard-welcome">Bienvenue,<br><span>{{ $user->name }}.</span></h1>
-                <p class="db-travel-expression">Le monde vous attend.<br>Osez votre prochaine aventure.</p>
+                <p class="db-travel-expression">Un billet vers l’infini.<br>Au-delà des frontières, au cœur de l’évasion.</p>
             </div>
             <figure class="db-travel-visual">
                 <img src="{{ asset('media/dashboard/new-york-welcome.png') }}" width="1200" height="675" alt="Les gratte-ciel de Manhattan et l’Empire State Building illuminés au crépuscule" fetchpriority="high" decoding="async">
