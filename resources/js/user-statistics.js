@@ -6,14 +6,12 @@ document.querySelectorAll('[data-user-statistics]').forEach((chart) => {
             line.style.strokeDasharray = '1 1';
             line.style.strokeDashoffset = '1';
         });
-        chart.querySelectorAll('[data-chart-point]').forEach((point) => { point.style.opacity = '0'; });
     }
     const reveal = () => {
         if (played) return;
         played = true;
         if (reducedMotion.matches) {
             chart.querySelectorAll('[data-chart-line]').forEach((line) => { line.style.strokeDashoffset = '0'; });
-            chart.querySelectorAll('[data-chart-point]').forEach((point) => { point.style.opacity = '1'; });
             return;
         }
         chart.querySelectorAll('[data-chart-series]').forEach((series, index) => {
@@ -23,12 +21,6 @@ document.querySelectorAll('[data-user-statistics]').forEach((chart) => {
                 { strokeDasharray: '1 1', strokeDashoffset: 1 },
                 { strokeDasharray: '1 1', strokeDashoffset: 0 },
             ], { duration: 1100, delay, easing: 'ease-in-out', fill: 'both' });
-            series.querySelectorAll('[data-chart-point]').forEach((point) => {
-                point.animate([{ opacity: 0 }, { opacity: 1 }], {
-                    duration: 200, delay: delay + Number(point.dataset.chartPoint) / 6 * 1100,
-                    fill: 'both',
-                });
-            });
         });
     };
     if ('IntersectionObserver' in window) {

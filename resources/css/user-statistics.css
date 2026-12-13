@@ -4,8 +4,8 @@
 .us-eyebrow { color: #2563eb; font-size: 10px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; }
 .us-card h2 { margin: 0 0 9px; font-family: var(--font-sans); font-size: 22px; font-weight: 700; letter-spacing: -.5px; }
 .us-card header p { color: #7d8796; font-size: 11px; margin: 0; }
-.us-totals { display: flex; gap: 32px; margin: 28px 0; padding: 0 0 24px; border-bottom: 1px solid #edf0f5; }
-.us-totals>div { display: flex; flex-direction: column-reverse; gap: 8px; padding-right: 32px; }
+.us-totals { display: flex; justify-content: center; gap: 0; margin: 28px 0; padding: 0 0 24px; border-bottom: 1px solid #edf0f5; text-align: center; }
+.us-totals>div { display: flex; flex-direction: column-reverse; gap: 8px; padding: 0 32px; }
 .us-totals>div+div { border-left: 1px solid #e7ecf3; padding-left: 32px; }
 .us-totals dt { font-size: 10px; color: #7d8796; }
 .us-totals dd { margin: 0; font-size: 32px; line-height: 1; font-weight: 600; letter-spacing: -1px; }
@@ -19,9 +19,6 @@
 .us-series-inactive { --series-color: #e68b80; }
 .us-curve { fill: none; stroke: var(--series-color); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
 .us-series-total .us-curve { stroke-width: 4; }
-.us-point { fill: #fff; stroke: var(--series-color); stroke-width: 2; }
-.us-point:focus { outline: none; stroke-width: 4; }
-.us-point:hover { fill: #dbeafe; r: 6; }
 .us-value { fill: #344155; font-size: 12px; font-weight: 600; }
 .us-axis-label { fill: #8390a2; font-size: 11px; }
 .us-legend path { stroke: #3474d4; stroke-width: 3; }
