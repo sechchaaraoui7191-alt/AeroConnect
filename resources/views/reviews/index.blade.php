@@ -26,7 +26,6 @@
             <button class="rv-button" type="button" data-share-experience>Partager une expérience <span aria-hidden="true">＋</span></button>
         </div>
         <div class="rv-view-tools"><button type="button" data-night-toggle aria-pressed="true">◎ Vue nocturne</button><button type="button" data-city-zoom @if(!$place) hidden @endif>⌕ Zoomer sur la ville</button></div>
-        <p class="rv-map-guide"><span class="rv-guide-dot" aria-hidden="true"></span> Voyages partagés · liens entre destinations</p>
         <p class="rv-map-status" data-map-status role="status"></p>
         <aside class="rv-destination-panel" data-destination-panel aria-label="Expériences de la destination" @if(!$place && !$errors->any() && !session('success')) hidden @endif>
             <header class="rv-panel-toolbar"><span>VOTRE CARNET DE VOYAGE</span><button type="button" data-close-reviews aria-label="Fermer les expériences et revenir à la carte">×</button></header>

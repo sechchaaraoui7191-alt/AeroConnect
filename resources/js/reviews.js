@@ -38,7 +38,7 @@ if (root) {
     map.getPane('world-borders').style.pointerEvents = 'none';
     map.createPane('travel-links').style.zIndex = '410';
     map.getPane('travel-links').style.pointerEvents = 'none';
-    const night = L.tileLayer(el.dataset.nightTiles, { pane: 'night', maxZoom: 8, maxNativeZoom: 8, minZoom: 2, attribution: 'Lumières 2012 : NASA/NOAA · <a href="https://earthdata.nasa.gov/gibs">NASA GIBS</a>' });
+    const night = L.tileLayer(el.dataset.nightTiles, { pane: 'night', maxZoom: 8, maxNativeZoom: 8, minZoom: 2 });
     let nightPreferred = true, nightFailed = false, nightErrors = 0;
     const nightButton = root.querySelector('[data-night-toggle]');
     const syncBasemap = () => {
@@ -59,7 +59,7 @@ if (root) {
     });
     map.on('zoomend', syncBasemap); syncBasemap();
     fetch(el.dataset.worldOutline).then(response => { if (!response.ok) throw new Error; return response.json(); })
-        .then(data => L.geoJSON(data, { pane: 'world-borders', interactive: false, style: {color: '#5984a4', weight: .6, opacity: .55, fillColor: '#234d6c', fillOpacity: .17}, attribution: '<a href="https://www.naturalearthdata.com/">Natural Earth</a>' }).addTo(map)).catch(() => {});
+        .then(data => L.geoJSON(data, { pane: 'world-borders', interactive: false, style: {color: '#5984a4', weight: .6, opacity: .55, fillColor: '#234d6c', fillOpacity: .17} }).addTo(map)).catch(() => {});
     const links = L.layerGroup().addTo(map);
     const drawLinks = origin => {
         links.clearLayers();
