@@ -71,4 +71,29 @@ class UserStatisticsTest extends TestCase
         $this->expectException(HttpException::class);
         app(UserStatistics::class)->forAdmin($traveler);
     }
+
+    public function test_three_series_follow_registration_dates_and_do_not_invent_missing_activity_history(): void
+    {
+        $this->travelTo(now()->setDate(2026, 12, 17)->startOfDay()->addHours(12));
+        $admin = User::factory()->create(['role' => UserRole::Administrateur, 'created_at' => '2026-12-08 09:00:00']);
+        $traveler = User::factory()->create(['role' => UserRole::Voyageur, 'created_at' => '2026-12-14 09:00:00']);
+        User::factory()->create(['role' => UserRole::Voyageur, 'created_at' => '2026-12-17 09:00:00']);
+        DB::table('daily_user_activity')->insert([
+            ['user_id' => $admin->id, 'activity_date' => '2026-12-13'],
+            ['user_id' => $admin->id, 'activity_date' => '2026-12-14'],
+            ['user_id' => $traveler->id, 'activity_date' => '2026-12-14'],
+            ['user_id' => $admin->id, 'activity_date' => '2026-12-17'],
+        ]);
+        $stats = app(UserStatistics::class)->forAdmin($admin);
+        $this->assertSame([1, 1, 1, 2, 2, 2, 3], array_column($stats['days'], 'total'));
+        $this->assertSame([null, null, 1, 2, 0, 0, 1], array_column($stats['days'], 'active'));
+        $this->assertSame([null, null, 0, 0, 2, 2, 2], array_column($stats['days'], 'inactive'));
+        foreach ($stats['days'] as $day) {
+            if ($day['active'] !== null) {
+                $this->assertSame($day['total'], $day['active'] + $day['inactive']);
+            }
+        }
+        $this->actingAs($admin)->get(route('dashboard'))->assertOk()->assertSee('data-user-statistics', false)
+            ->assertSee('Tous les utilisateurs')->assertSee('Utilisateurs inactifs')->assertSee('jeu.')->assertSee('pathLength="1"', false);
+    }
 }

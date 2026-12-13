@@ -1,40 +1,62 @@
-<section class="us-card" aria-labelledby="user-statistics-title">
+<section class="us-card" aria-labelledby="user-statistics-title" data-user-statistics>
     <header><div><h2 id="user-statistics-title">Activité des utilisateurs</h2><p>Évolution quotidienne de la fréquentation</p></div><span class="us-period">7 derniers jours</span></header>
     <dl class="us-totals"><div><dt>Comptes inscrits</dt><dd>{{ $userStatistics['total'] }}</dd></div><div><dt>Actifs sur 7 jours</dt><dd>{{ $userStatistics['active'] }}</dd></div></dl>
     @php
         $tickCount = min(4, $userStatistics['max']);
         $step = max(1, (int) ceil($userStatistics['max'] / $tickCount));
         $ceiling = $step * $tickCount;
-        $points = [];
-        foreach ($userStatistics['days'] as $index => $day) {
-            $points[] = ['x' => 38 + $index * 68, 'y' => 210 - $day['count'] / $ceiling * 160] + $day;
+        $series = [
+            ['key' => 'total', 'label' => 'Tous les utilisateurs'],
+            ['key' => 'active', 'label' => 'Utilisateurs actifs'],
+            ['key' => 'inactive', 'label' => 'Utilisateurs inactifs'],
+        ];
+        foreach ($series as &$line) {
+            $line['points'] = [];
+            $line['curve'] = '';
+            $previous = null;
+            foreach ($userStatistics['days'] as $index => $day) {
+                $value = $day[$line['key']];
+                if ($value === null) {
+                    $previous = null;
+                    continue;
+                }
+                $point = ['x' => 50 + $index * (640 / 6), 'y' => 240 - $value / $ceiling * 190, 'value' => $value, 'index' => $index] + $day;
+                if ($previous === null) {
+                    $line['curve'] .= ' M '.$point['x'].' '.$point['y'];
+                } else {
+                    $mid = ($previous['x'] + $point['x']) / 2;
+                    $line['curve'] .= ' C '.$mid.' '.$previous['y'].' '.$mid.' '.$point['y'].' '.$point['x'].' '.$point['y'];
+                }
+                $line['points'][] = $point;
+                $previous = $point;
+            }
         }
-        $curve = 'M '.$points[0]['x'].' '.$points[0]['y'];
-        foreach (array_slice($points, 1) as $index => $point) {
-            $previous = $points[$index];
-            $midpoint = ($previous['x'] + $point['x']) / 2;
-            $curve .= ' C '.$midpoint.' '.$previous['y'].' '.$midpoint.' '.$point['y'].' '.$point['x'].' '.$point['y'];
-        }
+        unset($line);
     @endphp
+    <ul class="us-series-legend" aria-label="Légende du graphique">
+        @foreach($series as $line)<li class="us-series-{{ $line['key'] }}"><span aria-hidden="true"></span>{{ $line['label'] }}</li>@endforeach
+    </ul>
     <figure class="us-line-chart">
-        <svg viewBox="0 0 480 250" role="img" aria-labelledby="activity-chart-title activity-chart-description">
-            <title id="activity-chart-title">Évolution des utilisateurs actifs sur sept jours</title>
-            <desc id="activity-chart-description">@foreach($points as $point){{ $point['label'] }} : {{ $point['count'] }} utilisateur(s). @endforeach</desc>
-            <defs><linearGradient id="activity-area-fill" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stop-color="#5b8def" stop-opacity=".18"/><stop offset="100%" stop-color="#5b8def" stop-opacity=".01"/></linearGradient></defs>
-            <g class="us-legend"><path d="M 38 15 H 66"/><circle cx="52" cy="15" r="4"/><text x="76" y="19">Utilisateurs actifs</text></g>
+        <svg viewBox="0 0 740 290" role="img" aria-labelledby="activity-chart-title activity-chart-description">
+            <title id="activity-chart-title">Utilisateurs inscrits, actifs et inactifs sur les sept derniers jours</title>
+            <desc id="activity-chart-description">@foreach($userStatistics['days'] as $day){{ $day['label'] }} : {{ $day['total'] }} comptes ; @if($day['active'] === null)activité non suivie.@else{{ $day['active'] }} actifs, {{ $day['inactive'] }} inactifs.@endif @endforeach</desc>
             @for($tick = 0; $tick <= $tickCount; $tick++)
-                <line class="us-grid-line" x1="38" x2="446" y1="{{ 210 - $tick / $tickCount * 160 }}" y2="{{ 210 - $tick / $tickCount * 160 }}"/>
-                <text class="us-axis-label" x="25" y="{{ 214 - $tick / $tickCount * 160 }}" text-anchor="end">{{ $tick * $step }}</text>
+                <line class="us-grid-line" x1="50" x2="690" y1="{{ 240 - $tick / $tickCount * 190 }}" y2="{{ 240 - $tick / $tickCount * 190 }}"/>
+                <text class="us-axis-label" x="35" y="{{ 244 - $tick / $tickCount * 190 }}" text-anchor="end">{{ $tick * $step }}</text>
             @endfor
-            <path class="us-axis" d="M 38 50 V 210 H 446"/>
-            <path fill="url(#activity-area-fill)" d="{{ $curve }} L 446 210 L 38 210 Z"/>
-            <path class="us-curve" d="{{ $curve }}"/>
-            @foreach($points as $point)
-                <circle class="us-point" cx="{{ $point['x'] }}" cy="{{ $point['y'] }}" r="4.5"><title>{{ $point['label'] }} : {{ $point['count'] }} utilisateur(s)</title></circle>
-                @if($point['count'] > 0)<text class="us-value" x="{{ $point['x'] }}" y="{{ $point['y'] - 12 }}" text-anchor="middle">{{ $point['count'] }}</text>@endif
-                <text class="us-axis-label" x="{{ $point['x'] }}" y="232" text-anchor="middle">{{ $point['date'] }}</text>
+            <path class="us-axis" d="M 50 50 V 240 H 690"/>
+            @foreach($series as $line)
+                <g class="us-series-{{ $line['key'] }}" data-chart-series>
+                    @if(count($line['points']) > 1)<path class="us-curve" data-chart-line pathLength="1" d="{{ $line['curve'] }}"/>@endif
+                    @foreach($line['points'] as $point)
+                        <circle class="us-point" data-chart-point="{{ $point['index'] }}" cx="{{ $point['x'] }}" cy="{{ $point['y'] }}" r="4" tabindex="0" aria-label="{{ $line['label'] }}, {{ $point['label'] }} : {{ $point['value'] }}"><title>{{ $line['label'] }} · {{ $point['label'] }} : {{ $point['value'] }}</title></circle>
+                    @endforeach
+                </g>
+            @endforeach
+            @foreach($userStatistics['days'] as $index => $day)
+                <text class="us-axis-label" x="{{ 50 + $index * (640 / 6) }}" y="266" text-anchor="middle">{{ $day['weekday'] }}</text>
             @endforeach
         </svg>
     </figure>
-    <p class="us-note">Chaque utilisateur est compté une seule fois par jour.</p>
+    <p class="us-note">Actifs : au moins une activité dans la journée. Inactifs : comptes sans activité ce jour-là. Le suivi commence le 13/12/2026 ; les jours précédents n’ont pas de données d’activité.</p>
 </section>
