@@ -1,17 +1,16 @@
-.us-card { padding: 30px; border: 1px solid #e9edf3; border-radius: 20px; background: #fff; box-shadow: 0 8px 24px #243e5808; color: #17243b; }
-.us-card>header { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
-.us-demo-badge { padding: 6px 9px; border-radius: 6px; background: #f3f5f8; color: #8390a2; font-size: 9px; }
+.us-card { display: grid; grid-template-columns: minmax(0,1fr) 140px; column-gap: 24px; row-gap: 20px; padding: 30px; border: 1px solid #e9edf3; border-radius: 20px; background: #fff; box-shadow: 0 8px 24px #243e5808; color: #17243b; }
+.us-card>header { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
 .us-period { flex-shrink: 0; padding: 7px 11px; border: 1px solid #e7ecf3; border-radius: 8px; color: #7d8796; font-size: 10px; }
 .us-eyebrow { color: #2563eb; font-size: 10px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; }
 .us-card h2 { margin: 0 0 9px; font-family: var(--font-sans); font-size: 22px; font-weight: 700; letter-spacing: -.5px; }
 .us-card header p { color: #7d8796; font-size: 11px; margin: 0; }
-.us-totals { display: flex; justify-content: center; gap: 0; margin: 28px 0; padding: 0 0 24px; border-bottom: 1px solid #edf0f5; text-align: center; }
-.us-totals>div { display: flex; flex-direction: column-reverse; gap: 8px; padding: 0 32px; }
-.us-totals>div+div { border-left: 1px solid #e7ecf3; padding-left: 32px; }
+.us-totals { grid-column: 2; grid-row: 2 / 4; align-self: center; display: flex; flex-direction: column; justify-content: center; gap: 26px; margin: 0; padding: 16px 0 16px 24px; border-left: 1px solid #edf0f5; text-align: center; }
+.us-totals>div { display: flex; flex-direction: column-reverse; gap: 8px; padding: 0; }
+.us-totals>div+div { border-top: 1px solid #edf0f5; padding-top: 26px; }
 .us-totals dt { font-size: 10px; color: #7d8796; }
 .us-totals dd { margin: 0; font-size: 32px; line-height: 1; font-weight: 600; letter-spacing: -1px; }
 .us-totals>div:last-child dd { color: #2a9d84; }
-.us-line-chart { margin: 0 -8px; }
+.us-line-chart { grid-column: 1; grid-row: 3; min-width: 0; margin: 0 -8px; }
 .us-line-chart svg { display: block; width: 100%; height: auto; overflow: visible; }
 .us-grid-line { stroke: #edf0f4; stroke-width: 1; }
 .us-axis { fill: none; stroke: #dce2eb; stroke-width: 1; }
@@ -24,7 +23,7 @@
 .us-axis-label { fill: #8390a2; font-size: 11px; }
 .us-legend path { stroke: #3474d4; stroke-width: 3; }
 .us-legend text { fill: #64748b; font-size: 12px; }
-.us-series-legend { display: flex; flex-wrap: wrap; gap: 12px 24px; list-style: none; padding: 0; margin: 0 0 4px; }
+.us-series-legend { grid-column: 1; grid-row: 2; display: flex; flex-wrap: wrap; gap: 12px 24px; list-style: none; padding: 0; margin: 0 0 4px; }
 .us-series-legend li { display: flex; align-items: center; gap: 8px; color: #7d8796; font-size: 11px; }
 .us-series-legend li>span { width: 21px; height: 3px; border-radius: 2px; background: var(--series-color); }
 .us-card .us-note { margin: 20px 0 0; color: #94a0af; font-size: 10px; line-height: 1.7; }
@@ -32,4 +31,4 @@
 .db-secondary-column .db-announcements>.db-panel-header { align-items: flex-start; flex-wrap: wrap; gap: 10px; }
 .db-secondary-column .db-announcements .db-section-title { font-size: 23px; }
 .db-secondary-column .db-announcements .db-text-button { font-size: 11px; }
-@media(max-width:600px) { .us-card { padding: 20px; } .us-card>header { flex-wrap: wrap; } .us-card h2 { font-size: 20px; } .us-totals { gap: 16px; } .us-totals>div { padding-right: 12px; } .us-totals>div+div { padding-left: 20px; } .us-totals dd { font-size: 27px; } }
+@media(max-width:600px) { .us-card { padding: 20px; grid-template-columns: minmax(0,1fr); } .us-card>header { flex-wrap: wrap; } .us-card h2 { font-size: 20px; } .us-totals { grid-column: 1; grid-row: 4; flex-direction: row; gap: 24px; border-left: 0; border-top: 1px solid #edf0f5; padding: 20px 0 0; } .us-totals>div+div { border-top: 0; padding-top: 0; border-left: 1px solid #edf0f5; padding-left: 24px; } .us-totals dd { font-size: 27px; } }

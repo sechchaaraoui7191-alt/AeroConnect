@@ -68,7 +68,7 @@ class DemoUserActivitySeederTest extends TestCase
         $this->seed(DemoUserActivitySeeder::class);
         $this->assertSame($usersBefore, DB::table('users')->orderBy('id')->get()->toJson());
         $this->assertSame($activityBefore, DB::table('daily_user_activity')->orderBy('id')->get()->toJson());
-        $this->actingAs($admin)->get(route('dashboard'))->assertOk()->assertSee('Données de démonstration incluses');
+        $this->actingAs($admin)->get(route('dashboard'))->assertOk()->assertDontSee('Données de démonstration incluses');
         Notification::assertNothingSent();
     }
 

@@ -1,5 +1,5 @@
 <section class="us-card" aria-labelledby="user-statistics-title" data-user-statistics>
-    <header><h2 id="user-statistics-title">Activité des utilisateurs</h2>@if($userStatistics['hasDemoData'] ?? false)<span class="us-demo-badge">Données de démonstration incluses</span>@endif</header>
+    <header><h2 id="user-statistics-title">Activité des utilisateurs</h2></header>
     <dl class="us-totals"><div><dt>Comptes inscrits</dt><dd>{{ $userStatistics['total'] }}</dd></div><div><dt>Actifs sur 7 jours</dt><dd>{{ $userStatistics['active'] }}</dd></div></dl>
     @php
         $tickCount = min(4, $userStatistics['max']);
