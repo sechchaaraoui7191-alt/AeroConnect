@@ -56,7 +56,7 @@ class TravelerReviewController extends Controller
         }
         Storage::disk('local')->delete(array_values(array_intersect_key($original, array_flip($remove))));
 
-        return redirect()->route('reviews.index', ['destination' => $review->review_destination_id])->with('success', 'Votre avis a été modifié.');
+        return redirect()->route('reviews.index', ['destination' => $review->review_destination_id]);
     }
 
     public function destroy(Request $request, TravelerReview $review)

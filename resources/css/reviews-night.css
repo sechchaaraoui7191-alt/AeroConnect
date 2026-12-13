@@ -93,6 +93,9 @@
 .rv-photo-dialog { background:#142338; border-color:#9bb2c636; }
 .rv-photo-dialog [data-close-photo],.rv-photo-dialog>div { color:#dfebf6; }
 .rv-photo-dialog>div button { color:#a8c8ff; background:#273a50; border-color:#9bb2c636; }
+.rv-photo-dialog>div button { display:inline-flex; align-items:center; justify-content:center; padding:0; flex:0 0 34px; line-height:1; }
+.rv-photo-dialog>div button svg { display:block; width:18px; height:18px; }
+.rv-photo-dialog [data-photo-position] { min-width:40px; text-align:center; line-height:34px; }
 .rv-immersive .rv-notice { color:#c5ead9; background:#203d3a; }
 .rv-immersive .rv-error { color:#ffd1c6; background:#493037; }
 .rv-immersive .rv-pagination { color:#a3b8ce; font-size:11px; }
