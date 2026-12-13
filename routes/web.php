@@ -60,7 +60,7 @@ Route::middleware('guest:web')->group(function () {
         ->block(10, 10);
 });
 
-Route::middleware('auth:web')->group(function () {
+Route::middleware(['auth:web', \App\Http\Middleware\RecordDailyUserActivity::class])->group(function () {
     Route::middleware(['role:voyageur,administrateur', 'cache.headers:no_store;private'])->group(function () {
         Route::get('/notifications', [\App\Http\Controllers\NotificationController::class, 'index'])->name('notifications.index');
         Route::get('/notifications/flux', [\App\Http\Controllers\NotificationController::class, 'feed'])->middleware('throttle:20,1,notifications-feed')->name('notifications.feed');

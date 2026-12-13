@@ -336,46 +336,9 @@
                     </div>
                 </figure>
 
-                <section
-                    id="airport-services"
-                    aria-labelledby="services-heading"
-                >
-                    <h2 class="db-services-title" id="services-heading">
-                        Vos essentiels à l’aéroport
-                    </h2>
-
-                    <div class="db-service-list">
-                        <button
-                            class="db-service-link"
-                            type="button"
-                            data-open-dialog="terminal-dialog"
-                        >
-                            <x-dashboard.icon name="map" />
-                            <span>Plan du terminal</span>
-                            <x-dashboard.icon name="chevron" />
-                        </button>
-
-                        <button
-                            class="db-service-link"
-                            type="button"
-                            data-open-dialog="services-dialog"
-                        >
-                            <x-dashboard.icon name="store" />
-                            <span>Services</span>
-                            <x-dashboard.icon name="chevron" />
-                        </button>
-
-                        <button
-                            class="db-service-link"
-                            type="button"
-                            data-open-dialog="help-dialog"
-                        >
-                            <x-dashboard.icon name="help" />
-                            <span>Assistance</span>
-                            <x-dashboard.icon name="chevron" />
-                        </button>
-                    </div>
-                </section>
+                @if($user->role === \App\Enums\UserRole::Administrateur)
+                    @include('dashboard.user-statistics')
+                @endif
 
 
             </aside>

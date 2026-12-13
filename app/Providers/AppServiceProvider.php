@@ -22,6 +22,12 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        \Illuminate\Support\Facades\View::composer('dashboard', function ($view) {
+            $user = auth('web')->user();
+            if ($user?->role === \App\Enums\UserRole::Administrateur) {
+                $view->with('userStatistics', app(\App\Services\UserStatistics::class)->forAdmin($user));
+            }
+        });
         \Illuminate\Support\Facades\Gate::policy(\App\Models\Announcement::class, \App\Policies\AnnouncementPolicy::class);
         \Illuminate\Support\Facades\Gate::policy(\App\Models\Post::class, \App\Policies\PostPolicy::class);
         \Illuminate\Support\Facades\Gate::policy(\App\Models\PostComment::class, \App\Policies\PostCommentPolicy::class);

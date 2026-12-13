@@ -5,6 +5,7 @@
 @import './profile.css';
 @import './profile-account.css';
 @import './notifications.css';
+@import './user-statistics.css';
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
