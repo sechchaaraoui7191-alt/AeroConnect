@@ -1,11 +1,9 @@
 body.pf-body { background: #f4f6f9; }
 .pf-account { max-width: 1220px; padding: 30px 26px 70px; }
 .pf-page-title { font-size: 24px; font-weight: 700; margin: 0 0 24px; color: #17243b; }
-.pf-account-grid { display: grid; grid-template-columns: 300px minmax(0,1fr); grid-template-areas: 'summary info' 'summary photo' 'security .'; gap: 22px; align-items: start; }
-.pf-account .pf-summary { grid-area: summary; position: static; align-self: stretch; padding: 35px 23px; border: 0; border-radius: 18px; background: #fff; box-shadow: 0 8px 24px #243e5810; }
-.pf-info-card { grid-area: info; }
-.pf-photo-card { grid-area: photo; }
-.pf-security-card { grid-area: security; }
+.pf-account-grid { display: grid; grid-template-columns: 300px minmax(0,1fr); gap: 22px; align-items: start; }
+.pf-left-column,.pf-right-column { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+.pf-account .pf-summary { position: static; padding: 24px 20px; border: 0; border-radius: 18px; background: #fff; box-shadow: 0 8px 24px #243e5810; }
 .pf-account .pf-card { min-width: 0; padding: 26px; border: 0; border-radius: 18px; box-shadow: 0 8px 24px #243e5810; }
 .pf-account .pf-card>header { gap: 10px; align-items: center; margin-bottom: 22px; }
 .pf-account .pf-card h2 { font-size: 18px; margin: 0; letter-spacing: -.2px; color: #17243b; }
@@ -17,12 +15,12 @@ body.pf-body { background: #f4f6f9; }
 .pf-account .pf-button { width: 100%; font-size: 12px; padding: 11px 15px; border: 1px solid #1d4ed8; border-radius: 9px; margin-top: 20px; background: #2563eb; box-shadow: 0 2px 0 #1c48b7; gap: 8px; }
 .pf-account .pf-button svg { width: 15px; height: 15px; }
 .pf-account .pf-button:hover { background: #1d4ed8; }
-.pf-account .pf-large-avatar { width: 104px; height: 104px; background: #edf0f5; color: #586b85; box-shadow: none; }
-.pf-account .pf-summary h2 { font-size: 20px; color: #17243b; margin-top: 25px; }
+.pf-account .pf-large-avatar { width: 76px; height: 76px; background: #edf0f5; color: #586b85; box-shadow: none; }
+.pf-account .pf-summary h2 { font-size: 18px; color: #17243b; margin-top: 18px; }
 .pf-account .pf-summary>p { font-size: 12px; color: #7d8796; }
 .pf-account .pf-role { font-size: 11px; margin: 14px 0; }
 .pf-account .pf-summary .pf-bio { padding: 16px; margin-top: 12px; background: #f7f8fa; border-radius: 12px; color: #657186; }
-.pf-account .pf-summary>a { font-size: 11px; margin-top: 25px; }
+.pf-account .pf-summary>a { font-size: 11px; margin-top: 15px; padding-top: 15px; }
 .pf-account .pf-photo-editor { background: none; border: 0; padding: 0; margin: 0; gap: 18px; }
 .pf-account .pf-photo-editor>div:last-child { flex: 1; }
 .pf-account .pf-photo-editor label { margin-top: 0; }
@@ -37,4 +35,4 @@ body.pf-body { background: #f4f6f9; }
 .user-avatar-image { position: absolute; inset: 0; width: 100%!important; height: 100%!important; max-width: none; object-fit: cover; border-radius: inherit; }
 .db-avatar:has(>.user-avatar-image),.ps-avatar:has(>.user-avatar-image),.rv-avatar:has(>.user-avatar-image),.pf-large-avatar:has(>.user-avatar-image),.pf-photo-preview:has(>.user-avatar-image) { background: transparent; box-shadow: none; border: 0; padding: 0; }
 .db-header .pf-profile-link { display: grid; place-items: center; color: #fff; text-decoration: none; }
-@media(max-width:850px) { .pf-account { padding: 24px 16px 50px; } .pf-account-grid { grid-template-columns: 1fr; grid-template-areas: 'summary' 'info' 'photo' 'security'; gap: 18px; } .pf-account .pf-summary { padding: 26px; } .pf-account .pf-large-avatar { width: 86px; height: 86px; } .pf-account .pf-card { padding: 22px; } }
+@media(max-width:850px) { .pf-account { padding: 24px 16px 50px; } .pf-account-grid { grid-template-columns: 1fr; gap: 18px; } .pf-account .pf-summary { padding: 22px; } .pf-account .pf-large-avatar { width: 72px; height: 72px; } .pf-account .pf-card { padding: 22px; } }
