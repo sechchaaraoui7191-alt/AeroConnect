@@ -7,11 +7,16 @@
 .us-totals dt { font-size: 10px; color: #7d8796; }
 .us-totals dd { margin: 6px 0 0; font-size: 25px; font-weight: 700; }
 .us-totals>div:last-child dd { color: #2563eb; }
-.us-chart { display: grid; grid-template-columns: repeat(7,minmax(0,1fr)); gap: 10px; padding-top: 20px; }
-.us-column { min-width: 0; text-align: center; }
-.us-track { height: 125px; display: flex; align-items: flex-end; border-bottom: 1px solid #dce4ee; background: repeating-linear-gradient(to top,transparent 0,transparent 40px,#f0f3f7 41px,#f0f3f7 42px); }
-.us-bar { width: 72%; margin: 0 auto; position: relative; background: linear-gradient(to top,#2563eb,#7ca5fa); border-radius: 6px 6px 0 0; }
-.us-bar span { position: absolute; bottom: calc(100% + 5px); left: 0; width: 100%; font-size: 10px; color: #526278; font-weight: 600; }
-.us-date { display: block; margin-top: 10px; color: #8390a2; font-size: 9px; }
+.us-line-chart { margin: 0 -8px; }
+.us-line-chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+.us-grid-line { stroke: #edf0f4; stroke-width: 1; }
+.us-axis { fill: none; stroke: #dce2eb; stroke-width: 1; }
+.us-curve { fill: none; stroke: #3474d4; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.us-point,.us-legend circle { fill: #fff; stroke: #3474d4; stroke-width: 2.5; }
+.us-point:hover { fill: #dbeafe; r: 6; }
+.us-value { fill: #344155; font-size: 12px; font-weight: 600; }
+.us-axis-label { fill: #8390a2; font-size: 11px; }
+.us-legend path { stroke: #3474d4; stroke-width: 3; }
+.us-legend text { fill: #64748b; font-size: 12px; }
 .us-card .us-note { margin: 20px 0 0; color: #94a0af; font-size: 10px; line-height: 1.7; }
-@media(max-width:600px) { .us-card { padding: 20px; } .us-chart { gap: 7px; } }
+@media(max-width:600px) { .us-card { padding: 20px; } }
