@@ -1,6 +1,10 @@
 .db-dashboard-page .db-header { border-bottom: 0; }
 .db-dashboard-page .db-nav a[aria-current='page']::after { display: none; }
 .db-dashboard-page .db-main { padding-top: 0; }
+@media(min-width:961px) {
+    .db-dashboard-page .db-main { max-width: none; padding-inline: 10px; }
+    .db-dashboard-page .db-header-inner { max-width: none; padding-inline: 10px; }
+}
 .db-travel-hero { position: relative; display: grid; grid-template-columns: minmax(0,.85fr) minmax(0,1.35fr); align-items: center; min-height: 380px; }
 .db-travel-intro { position: relative; z-index: 1; padding: 40px 0 64px; }
 .db-travel-eyebrow { margin: 0 0 20px; color: #5079bd; font-size: 10px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; }
