@@ -11,5 +11,12 @@ body.db-page .db-travel-hero .db-greeting>span { color: #326cdb; font-family: in
 .db-travel-visual img { display: block; position: absolute; width: 100%; height: 100%; object-fit: cover; object-position: 60% 48%; }
 .db-travel-shape { position: absolute; pointer-events: none; }
 .db-travel-hero+.db-search { position: relative; z-index: 3; width: calc(100% - 56px); margin: -30px auto 0; border-radius: 18px; box-shadow: 0 8px 28px #1d3e7210; }
+@media(min-width:961px) {
+    .db-dashboard-page .db-header { position: relative; z-index: 10; background: transparent; }
+    .db-dashboard-page .db-travel-visual { margin-top: -72px; min-height: 452px; }
+    .db-dashboard-page .db-header-actions .db-icon-button { background: rgb(255 255 255 / 90%); box-shadow: 0 2px 12px rgb(24 49 82 / 6%); }
+    .db-dashboard-page .db-header-actions .db-icon-button:hover { background: #fff; }
+    .db-dashboard-page .db-header-actions .db-avatar { box-shadow: 0 0 0 3px rgb(255 255 255 / 90%); }
+}
 @media(max-width:900px) { .db-travel-hero { grid-template-columns: minmax(0,1fr) minmax(0,1.2fr); min-height: 330px; } .db-travel-visual { min-height: 330px; } .db-travel-intro { padding-top: 32px; } .db-travel-eyebrow { font-size: 9px; letter-spacing: 1.3px; } .db-travel-expression { font-size: 12px; } .db-travel-hero+.db-search { width: calc(100% - 24px); } }
 @media(max-width:600px) { .db-travel-hero { grid-template-columns: minmax(0,1fr); gap: 8px; } .db-travel-intro { padding: 26px 0 0; } body.db-page .db-travel-hero .db-greeting { font-size: 40px; margin-bottom: 12px; letter-spacing: -1px; } .db-travel-eyebrow { margin-bottom: 12px; } .db-travel-visual { min-height: 220px; clip-path: none; border-radius: 70px 16px 70px 16px; } .db-travel-hero+.db-search { width: calc(100% - 20px); margin-top: -15px; } }
