@@ -35,6 +35,53 @@ class TravelerReviewsTest extends TestCase
         return User::factory()->create(['role' => UserRole::Voyageur]);
     }
 
+    public function test_review_management_is_limited_to_author_and_admin_and_updates_photos(): void
+    {
+        $owner = $this->user();
+        $other = $this->user();
+        $admin = User::factory()->create(['role' => UserRole::Administrateur]);
+        $review = $this->publish($owner, $this->place(), 4);
+        $review->image_paths = ['review-images/old.jpg'];
+        $review->save();
+        Storage::disk('local')->put('review-images/old.jpg', 'old');
+        $data = ['rating' => 5, 'body' => 'Une expérience modifiée et très agréable.'];
+        $this->actingAs($other)->put(route('reviews.update', $review), $data)->assertForbidden();
+        $this->delete(route('reviews.destroy', $review))->assertForbidden();
+        $this->assertSame(4, $review->fresh()->rating);
+        Storage::disk('local')->assertExists('review-images/old.jpg');
+        $this->actingAs($owner)->put(route('reviews.update', $review), $data + [
+            'remove_images' => [0], 'images' => [UploadedFile::fake()->createWithContent('new.png', base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+j7XQAAAAASUVORK5CYII='))],
+        ])->assertRedirect();
+        $review->refresh();
+        $this->assertSame(5, $review->rating);
+        $this->assertCount(1, $review->image_paths);
+        Storage::disk('local')->assertMissing('review-images/old.jpg');
+        Storage::disk('local')->assertExists($review->image_paths[0]);
+        $this->actingAs($admin)->put(route('reviews.update', $review), ['rating' => 3, 'body' => 'Avis corrigé par un administrateur.'])->assertRedirect();
+        $this->assertSame(3, $review->fresh()->rating);
+        $paths = $review->fresh()->image_paths;
+        $this->delete(route('reviews.destroy', $review))->assertRedirect();
+        $this->assertDatabaseMissing('traveler_reviews', ['id' => $review->id]);
+        Storage::disk('local')->assertMissing($paths);
+        $own = $this->publish($owner, $this->place(), 4);
+        $this->actingAs($owner)->delete(route('reviews.destroy', $own))->assertRedirect();
+        $this->assertDatabaseMissing('traveler_reviews', ['id' => $own->id]);
+    }
+
+    public function test_review_update_validates_photo_limit_without_changing_existing_data(): void
+    {
+        $owner = $this->user();
+        $review = $this->publish($owner, $this->place(), 4);
+        $review->image_paths = array_map(fn ($i) => "review-images/$i.jpg", range(1, 5));
+        $review->save();
+        $this->actingAs($owner)->put(route('reviews.update', $review), [
+            'rating' => 5, 'body' => 'Ce texte ne doit pas être enregistré.',
+            'images' => [UploadedFile::fake()->createWithContent('extra.png', base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+j7XQAAAAASUVORK5CYII='))],
+        ])->assertSessionHasErrors('images');
+        $this->assertSame(4, $review->fresh()->rating);
+        $this->assertCount(5, $review->fresh()->image_paths);
+    }
+
     public function test_dashboard_shows_two_latest_real_reviews_and_places_announcements_under_destination_photo(): void
     {
         $author = $this->user();

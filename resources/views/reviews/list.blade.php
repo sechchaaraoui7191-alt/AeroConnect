@@ -21,6 +21,28 @@
                 @if(count($review->image_paths)>1)<small class="rv-photo-hint">{{ count($review->image_paths) }} photos · faites défiler ↔</small>@endif
             @endif
             <p class="rv-body">{{ $review->body }}</p>
+            @if($user->id === $review->author_id || $user->role === \App\Enums\UserRole::Administrateur)
+                <div class="rv-review-management">
+                    <details class="rv-review-editor">
+                        <summary>Modifier</summary>
+                        <form action="{{ route('reviews.update', $review) }}" method="POST" enctype="multipart/form-data">
+                            @csrf @method('PUT')
+                            <label for="rating-{{ $review->id }}">Note</label>
+                            <select id="rating-{{ $review->id }}" name="rating" required>@for($star=1;$star<=5;$star++)<option value="{{ $star }}" @selected($review->rating === $star)>{{ $star }} ★</option>@endfor</select>
+                            <label for="body-{{ $review->id }}">Votre expérience</label>
+                            <textarea id="body-{{ $review->id }}" name="body" minlength="10" maxlength="5000" rows="4" required>{{ $review->body }}</textarea>
+                            @if($review->image_paths)
+                                <div class="rv-edit-photos">@foreach($review->image_paths as $i => $path)<label><img src="{{ route('reviews.photo', [$review, $i]) }}" alt="Photo {{ $i + 1 }}" loading="lazy"><span><input type="checkbox" name="remove_images[]" value="{{ $i }}"> Retirer</span></label>@endforeach</div>
+                            @endif
+                            <label for="images-{{ $review->id }}">Ajouter des photos</label>
+                            <input id="images-{{ $review->id }}" name="images[]" type="file" accept="image/jpeg,image/png,image/webp" multiple>
+                            <small>5 photos au total maximum. Cochez les photos à remplacer.</small>
+                            <button class="rv-button" type="submit">Enregistrer</button>
+                        </form>
+                    </details>
+                    <form action="{{ route('reviews.destroy', $review) }}" method="POST" data-delete-review>@csrf @method('DELETE')<button type="submit">Supprimer</button></form>
+                </div>
+            @endif
         </article>
     @empty
         <div class="rv-empty"><span aria-hidden="true">◎</span><h3>Cette destination attend votre histoire.</h3><p>Un souvenir, un conseil, une belle découverte… Soyez la première personne à partager son expérience.</p>@if($place)<button type="button" class="rv-button" data-share-experience>Raconter mon expérience ↗</button>@endif</div>

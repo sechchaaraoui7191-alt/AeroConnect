@@ -2,16 +2,74 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\UserRole;
 use App\Models\ReviewDestination;
 use App\Models\TravelerReview;
 use App\Services\ReviewDestinationService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\ValidationException;
 use Throwable;
 
 class TravelerReviewController extends Controller
 {
+    private function authorizeManagement(Request $request, TravelerReview $review): void
+    {
+        abort_unless($request->user()->id === $review->author_id || $request->user()->role === UserRole::Administrateur, 403);
+    }
+
+    public function update(Request $request, TravelerReview $review)
+    {
+        $this->authorizeManagement($request, $review);
+        $input = $request->validate([
+            'rating' => 'required|integer|between:1,5',
+            'body' => 'required|string|min:10|max:5000',
+            'remove_images' => 'nullable|array|max:5',
+            'remove_images.*' => 'required|integer|min:0|distinct',
+            'images' => 'nullable|array|max:5',
+            'images.*' => 'required|file|image|mimes:jpg,jpeg,png,webp|max:5120',
+        ]);
+        $original = $review->image_paths ?? [];
+        $remove = array_map('intval', $input['remove_images'] ?? []);
+        foreach ($remove as $index) {
+            abort_unless(array_key_exists($index, $original), 422);
+        }
+        $kept = array_values(array_diff_key($original, array_flip($remove)));
+        $files = $request->file('images', []);
+        if (count($kept) + count($files) > 5) {
+            throw ValidationException::withMessages(['images' => 'Vous pouvez conserver 5 photos au maximum.']);
+        }
+        $added = [];
+        try {
+            foreach ($files as $file) {
+                $path = $file->store('review-images', 'local');
+                abort_unless(is_string($path) && $path !== '', 500);
+                $added[] = $path;
+            }
+            $review->fill(['rating' => $input['rating'], 'body' => $input['body']]);
+            $review->image_paths = array_merge($kept, $added);
+            $review->save();
+        } catch (Throwable $e) {
+            Storage::disk('local')->delete($added);
+            throw $e;
+        }
+        Storage::disk('local')->delete(array_values(array_intersect_key($original, array_flip($remove))));
+
+        return redirect()->route('reviews.index', ['destination' => $review->review_destination_id])->with('success', 'Votre avis a été modifié.');
+    }
+
+    public function destroy(Request $request, TravelerReview $review)
+    {
+        $this->authorizeManagement($request, $review);
+        $destination = $review->review_destination_id;
+        $paths = $review->image_paths ?? [];
+        $review->delete();
+        Storage::disk('local')->delete($paths);
+
+        return redirect()->route('reviews.index', ['destination' => $destination])->with('success', 'L’avis a été supprimé.');
+    }
+
     public function index(Request $request, ReviewDestinationService $places)
     {
         $input = $request->validate(['place' => 'nullable|string|max:5000', 'destination' => 'nullable|integer|exists:review_destinations,id', 'q' => 'nullable|string|min:2|max:120']);

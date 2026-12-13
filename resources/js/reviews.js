@@ -161,6 +161,9 @@ if (root) {
             else { status.textContent = 'Choisissez d’abord une ville sur la carte ou recherchez sa destination.'; queryInput.focus(); }
         }
     });
+    root.addEventListener('submit', event => {
+        if (event.target.matches('[data-delete-review]') && !window.confirm('Supprimer cet avis et ses photos ?')) event.preventDefault();
+    });
     root.querySelector('[data-world-view]').addEventListener('click', () => {
         ++requestNumber; searchController?.abort(); closePanel(); selectedPlace = null;
         selected?.remove(); selected = null; queryInput.value = ''; results.hidden = true; status.textContent = '';
