@@ -30,15 +30,17 @@
                     <details class="ps-header-menu ps-nav-menu"><summary>Aide</summary><section class="db-popover"><h2>Objets perdus et trouvés</h2><p>Signalez un objet perdu ou trouvé, échangez des informations dans les commentaires et conservez vos likes.</p><p>Le menu « … » permet de modifier ou supprimer vos posts. Depuis Modifier, passez le signalement en « Résolu » lorsque l’objet est retrouvé ou rendu.</p></section></details>
                 @elseif (request()->routeIs('reviews.*'))
                     <details class="ps-header-menu ps-nav-menu"><summary>Aide</summary><section class="db-popover"><h2>Avis voyageurs</h2><p>Recherchez une ville ou un pays, ou sélectionnez un lieu sur la carte. Consultez sa note moyenne et les expériences des voyageurs, puis partagez votre avis avec une note et jusqu’à cinq photos.</p></section></details>
+                @elseif (request()->routeIs('profile.*'))
+                    <details class="ps-header-menu ps-nav-menu"><summary>Aide</summary><section class="db-popover"><h2>Votre profil</h2><p>Modifiez votre nom, votre présentation et votre photo. Pour changer de mot de passe, saisissez d’abord le mot de passe actuel.</p></section></details>
                 @else
                     <button type="button" class="db-nav-link" data-open-dialog="help-dialog">Aide</button>
                 @endif
             </nav>
 
             <div class="db-header-actions">
-                @if (request()->routeIs('posts.*', 'reviews.*'))
+                @if (request()->routeIs('posts.*', 'reviews.*', 'profile.*'))
                     <details class="db-menu-wrapper ps-header-menu"><summary class="db-icon-button" aria-label="Notifications"><x-dashboard.icon name="bell" /></summary><section class="db-popover" aria-label="Notifications"><h2>Notifications</h2><p>Aucune nouvelle notification.</p></section></details>
-                    <details class="db-menu-wrapper ps-header-menu"><summary class="db-avatar ps-header-avatar" aria-label="Profil de {{ $user->name }}">{{ \Illuminate\Support\Str::upper(\Illuminate\Support\Str::substr(trim($user->name), 0, 1)) }}</summary><section class="db-popover" aria-label="Votre profil"><h2>{{ $user->name }}</h2><p>{{ $user->email }}</p><p>{{ ucfirst($user->role->value) }}</p></section></details>
+                    <details class="db-menu-wrapper ps-header-menu"><summary class="db-avatar ps-header-avatar" aria-label="Profil de {{ $user->name }}"><x-user-avatar :user="$user" /></summary><section class="db-popover" aria-label="Votre profil"><h2>{{ $user->name }}</h2><p>{{ $user->email }}</p><p>{{ ucfirst($user->role->value) }}</p><a class="pf-menu-link" href="{{ route('profile.edit') }}">Modifier mon profil →</a></section></details>
                 @else
                 <div class="db-menu-wrapper">
                     <button class="db-icon-button" type="button" data-toggle-menu="notifications-menu" aria-label="Notifications" aria-expanded="false" aria-controls="notifications-menu">
@@ -50,11 +52,12 @@
                     </section>
                 </div>
                 <div class="db-menu-wrapper">
-                    <button class="db-avatar" type="button" data-toggle-menu="profile-menu" aria-label="Profil de {{ $user->name }}" aria-expanded="false" aria-controls="profile-menu">{{ \Illuminate\Support\Str::upper(\Illuminate\Support\Str::substr(trim($user->name), 0, 1)) }}</button>
+                    <button class="db-avatar" type="button" data-toggle-menu="profile-menu" aria-label="Profil de {{ $user->name }}" aria-expanded="false" aria-controls="profile-menu"><x-user-avatar :user="$user" /></button>
                     <section id="profile-menu" class="db-popover" aria-label="Votre profil" hidden>
                         <h2>{{ $user->name }}</h2>
                         <p>{{ $user->email }}</p>
                         <p>{{ ucfirst($user->role->value) }}</p>
+                        <a class="pf-menu-link" href="{{ route('profile.edit') }}">Modifier mon profil →</a>
                     </section>
                 </div>
                 @endif

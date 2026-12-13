@@ -12,7 +12,7 @@
     <div class="rv-review-grid">
     @forelse($reviews as $review)
         <article class="rv-review">
-            <header><span class="rv-avatar" aria-hidden="true">{{ \Illuminate\Support\Str::upper(\Illuminate\Support\Str::substr($review->author->name, 0, 1)) }}</span><div><h3>{{ $review->author->name }}</h3><p>Voyageur · <time datetime="{{ $review->created_at->toIso8601String() }}">{{ $review->created_at->format('d/m/Y') }}</time></p></div><span class="rv-rating" aria-label="{{ $review->rating }} sur 5">{{ $review->rating }} ★</span></header>
+            <header><span class="rv-avatar" aria-hidden="true"><x-user-avatar :user="$review->author" /></span><div><h3>{{ $review->author->name }}</h3><p>Voyageur · <time datetime="{{ $review->created_at->toIso8601String() }}">{{ $review->created_at->format('d/m/Y') }}</time></p></div><span class="rv-rating" aria-label="{{ $review->rating }} sur 5">{{ $review->rating }} ★</span></header>
             <a class="rv-destination" href="{{ route('reviews.index', ['destination' => $review->destination->id]) }}">{{ $review->destination->name }}@if($review->destination->country && $review->destination->name !== $review->destination->country), {{ $review->destination->country }}@endif ↗</a>
             @if($review->image_paths)
                 <div class="rv-photos" tabindex="0" aria-label="Photos du voyage, défilement horizontal">

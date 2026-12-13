@@ -62,6 +62,12 @@ Route::middleware('guest:web')->group(function () {
 
 Route::middleware('auth:web')->group(function () {
     Route::middleware(['role:voyageur,administrateur', 'cache.headers:no_store;private'])->group(function () {
+        Route::get('/profil', [\App\Http\Controllers\ProfileController::class, 'edit'])->name('profile.edit');
+        Route::patch('/profil', [\App\Http\Controllers\ProfileController::class, 'update'])->middleware('throttle:15,1,profile-edit')->name('profile.update');
+        Route::put('/profil/mot-de-passe', [\App\Http\Controllers\ProfileController::class, 'password'])->middleware('throttle:5,1,profile-password')->name('profile.password');
+        Route::get('/membres/{member}/photo', [\App\Http\Controllers\ProfileController::class, 'avatar'])->name('profile.avatar');
+    });
+    Route::middleware(['role:voyageur,administrateur', 'cache.headers:no_store;private'])->group(function () {
         Route::get('/avis', [\App\Http\Controllers\TravelerReviewController::class, 'index'])->name('reviews.index');
         Route::get('/avis/destinations', [\App\Http\Controllers\TravelerReviewController::class, 'search'])->middleware('throttle:20,1,review-search')->name('reviews.search');
         Route::post('/avis', [\App\Http\Controllers\TravelerReviewController::class, 'store'])->middleware('throttle:10,1,review-publish')->name('reviews.store');

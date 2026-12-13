@@ -7,7 +7,7 @@
     <form class="ps-editor" method="POST" enctype="multipart/form-data" action="{{ $post->exists ? route('posts.update', $post) : route('posts.store') }}">
         @csrf @if ($post->exists) @method('PUT') @endif
         @include('posts.feedback')
-        <div class="ps-author ps-editor-author"><span class="ps-avatar">{{ \Illuminate\Support\Str::upper(\Illuminate\Support\Str::substr(trim($user->name), 0, 1)) }}</span><div><strong>{{ $user->name }}</strong><span>Visible par les membres d’AeroConnect</span></div></div>
+        <div class="ps-author ps-editor-author"><span class="ps-avatar"><x-user-avatar :user="$user" /></span><div><strong>{{ $user->name }}</strong><span>Visible par les membres d’AeroConnect</span></div></div>
         <div class="ps-item-fields">
             <label for="post-kind">Type<select id="post-kind" name="kind" required><option value="">Choisir</option><option value="lost" @selected(old('kind', $post->kind) === 'lost')>J’ai perdu un objet</option><option value="found" @selected(old('kind', $post->kind) === 'found')>J’ai trouvé un objet</option></select></label>
             <label for="post-status">État<select id="post-status" name="status" required><option value="open" @selected(old('status', $post->status ?? 'open') === 'open')>En cours</option><option value="resolved" @selected(old('status', $post->status) === 'resolved')>Résolu : objet retrouvé ou rendu</option></select></label>

@@ -18,11 +18,16 @@ use Illuminate\Notifications\Notifiable;
     'matricule',
     'service',
 ])]
-#[Hidden(['password', 'remember_token'])]
+#[Hidden(['password', 'remember_token', 'avatar_path'])]
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
+
+    public function avatarUrl(): ?string
+    {
+        return $this->avatar_path ? route('profile.avatar', ['member' => $this->id, 'v' => substr(hash('sha256', $this->avatar_path), 0, 12)]) : null;
+    }
 
     protected function casts(): array
     {
