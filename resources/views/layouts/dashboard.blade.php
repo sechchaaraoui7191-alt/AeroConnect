@@ -31,7 +31,7 @@
                 @elseif (request()->routeIs('reviews.*'))
                     <details class="ps-header-menu ps-nav-menu"><summary>Aide</summary><section class="db-popover"><h2>Avis voyageurs</h2><p>Recherchez une ville ou un pays, ou sélectionnez un lieu sur la carte. Consultez sa note moyenne et les expériences des voyageurs, puis partagez votre avis avec une note et jusqu’à cinq photos.</p></section></details>
                 @elseif (request()->routeIs('notifications.*', 'complaints.*'))
-                    <details class="ps-header-menu ps-nav-menu"><summary>Aide</summary><section class="db-popover"><h2>Notifications et réclamations</h2><p>Retrouvez les likes et commentaires sur vos posts. Cliquez sur une notification pour ouvrir le contenu concerné.</p><a href="{{ route('complaints.create') }}">Envoyer une réclamation</a></section></details>
+                    <details class="ps-header-menu ps-nav-menu"><summary>Aide</summary><section class="db-popover"><h2>Vos notifications</h2><p>Retrouvez les likes et commentaires sur vos posts. Cliquez sur une notification pour ouvrir le contenu concerné.</p></section></details>
                 @elseif (request()->routeIs('profile.*'))
                     <details class="ps-header-menu ps-nav-menu"><summary>Aide</summary><section class="db-popover"><h2>Votre profil</h2><p>Modifiez votre nom, votre présentation et votre photo. Pour changer de mot de passe, saisissez d’abord le mot de passe actuel.</p></section></details>
                 @else
