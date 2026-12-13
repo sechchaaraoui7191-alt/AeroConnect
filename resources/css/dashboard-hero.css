@@ -1,0 +1,15 @@
+.db-dashboard-page .db-header { border-bottom: 0; }
+.db-dashboard-page .db-nav a[aria-current='page']::after { display: none; }
+.db-dashboard-page .db-main { padding-top: 0; }
+.db-travel-hero { position: relative; display: grid; grid-template-columns: minmax(0,.85fr) minmax(0,1.35fr); align-items: center; min-height: 380px; }
+.db-travel-intro { position: relative; z-index: 1; padding: 40px 0 64px; }
+.db-travel-eyebrow { margin: 0 0 20px; color: #5079bd; font-size: 10px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; }
+body.db-page .db-travel-hero .db-greeting { margin: 0 0 20px; font-family: Georgia, 'Times New Roman', serif; font-size: clamp(34px,4.2vw,58px); font-weight: 500; line-height: 1.1; letter-spacing: -1.8px; color: #183152; text-align: left; text-shadow: none; text-wrap: initial; }
+body.db-page .db-travel-hero .db-greeting>span { color: #326cdb; font-family: inherit; font-style: italic; font-weight: 400; }
+.db-travel-expression { margin: 0; color: #738198; font-size: 14px; line-height: 1.9; }
+.db-travel-visual { align-self: stretch; position: relative; min-height: 380px; margin: 0; clip-path: url(#dashboard-travel-curve); background: #d7e6ee; }
+.db-travel-visual img { display: block; position: absolute; width: 100%; height: 100%; object-fit: cover; object-position: 60% 48%; }
+.db-travel-shape { position: absolute; pointer-events: none; }
+.db-travel-hero+.db-search { position: relative; z-index: 3; width: calc(100% - 56px); margin: -30px auto 0; border-radius: 18px; box-shadow: 0 8px 28px #1d3e7210; }
+@media(max-width:900px) { .db-travel-hero { grid-template-columns: minmax(0,1fr) minmax(0,1.2fr); min-height: 330px; } .db-travel-visual { min-height: 330px; } .db-travel-intro { padding-top: 32px; } .db-travel-eyebrow { font-size: 9px; letter-spacing: 1.3px; } .db-travel-expression { font-size: 12px; } .db-travel-hero+.db-search { width: calc(100% - 24px); } }
+@media(max-width:600px) { .db-travel-hero { grid-template-columns: minmax(0,1fr); gap: 8px; } .db-travel-intro { padding: 26px 0 0; } body.db-page .db-travel-hero .db-greeting { font-size: 40px; margin-bottom: 12px; letter-spacing: -1px; } .db-travel-eyebrow { margin-bottom: 12px; } .db-travel-visual { min-height: 220px; clip-path: none; border-radius: 70px 16px 70px 16px; } .db-travel-hero+.db-search { width: calc(100% - 20px); margin-top: -15px; } }
