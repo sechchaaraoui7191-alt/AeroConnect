@@ -17,12 +17,14 @@ if (form) {
         const img = document.createElement('img'); img.className = 'user-avatar-image'; img.alt = 'Aperçu de votre photo';
         url = URL.createObjectURL(file); img.src = url; preview.replaceChildren(img);
     });
-    remove?.addEventListener('change', () => { clear(); if (remove.checked) { input.value=''; input.setCustomValidity(''); preview.textContent = form.querySelector('#profile-name').value.trim().charAt(0).toUpperCase(); } else preview.innerHTML=original; });
+    remove?.addEventListener('change', () => { clear(); if (remove.checked) { input.value=''; input.setCustomValidity(''); preview.textContent = document.getElementById('profile-name').value.trim().charAt(0).toUpperCase(); } else preview.innerHTML=original; });
     window.addEventListener('pagehide', event => { if (!event.persisted) clear(); });
 }
 document.querySelectorAll('[data-password-toggle]').forEach(button => button.addEventListener('click', () => {
     const input = document.getElementById(button.dataset.passwordToggle);
     const reveal = input.type === 'password'; input.type = reveal ? 'text' : 'password';
-    button.textContent = reveal ? 'Masquer' : 'Afficher'; button.setAttribute('aria-pressed', String(reveal));
+    button.querySelector('[data-eye-open]').hidden = reveal;
+    button.querySelector('[data-eye-closed]').hidden = !reveal;
+    button.setAttribute('aria-pressed', String(reveal));
     button.setAttribute('aria-label', reveal ? 'Masquer ce mot de passe' : 'Afficher ce mot de passe');
 }));

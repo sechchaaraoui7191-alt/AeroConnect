@@ -9,7 +9,7 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @stack('head')
 </head>
-<body class="db-page {{ request()->routeIs('reviews.*') ? 'rv-mode' : '' }}">
+<body class="db-page {{ request()->routeIs('reviews.*') ? 'rv-mode' : '' }} {{ request()->routeIs('profile.*') ? 'pf-body' : '' }}">
     <header class="db-header">
         <div class="db-header-inner">
             <a class="db-brand" href="{{ route('dashboard') }}" aria-label="AeroConnect, mon espace">
@@ -40,7 +40,6 @@
             <div class="db-header-actions">
                 @if (request()->routeIs('posts.*', 'reviews.*', 'profile.*'))
                     <details class="db-menu-wrapper ps-header-menu"><summary class="db-icon-button" aria-label="Notifications"><x-dashboard.icon name="bell" /></summary><section class="db-popover" aria-label="Notifications"><h2>Notifications</h2><p>Aucune nouvelle notification.</p></section></details>
-                    <details class="db-menu-wrapper ps-header-menu"><summary class="db-avatar ps-header-avatar" aria-label="Profil de {{ $user->name }}"><x-user-avatar :user="$user" /></summary><section class="db-popover" aria-label="Votre profil"><h2>{{ $user->name }}</h2><p>{{ $user->email }}</p><p>{{ ucfirst($user->role->value) }}</p><a class="pf-menu-link" href="{{ route('profile.edit') }}">Modifier mon profil →</a></section></details>
                 @else
                 <div class="db-menu-wrapper">
                     <button class="db-icon-button" type="button" data-toggle-menu="notifications-menu" aria-label="Notifications" aria-expanded="false" aria-controls="notifications-menu">
@@ -51,16 +50,8 @@
                        <p>Aucune nouvelle notification.</p>
                     </section>
                 </div>
-                <div class="db-menu-wrapper">
-                    <button class="db-avatar" type="button" data-toggle-menu="profile-menu" aria-label="Profil de {{ $user->name }}" aria-expanded="false" aria-controls="profile-menu"><x-user-avatar :user="$user" /></button>
-                    <section id="profile-menu" class="db-popover" aria-label="Votre profil" hidden>
-                        <h2>{{ $user->name }}</h2>
-                        <p>{{ $user->email }}</p>
-                        <p>{{ ucfirst($user->role->value) }}</p>
-                        <a class="pf-menu-link" href="{{ route('profile.edit') }}">Modifier mon profil →</a>
-                    </section>
-                </div>
                 @endif
+                <a class="db-avatar pf-profile-link" href="{{ route('profile.edit') }}" aria-label="Ouvrir mon profil" title="Mon profil"><x-user-avatar :user="$user" /></a>
                 <form class="db-logout-form" method="POST" action="{{ route('logout') }}">
                     @csrf
                     <button class="db-icon-button" type="submit" aria-label="Se déconnecter" title="Se déconnecter"><x-dashboard.icon name="logout" /></button>

@@ -1,6 +1,6 @@
 # Profil utilisateur
 
-Depuis l’avatar du menu, « Modifier mon profil » ouvre `/profil`. Les voyageurs et administrateurs connectés peuvent modifier leur propre nom, une présentation facultative de 500 caractères et leur photo. L’email reste affiché comme identifiant de connexion et n’est pas modifié par ce formulaire.
+Un clic sur l’avatar du menu ouvre directement `/profil`, sans afficher de fiche intermédiaire. Les voyageurs et administrateurs connectés peuvent modifier leur propre nom, une présentation facultative de 500 caractères et leur photo. L’email reste affiché comme identifiant de connexion et n’est pas modifié par ce formulaire. La fiche et la sécurité sont à gauche ; les informations et la photo disposent de cartes et de formulaires séparés à droite. Les boutons œil basculent l’affichage des mots de passe. Les photos remplissent leur avatar sans fond ou contour bleu.
 
 Les photos JPG, PNG ou WebP sont limitées à 2 Mo et 4 096 pixels par côté, validées côté serveur puis stockées dans le disque privé `local`. La route authentifiée `/membres/{member}/photo` sert uniquement la photo du membre. Les anciennes photos sont retirées après un remplacement ou une suppression réussie ; l’initiale du nom est utilisée en l’absence de photo. Les avatars sont partagés dans la navigation, les posts, les commentaires et les avis.
 

@@ -3,6 +3,7 @@
 @import './posts.css';
 @import './buttons.css';
 @import './profile.css';
+@import './profile-account.css';
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';

@@ -112,7 +112,8 @@ class AuthenticationFlowTest extends TestCase
         $this->post(route('auth.code.verify'), ['code' => $code])
             ->assertRedirect(route('dashboard'));
         $this->assertAuthenticatedAs($user, 'web');
-        $this->get(route('dashboard'))->assertOk()->assertSee('Administrateur');
+        $this->get(route('dashboard'))->assertOk()->assertSee('Ouvrir mon profil');
+        $this->get(route('profile.edit'))->assertOk()->assertSee('Administrateur');
     }
 
     public function test_an_incorrect_admin_code_is_rejected_and_never_flashed(): void

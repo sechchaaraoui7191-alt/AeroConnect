@@ -23,8 +23,10 @@ class ProfileController extends Controller
 
     public function update(Request $request)
     {
-        $data = $request->validateWithBag('profile', [
-            'name' => ['required', 'string', 'max:255'], 'bio' => ['nullable', 'string', 'max:500'],
+        $photoOnly = $request->input('section') === 'photo';
+        $data = $request->validateWithBag($photoOnly ? 'photo' : 'profile', [
+            'section' => ['nullable', 'in:info,photo'],
+            'name' => [$photoOnly ? 'sometimes' : 'required', 'string', 'max:255'], 'bio' => ['nullable', 'string', 'max:500'],
             'avatar' => ['nullable', 'file', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048', 'dimensions:max_width=4096,max_height=4096'],
             'remove_avatar' => ['nullable', 'boolean'],
         ], [
@@ -39,11 +41,13 @@ class ProfileController extends Controller
                 $newPath = $request->file('avatar')->store('profile-avatars', 'local');
                 abort_unless(is_string($newPath) && $newPath !== '', 500, 'Impossible d’enregistrer la photo.');
             }
-            DB::transaction(function () use ($request, $data, $newPath, &$oldPath) {
+            DB::transaction(function () use ($request, $data, $newPath, $photoOnly, &$oldPath) {
                 $user = User::whereKey($request->user('web')->id)->lockForUpdate()->firstOrFail();
                 $oldPath = $user->avatar_path;
-                $user->name = $data['name'];
-                $user->bio = $data['bio'] ?? null;
+                if (! $photoOnly) {
+                    $user->name = $data['name'];
+                    $user->bio = $data['bio'] ?? null;
+                }
                 if ($newPath) {
                     $user->avatar_path = $newPath;
                 } elseif ($request->boolean('remove_avatar')) {
@@ -62,7 +66,7 @@ class ProfileController extends Controller
         }
         $request->user('web')->refresh();
 
-        return redirect()->route('profile.edit')->with('profile_success', 'Votre profil a été mis à jour.');
+        return redirect()->route('profile.edit')->with($photoOnly ? 'photo_success' : 'profile_success', $photoOnly ? 'Votre photo de profil a été mise à jour.' : 'Votre profil a été mis à jour.');
     }
 
     public function password(Request $request)

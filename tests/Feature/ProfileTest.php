@@ -53,7 +53,8 @@ class ProfileTest extends TestCase
     {
         foreach ([UserRole::Voyageur, UserRole::Administrateur] as $role) {
             $user = $this->user(['role' => $role]);
-            $this->actingAs($user)->get(route('profile.edit'))->assertOk()->assertSee('Mon profil')->assertSee('Modifier mon profil')
+            $this->actingAs($user)->get(route('profile.edit'))->assertOk()->assertSee('Mon profil')->assertSee('Ouvrir mon profil')
+                ->assertDontSee('id="profile-menu"', false)->assertSee('data-eye-open', false)->assertSee('data-eye-closed', false)
                 ->assertSee('name="avatar"', false)->assertSee('name="current_password"', false)->assertSee('name="_token"', false)
                 ->assertDontSee('value="'.self::OLD_PASSWORD.'"', false);
         }
@@ -75,6 +76,20 @@ class ProfileTest extends TestCase
         $this->assertSame(UserRole::Voyageur, $user->role);
         $this->assertNotSame('Nouveau nom', $other->fresh()->name);
         $this->get(route('profile.edit'))->assertOk()->assertSee('Nouveau nom')->assertSee('Passionnée de voyages.');
+    }
+
+    public function test_photo_form_does_not_overwrite_name_or_bio_and_reports_its_own_errors(): void
+    {
+        $user = $this->user();
+        $user->bio = 'Ma présentation';
+        $user->save();
+        $name = $user->name;
+        $this->actingAs($user)->patch(route('profile.update'), ['section' => 'photo', 'avatar' => $this->image()])
+            ->assertRedirect(route('profile.edit'))->assertSessionHasNoErrors()->assertSessionHas('photo_success');
+        $this->assertSame($name, $user->fresh()->name);
+        $this->assertSame('Ma présentation', $user->bio);
+        $this->patch(route('profile.update'), ['section' => 'photo', 'avatar' => UploadedFile::fake()->create('script.svg', 1, 'image/svg+xml')])
+            ->assertSessionHasErrors('avatar', null, 'photo');
     }
 
     public function test_avatar_upload_replacement_and_removal_are_persisted_and_private(): void
