@@ -8,7 +8,7 @@
 .us-totals>div { display: flex; flex-direction: column-reverse; gap: 8px; padding: 0; }
 .us-totals>div+div { border-top: 1px solid #edf0f5; padding-top: 26px; }
 .us-totals dt { font-size: 10px; color: #7d8796; }
-.us-totals dd { margin: 0; font-size: 32px; line-height: 1; font-weight: 600; letter-spacing: -1px; }
+.us-totals dd { margin: 0; font-size: 32px; line-height: 1; font-weight: 600; letter-spacing: -1px; color: #5477df; }
 .us-totals>div:last-child dd { color: #2a9d84; }
 .us-line-chart { grid-column: 1; grid-row: 3; min-width: 0; margin: 0 -8px; }
 .us-line-chart svg { display: block; width: 100%; height: auto; overflow: visible; }
