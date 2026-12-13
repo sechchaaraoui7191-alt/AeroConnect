@@ -338,6 +338,7 @@ button.db-avatar { display: grid; place-items: center; border: 0; color: #fff; b
 .db-announcement:last-child { padding-bottom: 0; }
 .db-announcement-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; color: var(--db-muted); font-size: 12px; }
 .db-announcement-category { padding: 3px 9px; border-radius: 5px; background: #eef4ff; color: #154cba; font-weight: 600; }
+.db-dashboard-page .db-announcement-category { padding:0; border:0; border-radius:0; background:transparent; box-shadow:none; }
 .db-announcement h3 { margin: 10px 0 8px; font-size: 17px; line-height: 1.4; }
 .db-announcement-reading summary { list-style: none; cursor: pointer; }
 .db-announcement-reading summary::-webkit-details-marker { display: none; }
