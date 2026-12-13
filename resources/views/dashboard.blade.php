@@ -9,6 +9,7 @@
         data-dashboard
         data-user-id="{{ $user->id }}"
         data-login-url="{{ route('login') }}"
+        data-ticket-url="{{ route('tickets.create') }}"
     >
         <section class="db-travel-hero" aria-labelledby="dashboard-welcome">
             <div class="db-travel-intro">
@@ -305,9 +306,21 @@
                                 class="db-selected-grid"
                                 data-selected-details
                             ></dl>
+                            <div class="db-ticket-action">
+                               <button
+                                   type="button"
+                                   class="db-ticket-button"
+                                   data-take-ticket
+                                >
+                                  <span>Prendre mon billet</span>
+                                  <x-dashboard.icon name="chevron" />
+                                </button>
 
-
-                        </section>
+                                <p class="db-ticket-note">
+                                     Réservation simulée — aucun paiement requis.
+                                </p>
+                            </div>
+                      </section>
                     </div>
                 </div>
                 @if($user->role === \App\Enums\UserRole::Administrateur)

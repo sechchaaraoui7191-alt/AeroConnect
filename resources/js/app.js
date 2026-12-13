@@ -4,3 +4,4 @@ import './announcement-carousel.js';
 import './profile.js';
 import './notifications.js';
 import './user-statistics.js';
+import './ticket.js';

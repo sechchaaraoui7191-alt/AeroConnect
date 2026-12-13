@@ -1,5 +1,7 @@
 export function initDestinationPhoto(dashboard) {
-    const figure = dashboard.querySelector('[data-destination-photo]');
+    const figure = dashboard.matches?.('[data-destination-photo]')
+    ? dashboard
+    : dashboard.querySelector('[data-destination-photo]');
     if (!figure) return () => {};
 
     const image = figure.querySelector('[data-photo-image]');

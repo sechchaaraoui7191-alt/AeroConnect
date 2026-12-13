@@ -1,0 +1,382 @@
+import html2pdf from 'html2pdf.js';
+import { initDestinationPhoto } from './destination-photo.js';
+
+const passengerForm = document.querySelector('#passenger-form');
+
+if (passengerForm) {
+    const flightSummary = document.querySelector('#ticket-flight-summary');
+    const confirmButton = passengerForm.querySelector('[type="submit"]');
+
+    const savedFlight = sessionStorage.getItem('aeroconnect:selected-flight');
+
+    let selectedFlight = null;
+
+    if (!savedFlight) {
+        flightSummary.textContent =
+            'Aucun vol sélectionné. Veuillez retourner au tableau de bord.';
+
+        confirmButton.disabled = true;
+    } else {
+        try {
+            selectedFlight = JSON.parse(savedFlight);
+            
+            if (!selectedFlight || typeof selectedFlight !== 'object') {
+                throw new Error('Invalid flight data');
+            }
+                        
+            
+
+            if (!selectedFlight || typeof selectedFlight !== 'object') {
+                throw new Error('Invalid flight data');
+            }
+
+            flightSummary.textContent = '';
+
+            const details = [
+                ['Vol', selectedFlight.number],
+                ['Départ', selectedFlight.origin],
+                ['Destination', selectedFlight.destination],
+                ['Date', selectedFlight.date],
+                ['Heure de départ', selectedFlight.departure],
+                ["Heure d'arrivée", selectedFlight.arrival],
+                ['Prix', `${selectedFlight.price ?? ''} ${selectedFlight.currency ?? ''}`],
+            ];
+
+            details.forEach(([label, value]) => {
+                const item = document.createElement('div');
+                item.className = 'db-ticket-flight-detail';
+
+                const title = document.createElement('span');
+                title.textContent = label;
+
+                const content = document.createElement('strong');
+                content.textContent = value ?? 'Non disponible';
+
+                item.appendChild(title);
+                item.appendChild(content);
+
+                flightSummary.appendChild(item);
+            });
+
+            const flightFields = [
+                'number',
+                'origin',
+                'destination',
+                'date',
+                'departure',
+                'arrival',
+                'price',
+                'currency',
+            ];
+
+            flightFields.forEach((field) => {
+                const input = document.createElement('input');
+
+                input.type = 'hidden';
+                input.name = `flight[${field}]`;
+                input.value = selectedFlight[field] ?? '';
+
+                passengerForm.appendChild(input);
+            });
+
+        } catch {
+            flightSummary.textContent =
+                'Les informations du vol sont invalides. Veuillez recommencer.';
+
+            confirmButton.disabled = true;
+        }
+    }
+}
+
+
+/* =========================================
+   AEROCONNECT - TICKET ANIMATION
+========================================= */
+
+
+const cityDiscovery = document.querySelector('[data-city-discovery]');
+
+if (cityDiscovery) {
+    const savedFlight = sessionStorage.getItem(
+        'aeroconnect:selected-flight'
+    );
+
+    if (savedFlight) {
+        try {
+            const selectedFlight = JSON.parse(savedFlight);
+
+            const cities = [
+                {
+                    type: 'origin',
+                    name: selectedFlight.origin,
+                },
+                {
+                    type: 'destination',
+                    name: selectedFlight.destination,
+                },
+            ];
+
+            cities.forEach(({ type, name }) => {
+                const card = cityDiscovery.querySelector(
+                    `[data-city-name="${type}"]`
+                )?.closest('.db-city-card');
+
+                if (!card) return;
+
+                const cityLabel = card.querySelector(
+                    '[data-city-name]'
+                );
+
+                const figure = card.querySelector(
+                    '[data-destination-photo]'
+                );
+
+                if (cityLabel) {
+                     cityLabel.textContent = name || 'Non disponible';
+                 }
+                 // Lien vers les avis de la ville
+const reviewLink = card.querySelector('[data-city-review-link]');
+
+if (reviewLink && name) {
+    const reviewsUrl = new URL(
+        card.dataset.reviewUrl,
+        window.location.origin
+    );
+
+    reviewsUrl.searchParams.set('city', name);
+    reviewLink.href = reviewsUrl.toString();
+
+    // Empêcher le clic sur le lien de déclencher aussi celui de la carte
+    reviewLink.addEventListener('click', (event) => {
+        event.stopPropagation();
+    });
+}
+
+                // Navigation vers les avis de la ville
+                if (name) {
+                    const reviewsUrl = new URL(
+                          card.dataset.reviewUrl,
+                          window.location.origin
+                     );
+
+                     reviewsUrl.searchParams.set('city', name);
+
+                    const goToReviews = () => {
+                         window.location.href = reviewsUrl.toString();
+                     };
+
+                     card.addEventListener('click', goToReviews);
+
+                      card.addEventListener('keydown', (event) => {
+                      if (event.key === 'Enter' || event.key === ' ') {
+                        event.preventDefault();
+                        goToReviews();
+                      }
+                  });
+                }
+
+                if (figure && name) {
+                    const updatePhoto = initDestinationPhoto(figure);
+                    updatePhoto(name);
+                }
+            });
+
+        } catch (error) {
+            console.error(
+                'Erreur lors du chargement des villes :',
+                error
+            );
+        }
+    }
+}
+const ticketPage = document.querySelector('[data-ticket-animation]');
+
+if (ticketPage) {
+    const downloadButton = ticketPage.querySelector('[data-ticket-download]');
+    const ticketPaper = ticketPage.querySelector('[data-ticket-paper]');
+    const printer = ticketPage.querySelector('.db-ticket-printer');
+    const printerSlot = printer?.querySelector('.db-printer-slot');
+    const planeIcon = downloadButton?.querySelector('[data-ticket-plane]');
+
+    let isAnimating = false;
+
+    if (downloadButton && ticketPaper && printerSlot && planeIcon) {
+
+        downloadButton.addEventListener('click', async () => {
+            if (isAnimating) return;
+
+            isAnimating = true;
+            downloadButton.disabled = true;
+
+            const buttonRect = planeIcon.getBoundingClientRect();
+            const slotRect = printerSlot.getBoundingClientRect();
+
+            const startX = buttonRect.left + buttonRect.width / 2;
+            const startY = buttonRect.top + buttonRect.height / 2;
+
+            const endX = slotRect.left + slotRect.width / 2;
+            const endY = slotRect.top + slotRect.height / 2;
+
+            const plane = planeIcon.cloneNode(true);
+
+            plane.removeAttribute('data-ticket-plane');
+            plane.className = 'fa-solid fa-plane db-flying-plane';
+
+            Object.assign(plane.style, {
+                position: 'fixed',
+                left: `${startX}px`,
+                top: `${startY}px`,
+                fontSize: '30px',
+                zIndex: '999999',
+                color: '#2563eb',
+                transform: 'translate(-50%, -50%)',
+            });
+
+            document.body.appendChild(plane);
+            planeIcon.style.visibility = 'hidden';
+
+            const returnPlane = async () => {
+                await plane.animate([
+                    {
+                        left: `${endX}px`,
+                        top: `${endY}px`,
+                        transform: 'translate(-50%, -50%) rotate(180deg)',
+                    },
+                    {
+                        left: `${startX + (endX - startX) * 0.5}px`,
+                        top: `${startY + (endY - startY) * 0.5 - 100}px`,
+                        transform: 'translate(-50%, -50%) rotate(195deg)',
+                    },
+                    {
+                        left: `${startX}px`,
+                        top: `${startY}px`,
+                        transform: 'translate(-50%, -50%) rotate(180deg)',
+                    },
+                ], {
+                    duration: 1600,
+                    easing: 'ease-in-out',
+                    fill: 'forwards',
+                }).finished;
+            };
+
+            try {
+                // 1. Avion vers l'imprimante.
+
+                await plane.animate([
+                    {
+                        left: `${startX}px`,
+                        top: `${startY}px`,
+                        transform: 'translate(-50%, -50%) rotate(0deg)',
+                    },
+                    {
+                        left: `${startX + (endX - startX) * 0.5}px`,
+                        top: `${startY + (endY - startY) * 0.5 - 100}px`,
+                        transform: 'translate(-50%, -50%) rotate(-15deg)',
+                    },
+                    {
+                        left: `${endX}px`,
+                        top: `${endY}px`,
+                        transform: 'translate(-50%, -50%) rotate(-15deg)',
+                    },
+                ], {
+                    duration: 1800,
+                    easing: 'ease-in-out',
+                    fill: 'forwards',
+                }).finished;
+
+                // 2. Le billet sort de l'imprimante.
+
+                ticketPaper.style.display = 'flex';
+                ticketPaper.classList.add('db-ticket-printing');
+
+                await ticketPaper.animate([
+                    {
+                        transform: 'translateY(-75px)',
+                        opacity: 0,
+                    },
+                    {
+                        transform: 'translateY(0)',
+                        opacity: 1,
+                    },
+                ], {
+                    duration: 1800,
+                    easing: 'ease-out',
+                    fill: 'forwards',
+                }).finished;
+
+                await new Promise(resolve => setTimeout(resolve, 700));
+
+                // 3. Télécharger le PDF.
+
+                downloadButton.querySelector('span').textContent =
+                     'Création du PDF...';
+
+                const ticketReference =
+                      ticketPage.querySelector('.db-ticket-reference')?.textContent.trim()
+                      || 'billet';
+
+                const flightPath = ticketPaper.querySelector('.db-ticket-flight-path');
+
+                flightPath?.classList.add('db-ticket-pdf-mode');
+
+                try {
+                    await html2pdf()
+                         .set({
+                               margin: 8,
+                               filename: `AeroConnect-${ticketReference}.pdf`,
+                               image: {
+                                        type: 'jpeg',
+                                        quality: 0.98,
+                                 },
+                                html2canvas: {
+                                    scale: 2,
+                                    useCORS: true,
+                                    backgroundColor: '#ffffff',
+                                    scrollY: 0,
+                                 },
+                                jsPDF: {
+                                   unit: 'mm',
+                                   format: 'a4',
+                                   orientation: 'landscape',
+                                  },
+                            })
+                            .from(ticketPaper)
+                             .save();
+
+                    downloadButton.querySelector('span').textContent =
+                        'Télécharger à nouveau';
+
+                } finally {
+                     flightPath?.classList.remove('db-ticket-pdf-mode');
+                }
+
+            } catch (error) {
+                console.error('Erreur animation ou PDF :', error);
+
+                downloadButton.querySelector('span').textContent =
+                    'Réessayer le téléchargement';
+
+            } finally {
+                // 4. L'avion retourne au bouton.
+
+                try {
+                    await returnPlane();
+                } catch (error) {
+                    console.error('Erreur retour avion :', error);
+                }
+
+                plane.remove();
+                planeIcon.style.visibility = 'visible';
+
+                // La carte reste visible même si le PDF échoue.
+                ticketPaper.style.display = 'flex';
+                ticketPaper.classList.add('db-ticket-printing');
+                ticketPaper.style.transform = '';
+                ticketPaper.style.opacity = '';
+
+                downloadButton.disabled = false;
+                isAnimating = false;
+            }
+        });
+    }
+}

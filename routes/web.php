@@ -132,6 +132,20 @@ Route::middleware(['auth:web', RecordDailyUserActivity::class])->group(function 
     Route::get('/dashboard', DashboardController::class)
         ->middleware(['role:voyageur,administrateur', 'cache.headers:no_store;private'])
         ->name('dashboard');
+    // Ticket simulation
+    Route::get('/billet/simulation', [
+    \App\Http\Controllers\TicketController::class,
+    'create'
+])
+    ->middleware(['role:voyageur,administrateur', 'cache.headers:no_store;private'])
+    ->name('tickets.create');
+
+   Route::post('/billet/simulation/confirmation', [
+    \App\Http\Controllers\TicketController::class,
+    'confirm'
+])
+    ->middleware(['role:voyageur,administrateur', 'cache.headers:no_store;private'])
+    ->name('tickets.confirm');
     Route::get('/api/airports', AirportSearchController::class)
         ->middleware([
             'role:voyageur,administrateur',

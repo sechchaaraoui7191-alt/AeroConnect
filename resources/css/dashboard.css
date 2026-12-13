@@ -610,3 +610,2219 @@ dialog.db-dialog::backdrop { background: rgb(17 28 48 / 35%); }
         transform: rotate(360deg);
     }
 }
+
+/* =========================================
+   AEROCONNECT - FINAL HORIZONTAL TICKET
+========================================= */
+
+/* Printer */
+.db-ticket-page .db-ticket-printer {
+    width: min(100%, 900px);
+    height: 125px;
+    margin: 25px auto 0;
+    padding: 0;
+    border-radius: 18px 18px 9px 9px;
+    background: linear-gradient(145deg, #26384f, #101e30);
+    box-shadow: 0 12px 25px rgba(0, 0, 0, .18);
+}
+
+.db-printer-top {
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 25px;
+    position: relative;
+}
+
+.db-printer-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #fff;
+    font-size: 25px;
+    font-weight: 800;
+}
+
+.db-printer-brand svg {
+    width: 38px;
+    height: 32px;
+}
+
+.db-printer-label {
+    color: #cbd5e1;
+    font-size: 12px;
+    letter-spacing: 2px;
+    font-weight: 700;
+}
+
+.db-printer-slot {
+    width: 88%;
+    height: 15px;
+    bottom: 0;
+    background: #080f19;
+    border: 2px solid #52647b;
+    border-radius: 5px;
+}
+
+.db-printer-light {
+    right: 25px;
+    top: 20px;
+}
+
+/* Horizontal ticket */
+.db-ticket-page [data-ticket-paper] {
+    width: min(100%, 900px);
+    max-width: 900px;
+    margin: -3px auto 0;
+    box-sizing: border-box;
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+.db-ticket-page .db-ticket-card {
+    display: none;
+    flex-direction: row;
+    align-items: stretch;
+    background: #fff;
+    min-height: 300px;
+}
+
+/* Show ticket as horizontal when printing */
+.db-ticket-page [data-ticket-paper].db-ticket-printing {
+    display: flex;
+}
+
+/* Main ticket section */
+.db-ticket-content {
+    flex: 1;
+    min-width: 0;
+    padding-bottom: 12px;
+}
+
+.db-ticket-page .db-ticket-top {
+    padding: 17px 24px;
+}
+
+.db-ticket-page .db-ticket-logo {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+}
+
+.db-ticket-page .db-ticket-logo svg {
+    width: 34px;
+    height: 29px;
+    color: #2563eb;
+}
+
+.db-ticket-page .db-ticket-logo strong {
+    color: #000000 !important;
+    font-size: 21px;
+    letter-spacing: .5px;
+}
+
+.db-ticket-page .db-ticket-route {
+    padding: 20px 25px;
+    gap: 15px;
+}
+
+.db-ticket-page .db-ticket-code {
+    font-size: clamp(35px, 5vw, 55px);
+}
+
+.db-ticket-page .db-ticket-details {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 18px 15px;
+    padding: 18px 25px;
+}
+
+.db-ticket-page .db-ticket-detail span {
+    font-size: 9px;
+}
+
+.db-ticket-page .db-ticket-detail strong {
+    font-size: 12px;
+}
+
+.db-ticket-page .db-ticket-disclaimer {
+    margin: 8px 25px 15px;
+    padding: 9px;
+    font-size: 11px;
+}
+
+/* Vertical barcode section */
+.db-ticket-page .db-ticket-barcode {
+    width: 125px;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 15px 10px;
+    border-top: none;
+    border-left: 2px dashed #d5d5d5;
+    background: #fafafa;
+    text-align: center;
+}
+
+.db-ticket-page .db-ticket-barcode-lines {
+    width: 75px;
+    height: 125px;
+    margin: 0;
+    background: repeating-linear-gradient(
+        90deg,
+        #211b19 0 2px,
+        transparent 2px 5px,
+        #211b19 5px 7px,
+        transparent 7px 10px
+    );
+}
+
+.db-ticket-page .db-ticket-barcode strong {
+    font-size: 11px;
+    overflow-wrap: anywhere;
+}
+
+.db-ticket-page .db-ticket-barcode span {
+    color: #777;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 1px;
+}
+
+/* Download area */
+.db-ticket-download-area {
+    margin: 65px auto 30px;
+}
+
+/* Responsive */
+@media (max-width: 650px) {
+    .db-ticket-page .db-ticket-printer {
+        height: 105px;
+    }
+
+    .db-printer-brand {
+        font-size: 19px;
+    }
+
+    .db-printer-brand svg {
+        width: 30px;
+    }
+
+    .db-printer-label {
+        display: none;
+    }
+
+    .db-ticket-page .db-ticket-card {
+        min-height: auto;
+    }
+
+    .db-ticket-page .db-ticket-barcode {
+        width: 85px;
+        padding: 10px 5px;
+    }
+
+    .db-ticket-page .db-ticket-barcode-lines {
+        width: 55px;
+        height: 90px;
+    }
+
+    .db-ticket-page .db-ticket-details {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 13px 8px;
+        padding: 15px;
+    }
+
+    .db-ticket-page .db-ticket-route {
+        padding: 18px 12px;
+    }
+
+    .db-ticket-page .db-ticket-top {
+        padding: 14px;
+    }
+
+    .db-ticket-page .db-ticket-disclaimer {
+        margin: 8px 12px;
+        font-size: 9px;
+    }
+}
+
+/* Take ticket button */
+.db-ticket-action {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 9px;
+    margin-top: 18px;
+}
+
+.db-ticket-action .db-ticket-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    min-width: 210px;
+    padding: 13px 24px;
+    border: none;
+    border-radius: 10px;
+    background: #075bff;
+    color: #ffffff;
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 4px 0 #0345c9;
+    transition: background .2s ease, transform .2s ease;
+}
+
+.db-ticket-action .db-ticket-button:hover {
+    background: #004bd6;
+    transform: translateY(-2px);
+}
+
+.db-ticket-action .db-ticket-button svg {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+}
+
+.db-ticket-action .db-ticket-note {
+    margin: 0;
+    color: #64748b;
+    font-size: 13px;
+}
+/* =========================================
+   PASSENGER FORM - AEROCONNECT
+========================================= */
+
+.db-ticket-form-page .db-greeting {
+    margin-bottom: 15px;
+}
+
+.db-ticket-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    margin-bottom: 20px;
+    padding: 8px 0;
+    border: none;
+    background: transparent;
+    color: var(--db-blue);
+    font: inherit;
+    cursor: pointer;
+}
+
+.db-ticket-create-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 22px;
+}
+
+.db-ticket-flight-panel,
+.db-passenger-panel {
+    padding: 25px 30px;
+    border: 1px solid var(--db-border);
+    border-radius: 12px;
+    background: #fff;
+}
+
+.db-ticket-flight-panel #ticket-flight-summary {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0 25px;
+}
+
+.db-ticket-flight-panel #ticket-flight-summary h3 {
+    grid-column: 1 / -1;
+    margin: 5px 0 12px;
+    color: var(--db-ink);
+    font: 600 24px/1.3 Georgia, 'Times New Roman', serif;
+}
+
+.db-ticket-flight-panel #ticket-flight-summary p {
+    min-width: 0;
+    margin: 0;
+    padding: 15px 0;
+    border-bottom: 1px solid var(--db-border);
+    color: var(--db-muted);
+    font-size: 15px;
+    overflow-wrap: anywhere;
+}
+
+.db-passenger-description {
+    margin: 0 0 24px;
+    color: var(--db-muted);
+    font-size: 14px;
+}
+
+.db-passenger-fields {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.db-passenger-fields .db-search-field {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    min-width: 0;
+}
+
+.db-passenger-fields label {
+    color: var(--db-ink);
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.db-passenger-fields input {
+    width: 100%;
+    min-height: 49px;
+    padding: 12px 14px;
+    border: 1px solid var(--db-border);
+    border-radius: 7px;
+    background: #fff;
+    color: var(--db-ink);
+    font: inherit;
+    outline: none;
+    transition: border-color .2s, box-shadow .2s;
+}
+
+.db-passenger-fields input:focus {
+    border-color: var(--db-blue);
+    box-shadow: 0 0 0 3px rgba(0, 91, 255, .10);
+}
+
+.db-passenger-fields input::placeholder {
+    color: #9aa4b5;
+}
+
+.db-passenger-submit {
+    margin-top: 28px;
+    padding-top: 22px;
+    border-top: 1px solid var(--db-border);
+}
+
+.db-passenger-submit .db-ticket-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    min-height: 48px;
+    padding: 12px 25px;
+    border: none;
+    border-radius: 8px;
+    background: #075bff;
+    color: #fff;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 4px 0 #0345c9;
+    transition: .2s ease;
+}
+
+.db-passenger-submit .db-ticket-button:hover {
+    background: #004bd6;
+    transform: translateY(-2px);
+}
+
+.db-passenger-submit .db-ticket-button:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+    transform: none;
+}
+
+.db-passenger-submit .db-ticket-note {
+    margin: 15px 0 0;
+    color: var(--db-muted);
+    font-size: 13px;
+}
+
+/* Responsive */
+
+@media (max-width: 850px) {
+    .db-passenger-fields {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .db-ticket-flight-panel #ticket-flight-summary {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 600px) {
+    .db-ticket-flight-panel,
+    .db-passenger-panel {
+        padding: 18px;
+    }
+
+    .db-passenger-fields,
+    .db-ticket-flight-panel #ticket-flight-summary {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .db-passenger-submit .db-ticket-button {
+        width: 100%;
+    }
+}
+/* Selected flight information */
+
+.db-ticket-flight-panel #ticket-flight-summary {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0 25px;
+}
+
+.db-ticket-flight-panel #ticket-flight-summary h3 {
+    grid-column: 1 / -1;
+    margin: 5px 0 15px;
+    font-size: 21px;
+    color: var(--db-ink);
+}
+
+.db-ticket-flight-detail {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    padding: 17px 0;
+    border-bottom: 1px solid var(--db-border);
+}
+
+.db-ticket-flight-detail span {
+    color: var(--db-muted);
+    font-size: 14px;
+}
+
+.db-ticket-flight-detail strong {
+    color: var(--db-ink);
+    font-size: 17px;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 850px) {
+    .db-ticket-flight-panel #ticket-flight-summary {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 600px) {
+    .db-ticket-flight-panel #ticket-flight-summary {
+        grid-template-columns: 1fr;
+    }
+}
+/* =========================================
+   AEROCONNECT - PRINTER ANIMATION DESIGN
+========================================= */
+
+.db-ticket-page {
+    padding-top: 25px;
+}
+
+/* Printer body */
+
+.db-ticket-page .db-ticket-printer {
+    position: relative;
+    width: min(100%, 900px);
+    height: 112px;
+    margin: 25px auto 0;
+    border-radius: 15px 15px 8px 8px;
+    background: linear-gradient(145deg, #26384f, #101e30);
+    box-shadow: 0 12px 25px rgba(0, 0, 0, .18);
+}
+
+/* Printer upper part */
+
+.db-ticket-page .db-printer-top {
+    position: relative;
+    height: 85px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 25px;
+}
+
+/* Printer slot */
+
+.db-ticket-page .db-printer-slot {
+    position: absolute;
+    left: 6%;
+    bottom: 8px;
+    width: 88%;
+    height: 13px;
+    background: #080f19;
+    border: 2px solid #52647b;
+    border-radius: 5px;
+    z-index: 2;
+}
+
+/* Ticket emerging from printer */
+
+.db-ticket-page [data-ticket-paper] {
+    position: relative;
+    z-index: 1;
+    width: min(100%, 900px);
+    margin: -1px auto 0;
+    overflow: hidden;
+    transform-origin: top center;
+    box-shadow: 0 12px 25px rgba(0, 0, 0, .12);
+}
+
+/* Download button */
+
+.db-ticket-download-area {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    margin: 45px auto 30px;
+}
+
+.db-ticket-download-button {
+    min-width: 240px;
+    min-height: 46px;
+    gap: 12px;
+    border-radius: 8px;
+    transition: background .16s ease, transform .2s ease;
+}
+
+.db-ticket-download-button:hover {
+    background: #0047d6;
+    transform: translateY(-2px);
+}
+
+.db-ticket-download-button:disabled {
+    opacity: .7;
+    cursor: wait;
+    transform: none;
+}
+
+.db-ticket-download-area p {
+    margin: 0;
+    color: var(--db-muted);
+    font-size: 14px;
+    text-align: center;
+}
+
+/* Flying airplane */
+
+.db-flying-plane {
+    pointer-events: none;
+    will-change: left, top, transform;
+}
+
+@media (max-width: 650px) {
+    .db-ticket-page .db-ticket-printer {
+        height: 100px;
+    }
+
+    .db-ticket-page .db-printer-top {
+        height: 75px;
+    }
+
+    .db-ticket-download-area {
+        margin-top: 30px;
+    }
+}
+/* Ticket download button - always visible */
+
+.db-ticket-page .db-ticket-download-area {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    margin: 45px auto 30px;
+}
+
+.db-ticket-page .db-ticket-download-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    min-width: 240px;
+    min-height: 46px;
+    padding: 11px 23px;
+    border: 1px solid var(--db-blue);
+    border-radius: 8px;
+    background: var(--db-blue);
+    color: #fff;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.db-ticket-page .db-ticket-download-button:hover {
+    background: #0047d6;
+    border-color: #0047d6;
+}
+
+.db-ticket-page .db-ticket-download-button:disabled {
+    opacity: .65;
+    cursor: wait;
+}
+
+.db-ticket-page .db-ticket-download-area p {
+    margin: 0;
+    color: var(--db-muted);
+    font-size: 14px;
+}
+/* Original approved ticket route design */
+
+.db-ticket-page .db-ticket-route {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 25px;
+    padding: 35px 32px;
+}
+
+.db-ticket-page .db-ticket-airport {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.db-ticket-page .db-ticket-airport:first-child {
+    align-items: flex-start;
+    text-align: left;
+}
+
+.db-ticket-page .db-ticket-airport:last-child {
+    align-items: flex-end;
+    text-align: right;
+}
+
+.db-ticket-page .db-ticket-city {
+    order: 0;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    color: #888;
+}
+
+.db-ticket-page .db-ticket-code {
+    order: 1;
+    font-size: 25px;
+    font-weight: 800;
+    color: #17233b;
+}
+
+.db-ticket-page .db-ticket-plane {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #e6f0f3;
+    font-size: 30px;
+}
+
+.db-ticket-page .db-ticket-divider {
+    height: 1px;
+    margin: 0 32px;
+    background: repeating-linear-gradient(
+        to right,
+        #d5d5d5 0 7px,
+        transparent 7px 13px
+    );
+}
+/* =========================================
+   AEROCONNECT - PREMIUM BOARDING PASS
+========================================= */
+
+.db-ticket-page {
+    --ticket-navy: #101d38;
+    --ticket-blue: #2563eb;
+    --ticket-light: #eff5ff;
+    --ticket-muted: #7b879b;
+
+    width: min(1100px, calc(100% - 40px));
+    margin: 55px auto;
+    padding-bottom: 50px;
+}
+
+.db-ticket-printer {
+    width: min(440px, 90%);
+    margin: 0 auto;
+    position: relative;
+    z-index: 2;
+    border-radius: 18px 18px 8px 8px;
+    background: linear-gradient(145deg, #26344d, #101b30);
+    padding: 17px 22px 0;
+    box-shadow: 0 18px 40px rgba(16, 29, 56, .2);
+}
+
+.db-printer-top {
+    min-height: 55px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.db-printer-brand {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    color: #fff;
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.db-brand-icon {
+    width: 29px;
+    height: 25px;
+}
+
+.db-printer-label {
+    color: #b8c5dc;
+    font-size: 9px;
+    letter-spacing: 2px;
+}
+
+.db-printer-light {
+    position: absolute;
+    right: 12px;
+    top: 12px;
+    width: 6px;
+    height: 6px;
+    background: #42d392;
+    border-radius: 50%;
+    box-shadow: 0 0 10px #42d392;
+}
+
+.db-printer-slot {
+    height: 12px;
+    background: #080f1d;
+    border-radius: 8px;
+    box-shadow: inset 0 3px 5px rgba(0, 0, 0, .5);
+}
+
+
+/* BOARDING PASS */
+
+.db-ticket-card {
+    display: none;
+    width: 100%;
+    min-height: 390px;
+    margin: -1px auto 0;
+    position: relative;
+    overflow: hidden;
+    background: #fff;
+    border-radius: 0 0 13px 13px;
+    box-shadow: 0 25px 65px rgba(16, 29, 56, .13);
+    color: var(--ticket-navy);
+}
+
+.db-ticket-card.db-ticket-printing {
+    display: flex;
+}
+
+.db-ticket-content {
+    flex: 1;
+    min-width: 0;
+    padding: 30px 38px 23px;
+}
+
+.db-ticket-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    padding-bottom: 24px;
+    border-bottom: 1px solid #e9edf4;
+}
+
+.db-ticket-brand {
+    display: flex;
+    align-items: center;
+    gap: 17px;
+    flex-wrap: wrap;
+}
+
+.db-ticket-logo {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    color: var(--ticket-navy);
+    font-size: 19px;
+}
+
+.db-ticket-logo svg {
+    width: 30px;
+    height: 25px;
+    color: var(--ticket-blue);
+}
+
+.db-ticket-status {
+    background: #eaf2ff;
+    color: var(--ticket-blue);
+    padding: 7px 12px;
+    border-radius: 20px;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 1px;
+}
+
+.db-ticket-heading {
+    color: #9aa6b8;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 2px;
+}
+
+
+/* ROUTE */
+
+.db-ticket-route {
+    display: grid;
+    grid-template-columns: 1fr 1.2fr 1fr;
+    align-items: center;
+    gap: 15px;
+    padding: 35px 0 30px;
+}
+
+.db-ticket-airport {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.db-ticket-destination {
+    text-align: right;
+}
+
+.db-ticket-city-label {
+    color: var(--ticket-muted);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+}
+
+.db-ticket-code {
+    color: var(--ticket-navy);
+    font-size: clamp(22px, 3vw, 34px);
+    font-weight: 800;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+}
+
+.db-ticket-city {
+    color: #9aa6b8;
+    font-size: 11px;
+}
+
+.db-ticket-route-line {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    position: relative;
+}
+
+.db-ticket-route-line::before {
+    content: "";
+    position: absolute;
+    left: 5px;
+    right: 5px;
+    top: 50%;
+    border-top: 2px dashed #cbd8eb;
+}
+
+.db-ticket-route-dot {
+    position: relative;
+    z-index: 1;
+    width: 9px;
+    height: 9px;
+    flex-shrink: 0;
+    border: 2px solid var(--ticket-blue);
+    background: white;
+    border-radius: 50%;
+}
+
+.db-ticket-route-plane {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    flex-shrink: 0;
+    color: white;
+    background: var(--ticket-blue);
+    border-radius: 50%;
+    box-shadow: 0 5px 15px rgba(37, 99, 235, .25);
+}
+
+
+/* DETAILS */
+
+.db-ticket-section-title {
+    color: var(--ticket-navy);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid #e9edf4;
+}
+
+.db-ticket-details {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 23px 18px;
+    padding: 22px 0;
+}
+
+.db-ticket-detail {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+}
+
+.db-ticket-detail span {
+    color: #98a3b4;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: .8px;
+}
+
+.db-ticket-detail strong {
+    color: var(--ticket-navy);
+    font-size: 12px;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+
+/* DISCLAIMER */
+
+.db-ticket-disclaimer {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #b45309;
+    background: #fff8e9;
+    border: 1px solid #f7e7c4;
+    border-radius: 7px;
+    padding: 11px 13px;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: .5px;
+}
+
+
+/* DETACHABLE STUB */
+
+.db-ticket-stub {
+    width: 205px;
+    flex-shrink: 0;
+    padding: 35px 22px;
+    background: #f4f7fc;
+    border-left: 2px dashed #cbd5e1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    position: relative;
+}
+
+.db-ticket-stub::before,
+.db-ticket-stub::after {
+    content: "";
+    position: absolute;
+    left: -12px;
+    width: 22px;
+    height: 22px;
+    background: #fff;
+    border-radius: 50%;
+}
+
+.db-ticket-stub::before {
+    top: -11px;
+}
+
+.db-ticket-stub::after {
+    bottom: -11px;
+}
+
+.db-ticket-stub-label {
+    color: var(--ticket-blue);
+    font-size: 10px;
+    font-weight: 900;
+    letter-spacing: 2px;
+}
+
+.db-ticket-stub-divider {
+    width: 35px;
+    height: 3px;
+    margin: 17px auto 25px;
+    background: var(--ticket-blue);
+    border-radius: 5px;
+}
+
+.db-ticket-reference-label {
+    color: var(--ticket-muted);
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 1px;
+}
+
+.db-ticket-reference {
+    margin-top: 9px;
+    color: var(--ticket-navy);
+    font-size: 18px;
+    letter-spacing: 1px;
+}
+
+.db-ticket-barcode {
+    width: 100%;
+    height: 85px;
+    margin: 25px 0 15px;
+    display: flex;
+    align-items: stretch;
+    justify-content: center;
+    overflow: hidden;
+}
+
+.db-ticket-barcode-lines {
+    width: 100%;
+    height: 100%;
+    background: repeating-linear-gradient(
+        90deg,
+        #101d38 0px,
+        #101d38 2px,
+        transparent 2px,
+        transparent 4px,
+        #101d38 4px,
+        #101d38 5px,
+        transparent 5px,
+        transparent 8px,
+        #101d38 8px,
+        #101d38 12px,
+        transparent 12px,
+        transparent 14px
+    );
+}
+
+.db-ticket-stub-bottom {
+    color: #8290a5;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 2px;
+}
+
+
+/* DOWNLOAD BUTTON */
+
+.db-ticket-download-area {
+    margin: 35px auto 0;
+    text-align: center;
+}
+
+.db-ticket-download-button {
+    min-width: 260px;
+    min-height: 52px;
+    padding: 0 23px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 15px;
+    border: 0;
+    border-radius: 10px;
+    background: var(--ticket-blue);
+    color: #fff;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 9px 22px rgba(37, 99, 235, .2);
+    transition: transform .2s ease, box-shadow .2s ease;
+}
+
+.db-ticket-download-button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 13px 27px rgba(37, 99, 235, .3);
+}
+
+.db-ticket-download-button:disabled {
+    opacity: .7;
+    cursor: wait;
+    transform: none;
+}
+
+.db-ticket-download-area p {
+    color: var(--ticket-muted);
+    font-size: 12px;
+    margin-top: 13px;
+}
+
+
+/* RESPONSIVE */
+
+@media (max-width: 760px) {
+    .db-ticket-page {
+        width: calc(100% - 24px);
+        margin-top: 30px;
+    }
+
+    .db-ticket-card.db-ticket-printing {
+        flex-direction: column;
+    }
+
+    .db-ticket-content {
+        padding: 23px 20px;
+    }
+
+    .db-ticket-stub {
+        width: 100%;
+        min-height: 190px;
+        padding: 22px;
+        border-left: 0;
+        border-top: 2px dashed #cbd5e1;
+    }
+
+    .db-ticket-stub::before,
+    .db-ticket-stub::after {
+        top: -11px;
+        bottom: auto;
+    }
+
+    .db-ticket-stub::before {
+        left: -11px;
+    }
+
+    .db-ticket-stub::after {
+        left: auto;
+        right: -11px;
+    }
+
+    .db-ticket-barcode {
+        max-width: 220px;
+        height: 55px;
+        margin: 14px 0;
+    }
+
+    .db-ticket-route {
+        gap: 8px;
+    }
+
+    .db-ticket-details {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 20px 12px;
+    }
+
+    .db-ticket-heading {
+        display: none;
+    }
+}
+
+@media (max-width: 400px) {
+    .db-ticket-code {
+        font-size: 19px;
+    }
+
+    .db-ticket-route-line {
+        gap: 3px;
+    }
+
+    .db-ticket-route-plane {
+        width: 29px;
+        height: 29px;
+    }
+
+    .db-ticket-logo {
+        font-size: 16px;
+    }
+}
+
+
+/* PDF */
+
+@media print {
+    .db-ticket-printer,
+    .db-ticket-download-area {
+        display: none !important;
+    }
+
+    .db-ticket-page {
+        width: 100%;
+        margin: 0;
+    }
+
+    .db-ticket-card {
+        display: flex !important;
+        box-shadow: none;
+    }
+}
+/* =========================================
+   TICKET - SPACING AFTER ELEMENT REMOVAL
+========================================= */
+
+/* Printer header without AeroConnect branding */
+.db-printer-top {
+    justify-content: flex-end;
+    padding-right: 12px;
+}
+
+/* Main ticket header: keep only the logo */
+.db-ticket-top {
+    justify-content: flex-start;
+    padding-bottom: 24px;
+}
+
+/* Route without descriptive city labels */
+.db-ticket-route {
+    padding-top: 32px;
+    padding-bottom: 32px;
+}
+
+/* Right ticket section without top branding */
+.db-ticket-stub {
+    justify-content: center;
+    padding-top: 25px;
+}
+/* =========================================
+   PREMIUM FLIGHT ROUTE
+========================================= */
+
+.db-ticket-page .db-ticket-route-line {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-width: 80px;
+    gap: 0;
+}
+
+/* Thin dotted flight path */
+.db-ticket-page .db-ticket-route-line::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    border-top: 2px dotted #b8c9e5;
+}
+
+/* Remove decorative dots */
+.db-ticket-page .db-ticket-route-dot {
+    display: none;
+}
+
+/* Airplane without circular background */
+.db-ticket-page .db-ticket-route-plane {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: auto;
+    height: auto;
+    padding: 0 10px;
+    background: #ffffff;
+    border-radius: 0;
+    box-shadow: none;
+    color: #2563eb;
+}
+
+/* Airplane pointing towards destination */
+.db-ticket-page .db-ticket-route-plane i {
+    font-size: 19px;
+    transform: rotate(90deg);
+    line-height: 1;
+}
+/* =========================================
+   AEROCONNECT - FLIGHT ROUTE AIRPLANE
+========================================= */
+
+.db-ticket-page .db-ticket-route-line {
+    position: relative;
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-width: 80px;
+    height: 38px;
+}
+
+/* Dotted line on both sides */
+.db-ticket-page .db-ticket-route-line::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    border-top: 2px dotted #b8c9e5;
+}
+
+/* Remove decorative dots */
+.db-ticket-page .db-ticket-route-dot {
+    display: none !important;
+}
+
+/* Airplane container */
+.db-ticket-page .db-ticket-route-plane {
+    position: relative;
+    z-index: 2;
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    flex-shrink: 0;
+    background: #ffffff;
+    border-radius: 0;
+    box-shadow: none;
+    color: #2563EB;
+}
+
+/* Real airplane SVG */
+.db-ticket-page .db-ticket-airplane-icon {
+    display: block !important;
+    width: 23px;
+    height: 23px;
+    color: #2563EB;
+    fill: #2563EB;
+    transform: rotate(90deg);
+    flex-shrink: 0;
+}
+/* Clear and prominent airplane route */
+.db-ticket-page .db-ticket-route-line {
+    position: relative;
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-width: 120px;
+    height: 46px;
+    flex-shrink: 0;
+}
+
+/* Dotted route on both sides */
+.db-ticket-page .db-ticket-route-line::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    border-top: 2px dotted #b8c9e5;
+}
+
+/* Hide the old route dots */
+.db-ticket-page .db-ticket-route-dot {
+    display: none !important;
+}
+
+/* White space around the airplane */
+.db-ticket-page .db-ticket-route-plane {
+    position: relative;
+    z-index: 2;
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+    width: 50px;
+    height: 46px;
+    flex-shrink: 0;
+    background: #ffffff;
+    padding: 0;
+    border-radius: 0;
+    box-shadow: none;
+}
+
+/* Larger electric-blue airplane */
+.db-ticket-page .db-ticket-airplane-icon {
+    display: block !important;
+    width: 34px;
+    height: 34px;
+    min-width: 34px;
+    min-height: 34px;
+    color: #2563EB;
+    fill: #2563EB;
+    transform: rotate(90deg);
+    flex-shrink: 0;
+}
+/* =========================================
+   PREMIUM ANIMATED FLIGHT ROUTE
+========================================= */
+
+.db-ticket-page .db-ticket-route-line {
+    position: relative;
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-width: 120px;
+    height: 90px;
+    flex-shrink: 1;
+    overflow: visible;
+}
+
+.db-ticket-page .db-ticket-flight-path {
+    display: block;
+    width: 100%;
+    max-width: 320px;
+    height: 90px;
+    overflow: visible;
+}
+
+/* Background route */
+.db-ticket-page .db-flight-path-background {
+    display: none;
+}
+
+/* Animated blue dotted route */
+.db-ticket-page .db-flight-path-dashes {
+    fill: none;
+    stroke: #2563EB;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-dasharray: 3 8;
+    animation: db-flight-route-flow 1.5s linear infinite;
+}
+
+@keyframes db-flight-route-flow {
+    to {
+        stroke-dashoffset: -22;
+    }
+}
+
+/* Airport markers */
+.db-ticket-page .db-flight-marker-outer {
+    fill: #ffffff;
+    stroke: #2563EB;
+    stroke-width: 2;
+}
+
+.db-ticket-page .db-flight-marker-inner {
+    fill: #2563EB;
+}
+
+/* Moving airplane */
+.db-ticket-page .db-ticket-plane-moving {
+    display: inline;
+}
+
+/* Static airplane: hidden during normal display */
+.db-ticket-page .db-ticket-plane-static {
+    display: none;
+}
+
+/* PDF mode: show airplane centered on the route */
+.db-ticket-page .db-ticket-pdf-mode .db-ticket-plane-moving {
+    display: none;
+}
+
+.db-ticket-page .db-ticket-pdf-mode .db-ticket-plane-static {
+    display: inline;
+}
+
+/* Reduced motion accessibility */
+@media (prefers-reduced-motion: reduce) {
+    .db-ticket-page .db-flight-path-dashes {
+        animation: none;
+    }
+
+    .db-ticket-page .db-ticket-plane-moving {
+        display: none;
+    }
+
+    .db-ticket-page .db-ticket-plane-static {
+        display: inline;
+    }
+}
+/* Remove unwanted straight horizontal line */
+.db-ticket-page .db-ticket-route-line::before,
+.db-ticket-page .db-ticket-route-line::after {
+    content: none !important;
+    display: none !important;
+}
+
+/* Keep only the curved blue SVG route */
+.db-ticket-page .db-flight-path-background {
+    display: none !important;
+}
+
+.db-ticket-page .db-flight-path-dashes {
+    display: block !important;
+    fill: none !important;
+    stroke: #2563EB !important;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-dasharray: 3 8;
+}
+/* =========================================
+   TICKET PAGE - COMPACT DESKTOP POSITION
+========================================= */
+
+.db-ticket-page {
+    width: min(1100px, calc(100% - 40px));
+    margin: 15px auto 20px !important;
+    padding-top: 0 !important;
+    padding-bottom: 15px !important;
+    box-sizing: border-box;
+}
+
+.db-ticket-page .db-ticket-printer {
+    margin-top: 8px !important;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.db-ticket-page .db-ticket-download-area {
+    margin: 18px auto 0 !important;
+}
+
+/* Keep natural scrolling on smaller screens */
+@media (max-width: 760px) {
+    .db-ticket-page {
+        width: calc(100% - 24px);
+        margin: 15px auto 25px !important;
+        padding-bottom: 20px !important;
+    }
+
+    .db-ticket-page .db-ticket-printer {
+        margin-top: 15px !important;
+    }
+
+    .db-ticket-page .db-ticket-download-area {
+        margin-top: 25px !important;
+    }
+}
+/* =========================================
+   AEROCONNECT - TRAVEL INSPIRATION
+========================================= */
+
+.db-travel-inspiration {
+    width: 100%;
+    margin: 55px auto 35px;
+    padding: 15px 0 25px;
+
+    background: #ffffff;
+
+    opacity: 0;
+    transform: translateY(25px);
+
+    transition:
+        opacity 0.8s ease,
+        transform 0.8s ease;
+}
+
+.db-travel-inspiration.is-visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.db-travel-inspiration-inner {
+    width: 100%;
+    max-width: 1050px;
+    margin: 0 auto;
+}
+
+/* Heading */
+
+.db-travel-heading {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.db-travel-eyebrow {
+    display: inline-block;
+    margin-bottom: 12px;
+
+    color: #2563eb;
+
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 3px;
+}
+
+.db-travel-heading h2 {
+    margin: 0 0 10px;
+
+    color: #14213d;
+
+    font-size: clamp(25px, 3vw, 36px);
+    font-weight: 700;
+    letter-spacing: -0.8px;
+    line-height: 1.3;
+}
+
+.db-travel-heading h2 span {
+    color: #2563eb;
+}
+
+.db-travel-heading p {
+    margin: 0;
+
+    color: #748094;
+
+    font-size: 15px;
+    line-height: 1.6;
+}
+
+/* Destination grid */
+
+.db-destination-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 22px;
+}
+
+/* Destination card */
+
+.db-destination-card {
+    position: relative;
+
+    height: 265px;
+    overflow: hidden;
+
+    border-radius: 16px;
+
+    background: #e9eef6;
+
+    box-shadow: 0 8px 25px rgba(20, 33, 61, 0.10);
+
+    cursor: pointer;
+
+    transition:
+        transform 0.35s ease,
+        box-shadow 0.35s ease;
+}
+
+.db-destination-card img {
+    display: block;
+
+    width: 100%;
+    height: 100%;
+
+    object-fit: cover;
+
+    transition: transform 0.65s ease;
+}
+
+/* Dark overlay */
+
+.db-destination-overlay {
+    position: absolute;
+    inset: 0;
+
+    background: linear-gradient(
+        to top,
+        rgba(8, 20, 43, 0.78) 0%,
+        rgba(8, 20, 43, 0.20) 45%,
+        rgba(8, 20, 43, 0.02) 100%
+    );
+
+    transition: background 0.35s ease;
+}
+
+/* Destination name */
+
+.db-destination-info {
+    position: absolute;
+    left: 22px;
+    right: 22px;
+    bottom: 22px;
+
+    z-index: 2;
+
+    color: #ffffff;
+}
+
+.db-destination-info span {
+    display: block;
+
+    margin-bottom: 7px;
+
+    color: rgba(255, 255, 255, 0.85);
+
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 2px;
+}
+
+.db-destination-info h3 {
+    margin: 0;
+
+    color: #ffffff;
+
+    font-size: 27px;
+    font-weight: 700;
+    letter-spacing: 0.2px;
+}
+
+/* Hover effects */
+
+@media (hover: hover) {
+    .db-destination-card:hover {
+        transform: translateY(-6px);
+        box-shadow: 0 16px 32px rgba(20, 33, 61, 0.18);
+    }
+
+    .db-destination-card:hover img {
+        transform: scale(1.08);
+    }
+
+    .db-destination-card:hover .db-destination-overlay {
+        background: linear-gradient(
+            to top,
+            rgba(8, 20, 43, 0.88),
+            rgba(8, 20, 43, 0.28)
+        );
+    }
+}
+
+/* Tablet */
+
+@media (max-width: 850px) {
+    .db-travel-inspiration {
+        margin-top: 40px;
+    }
+
+    .db-destination-grid {
+        gap: 15px;
+    }
+
+    .db-destination-card {
+        height: 230px;
+    }
+
+    .db-destination-info {
+        left: 16px;
+        bottom: 18px;
+    }
+
+    .db-destination-info h3 {
+        font-size: 23px;
+    }
+}
+
+/* Mobile */
+
+@media (max-width: 600px) {
+    .db-travel-inspiration {
+        margin-top: 35px;
+        padding-bottom: 15px;
+    }
+
+    .db-travel-heading {
+        margin-bottom: 22px;
+    }
+
+    .db-travel-heading h2 {
+        font-size: 27px;
+    }
+
+    .db-travel-heading p {
+        font-size: 14px;
+    }
+
+    .db-destination-grid {
+        grid-template-columns: 1fr;
+        gap: 16px;
+    }
+
+    .db-destination-card {
+        height: 230px;
+        border-radius: 14px;
+    }
+
+    .db-destination-info h3 {
+        font-size: 25px;
+    }
+}
+
+/* Accessibility */
+
+@media (prefers-reduced-motion: reduce) {
+    .db-travel-inspiration,
+    .db-destination-card,
+    .db-destination-card img {
+        transition: none;
+    }
+
+    .db-travel-inspiration {
+        opacity: 1;
+        transform: none;
+    }
+}
+/* =========================================
+   AEROCONNECT - PREMIUM TICKET PAGE SKY
+========================================= */
+
+/* Full-page aviation atmosphere - ticket page only */
+
+body.db-ticket-confirmation-page {
+    min-height: 100vh;
+
+    background:
+        linear-gradient(
+            180deg,
+            #d9efff 0%,
+            #eaf6ff 35%,
+            #f4faff 70%,
+            #e1f1ff 100%
+        ) !important;
+
+    background-attachment: fixed !important;
+    overflow-x: hidden;
+}
+
+/* Soft clouds and natural sky lighting */
+
+body.db-ticket-confirmation-page::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+
+    background:
+        radial-gradient(
+            ellipse at 12% 22%,
+            rgba(255, 255, 255, 0.85) 0%,
+            rgba(255, 255, 255, 0.35) 18%,
+            transparent 38%
+        ),
+        radial-gradient(
+            ellipse at 85% 35%,
+            rgba(255, 255, 255, 0.8) 0%,
+            rgba(255, 255, 255, 0.3) 20%,
+            transparent 42%
+        ),
+        radial-gradient(
+            ellipse at 48% 85%,
+            rgba(255, 255, 255, 0.65) 0%,
+            transparent 42%
+        );
+
+    opacity: 0.9;
+}
+
+/* Elegant airplane silhouette */
+
+body.db-ticket-confirmation-page::after {
+    content: "";
+    position: fixed;
+    top: 115px;
+    right: 7%;
+    width: 190px;
+    height: 90px;
+    z-index: 0;
+    pointer-events: none;
+
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 100'%3E%3Cpath d='M12 54 L78 46 L105 10 Q110 5 115 10 L102 44 L165 35 Q181 33 187 42 Q190 49 176 53 L101 65 L88 91 Q84 97 79 92 L82 66 L18 70 Q5 70 12 54Z' fill='%23ffffff'/%3E%3C/svg%3E");
+
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: contain;
+
+    opacity: 0.42;
+    transform: rotate(-8deg);
+}
+
+/* Keep the navigation above the sky decorations */
+
+body.db-ticket-confirmation-page .db-header {
+    position: relative;
+    z-index: 2;
+    background: #ffffff;
+}
+
+/* Keep the ticket itself above the background */
+
+body.db-ticket-confirmation-page .db-ticket-page {
+    position: relative;
+    z-index: 1;
+}
+
+/* Blend travel inspiration into the sky */
+
+body.db-ticket-confirmation-page .db-travel-inspiration {
+    background: transparent !important;
+}
+
+/* Responsive airplane decoration */
+
+@media (max-width: 650px) {
+    body.db-ticket-confirmation-page::after {
+        top: 105px;
+        right: 2%;
+        width: 105px;
+        height: 55px;
+        opacity: 0.25;
+    }
+}
+/* ==========================================
+   AEROCONNECT - PREMIUM TICKET BACKGROUND
+========================================== */
+
+body.db-ticket-confirmation-page {
+    min-height: 100vh !important;
+    position: relative;
+    isolation: isolate;
+    overflow-x: hidden;
+
+    background:
+        linear-gradient(
+            135deg,
+            rgba(218, 239, 255, 0.94) 0%,
+            rgba(235, 246, 255, 0.90) 45%,
+            rgba(205, 230, 250, 0.94) 100%
+        ) !important;
+
+    background-attachment: fixed !important;
+}
+
+/* Premium aviation photograph */
+body.db-ticket-confirmation-page::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+
+    background:
+        linear-gradient(
+            180deg,
+            rgba(220, 241, 255, 0.45),
+            rgba(231, 244, 255, 0.72)
+        ),
+        url("https://images.unsplash.com/photo-1436491865332-7a61a109cc05?auto=format&fit=crop&w=2000&q=90");
+
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+
+    opacity: 0.55;
+}
+
+/* Soft clouds and natural lighting */
+body.db-ticket-confirmation-page::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+
+    background:
+        radial-gradient(
+            ellipse at 15% 20%,
+            rgba(255, 255, 255, 0.85) 0%,
+            transparent 42%
+        ),
+        radial-gradient(
+            ellipse at 85% 65%,
+            rgba(255, 255, 255, 0.75) 0%,
+            transparent 38%
+        ),
+        radial-gradient(
+            ellipse at 50% 100%,
+            rgba(255, 255, 255, 0.8) 0%,
+            transparent 45%
+        );
+
+    opacity: 0.85;
+}
+
+/* Keep the original navbar unchanged */
+body.db-ticket-confirmation-page .db-header {
+    position: relative;
+    z-index: 5;
+    background: #ffffff;
+}
+
+/* Keep ticket and download button above the background */
+body.db-ticket-confirmation-page .db-ticket-page {
+    position: relative;
+    z-index: 1;
+}
+
+/* Remove any white background below the ticket */
+body.db-ticket-confirmation-page .db-ticket-download-area {
+    position: relative;
+    z-index: 1;
+    background: transparent;
+}
+
+/* Mobile */
+@media (max-width: 650px) {
+    body.db-ticket-confirmation-page::before {
+        background-position: center;
+        opacity: 0.38;
+    }
+}
+/* =========================================
+   TICKET - CITY DISCOVERY
+========================================= */
+
+.db-city-discovery {
+    padding: 30px;
+    border: 1px solid var(--db-border);
+    border-radius: 12px;
+    background: #fff;
+}
+
+.db-city-discovery-heading {
+    margin-bottom: 24px;
+}
+
+.db-city-discovery-heading > span {
+    color: #2563eb;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+}
+
+.db-city-discovery-heading h2 {
+    margin: 8px 0;
+    color: var(--db-ink);
+    font-size: 27px;
+    font-weight: 700;
+}
+
+.db-city-discovery-heading p {
+    margin: 0;
+    color: var(--db-muted);
+    font-size: 14px;
+}
+
+.db-city-discovery-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 22px;
+}
+
+.db-city-card {
+    overflow: hidden;
+    border: 1px solid var(--db-border);
+    border-radius: 14px;
+    background: #fff;
+    transition: transform .25s ease, box-shadow .25s ease;
+}
+
+.db-city-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 28px rgba(23, 35, 59, .10);
+}
+
+.db-city-photo {
+    width: 100%;
+    margin: 0;
+}
+
+.db-city-photo .db-destination-visual {
+    aspect-ratio: 16 / 9;
+    border-radius: 0;
+}
+
+.db-city-photo .db-destination-placeholder {
+    font-size: 14px;
+}
+
+.db-city-card-info {
+    padding: 20px;
+}
+
+.db-city-card-info span {
+    color: #2563eb;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+}
+
+.db-city-card-info h3 {
+    margin: 7px 0 0;
+    color: var(--db-ink);
+    font-size: 22px;
+    font-weight: 700;
+}
+
+@media (max-width: 600px) {
+    .db-city-discovery {
+        padding: 18px;
+    }
+
+    .db-city-discovery-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .db-city-discovery-heading h2 {
+        font-size: 23px;
+    }
+}
+/* =========================================
+   CITY DISCOVERY - GLASS EFFECT
+========================================= */
+
+.db-city-discovery {
+    background: rgba(255, 255, 255, 0.12) !important;
+    border: 1px solid rgba(255, 255, 255, 0.28) !important;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    box-shadow: 0 8px 32px rgba(31, 55, 90, 0.08);
+}
+
+.db-city-card {
+    background: rgba(255, 255, 255, 0.10) !important;
+    border: 1px solid rgba(255, 255, 255, 0.30) !important;
+    backdrop-filter: blur(5px);
+    -webkit-backdrop-filter: blur(5px);
+    box-shadow: 0 8px 25px rgba(31, 55, 90, 0.08);
+}
+
+.db-city-card-info {
+    background: transparent !important;
+}
+
+.db-city-card-info h3 {
+    color: #17233b;
+}
+
+.db-city-card-info span {
+    color: #2563eb;
+}
+/* CITY CARD - REVIEWS BUTTON */
+
+.db-city-review-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    margin-top: 16px;
+    padding: 10px 17px;
+
+    color: #ffffff;
+    background: linear-gradient(135deg, #2563eb, #1d4ed8);
+
+    border-radius: 8px;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 600;
+
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.20);
+    transition: all 0.25s ease;
+}
+
+.db-city-review-link:hover {
+    color: #ffffff;
+    background: linear-gradient(135deg, #1d4ed8, #1e40af);
+    transform: translateY(-2px);
+    box-shadow: 0 7px 16px rgba(37, 99, 235, 0.30);
+}
+
+.db-city-review-link span {
+    font-size: 17px;
+    transition: transform 0.25s ease;
+}
+
+.db-city-review-link:hover span {
+    transform: translateX(4px);
+}
+
+.db-city-review-link:focus-visible {
+    outline: 3px solid rgba(37, 99, 235, 0.35);
+    outline-offset: 3px;
+}

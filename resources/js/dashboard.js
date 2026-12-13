@@ -26,6 +26,7 @@ if (dashboard) {
     let resultFlights = payload.results;
     let resultDate = payload.date;
     let selectedTrigger = null;
+    let selectedFlight = null;
     let requestVersion = 0;
     let requestController;
     let feedbackTimer;
@@ -133,6 +134,21 @@ if (dashboard) {
         selectedTrigger = choice;
         showSelectedFlight(flight);
         flipTo('details', dashboard.querySelector('[data-selected-heading]'));
+    });
+        const takeTicketButton = dashboard.querySelector('[data-take-ticket]');
+
+    takeTicketButton?.addEventListener('click', () => {
+        if (!selectedFlight) {
+            announce('Veuillez d’abord choisir un vol.');
+            return;
+        }
+
+        sessionStorage.setItem(
+            'aeroconnect:selected-flight',
+            JSON.stringify(selectedFlight)
+        );
+
+        window.location.href = dashboard.dataset.ticketUrl;
     });
 
     window.addEventListener('storage', (event) => {
@@ -351,6 +367,7 @@ if (dashboard) {
     // --------------------------------------------------
 
     function showSelectedFlight(flight) {
+        selectedFlight = flight;
         updateDestinationPhoto(flight.destination);
 
         dashboard.querySelector('[data-selected-number]').textContent = flight.number;
