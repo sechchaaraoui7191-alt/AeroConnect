@@ -1006,9 +1006,20 @@ function showLoading() {
         });
     });
 
-    document.querySelector('[data-show-search]')?.addEventListener('click', () => {
-        origin.focus();
+    function revealFlightSearch() {
+        form.scrollIntoView({ block: 'center', behavior: reducedMotion.matches ? 'instant' : 'smooth' });
+        origin.focus({ preventScroll: true });
+    }
+
+    document.querySelector('[data-show-search]')?.addEventListener('click', (event) => {
+        event.preventDefault();
+        history.replaceState(null, '', '#flight-search');
+        revealFlightSearch();
     });
+
+    if (window.location.hash === '#flight-search') {
+        requestAnimationFrame(revealFlightSearch);
+    }
 
     // --------------------------------------------------
     // MENUS
