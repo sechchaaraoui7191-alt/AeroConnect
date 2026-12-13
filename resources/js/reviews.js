@@ -66,7 +66,7 @@ if (root) {
         const start = origin ? [Number(origin.latitude), Number(origin.longitude)] : reviewPlaces.length ? [reviewPlaces[0].lat, reviewPlaces[0].lon] : null;
         if (!start) return;
         reviewPlaces.filter(p => Math.abs(p.lat-start[0])+Math.abs(p.lon-start[1])>.02).slice(0,14).forEach((place,index) => {
-            const arc = destinationArc(start,[place.lat,place.lon]); const color = index%3 === 0 ? '#ffc65b' : '#71b7e3';
+            const arc = destinationArc(start,[place.lat,place.lon]); const color = index%3 === 0 ? '#60a5fa' : '#93c5fd';
             L.polyline(arc, {pane:'travel-links', color, weight:6, opacity:.06, interactive:false}).addTo(links);
             L.polyline(arc, {pane:'travel-links', color, weight:1.1, opacity:.55, interactive:false}).addTo(links);
         });
@@ -93,8 +93,8 @@ if (root) {
         map.flyTo(center, zoom, { animate: !motion.matches, duration: 1 });
         if (selected) selected.remove();
         selected = L.layerGroup([
-            L.circleMarker(coords, {radius:20,color:'#ffd077',weight:1,opacity:.4,fillOpacity:.06,fillColor:'#ffc454',interactive:false}),
-            L.circleMarker(coords, {radius:8,color:'#fff2b5',weight:2,fillColor:'#ffbc3b',fillOpacity:1,className:'rv-selected-light',interactive:false})
+            L.circleMarker(coords, {radius:20,color:'#93c5fd',weight:1,opacity:.4,fillOpacity:.06,fillColor:'#60a5fa',interactive:false}),
+            L.circleMarker(coords, {radius:8,color:'#dbeafe',weight:2,fillColor:'#3b82f6',fillOpacity:1,className:'rv-selected-light',interactive:false})
         ]).addTo(map);
         root.querySelector('[data-city-zoom]').hidden = false;
         drawLinks(place);
