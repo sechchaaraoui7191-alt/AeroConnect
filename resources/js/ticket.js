@@ -208,6 +208,10 @@ if (ticketPage) {
             isAnimating = true;
             downloadButton.disabled = true;
 
+            const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            ticketPaper.style.display = 'flex';
+            ticketPaper.classList.add('db-ticket-printing');
+            ticketPaper.style.clipPath = 'inset(0 0 100% 0)';
             const buttonRect = planeIcon.getBoundingClientRect();
             const slotRect = printerSlot.getBoundingClientRect();
 
@@ -217,10 +221,12 @@ if (ticketPage) {
             const endX = slotRect.left + slotRect.width / 2;
             const endY = slotRect.top + slotRect.height / 2;
 
-            const plane = planeIcon.cloneNode(true);
+            const plane = document.createElement('span');
+            plane.innerHTML = '<svg viewBox="0 0 24 24" width="38" height="38" fill="currentColor" aria-hidden="true"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/></svg>';
+            plane.setAttribute('aria-hidden', 'true');
 
             plane.removeAttribute('data-ticket-plane');
-            plane.className = 'fa-solid fa-plane db-flying-plane';
+            plane.className = 'db-flying-plane';
 
             Object.assign(plane.style, {
                 position: 'fixed',
@@ -236,10 +242,11 @@ if (ticketPage) {
             planeIcon.style.visibility = 'hidden';
 
             const returnPlane = async () => {
+                const position = plane.getBoundingClientRect();
                 await plane.animate([
                     {
-                        left: `${endX}px`,
-                        top: `${endY}px`,
+                        left: `${position.left + position.width / 2}px`,
+                        top: `${position.top + position.height / 2}px`,
                         transform: 'translate(-50%, -50%) rotate(180deg)',
                     },
                     {
@@ -253,7 +260,7 @@ if (ticketPage) {
                         transform: 'translate(-50%, -50%) rotate(180deg)',
                     },
                 ], {
-                    duration: 1600,
+                    duration: reducedMotion ? 1 : 600,
                     easing: 'ease-in-out',
                     fill: 'forwards',
                 }).finished;
@@ -271,40 +278,37 @@ if (ticketPage) {
                     {
                         left: `${startX + (endX - startX) * 0.5}px`,
                         top: `${startY + (endY - startY) * 0.5 - 100}px`,
-                        transform: 'translate(-50%, -50%) rotate(-15deg)',
+                        transform: 'translate(-50%, -50%) rotate(0deg)',
                     },
                     {
                         left: `${endX}px`,
                         top: `${endY}px`,
-                        transform: 'translate(-50%, -50%) rotate(-15deg)',
+                        transform: 'translate(-50%, -50%) rotate(0deg)',
                     },
                 ], {
-                    duration: 1800,
+                    duration: reducedMotion ? 1 : 1200,
                     easing: 'ease-in-out',
                     fill: 'forwards',
                 }).finished;
 
-                // 2. Le billet sort de l'imprimante.
-
-                ticketPaper.style.display = 'flex';
-                ticketPaper.classList.add('db-ticket-printing');
-
-                await ticketPaper.animate([
-                    {
-                        transform: 'translateY(-75px)',
-                        opacity: 0,
-                    },
-                    {
-                        transform: 'translateY(0)',
-                        opacity: 1,
-                    },
-                ], {
-                    duration: 1800,
-                    easing: 'ease-out',
-                    fill: 'forwards',
-                }).finished;
-
-                await new Promise(resolve => setTimeout(resolve, 700));
+                const paperRect = ticketPaper.getBoundingClientRect();
+                const pullX = paperRect.left + paperRect.width / 2;
+                await plane.animate([
+                    { left: `${endX}px`, top: `${endY}px`, transform: 'translate(-50%, -50%) rotate(0deg)' },
+                    { left: `${pullX}px`, top: `${paperRect.top + 22}px`, transform: 'translate(-50%, -50%) rotate(180deg)' },
+                ], { duration: reducedMotion ? 1 : 350, fill: 'forwards', easing: 'ease-in-out' }).finished;
+                const timing = { duration: reducedMotion ? 1 : 2400, easing: 'cubic-bezier(.35,0,.25,1)', fill: 'forwards' };
+                const paperAnimation = ticketPaper.animate([
+                    { clipPath: 'inset(0 0 100% 0)' },
+                    { clipPath: 'inset(0 0 0% 0)' },
+                ], timing);
+                const pullAnimation = plane.animate([
+                    { left: `${pullX}px`, top: `${paperRect.top + 22}px`, transform: 'translate(-50%, -50%) rotate(180deg)' },
+                    { left: `${pullX}px`, top: `${paperRect.bottom + 22}px`, transform: 'translate(-50%, -50%) rotate(180deg)' },
+                ], timing);
+                await Promise.all([paperAnimation.finished, pullAnimation.finished]);
+                ticketPaper.style.clipPath = '';
+                paperAnimation.cancel();
 
                 // 3. Télécharger le PDF.
 
@@ -373,6 +377,7 @@ if (ticketPage) {
                 ticketPaper.classList.add('db-ticket-printing');
                 ticketPaper.style.transform = '';
                 ticketPaper.style.opacity = '';
+                ticketPaper.style.clipPath = '';
 
                 downloadButton.disabled = false;
                 isAnimating = false;
