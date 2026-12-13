@@ -9,7 +9,7 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @stack('head')
 </head>
-<body class="db-page {{ request()->routeIs('reviews.*') ? 'rv-mode' : '' }} {{ request()->routeIs('profile.*') ? 'pf-body' : '' }}">
+<body class="db-page {{ request()->routeIs('reviews.*') ? 'rv-mode' : '' }} {{ request()->routeIs('profile.*', 'notifications.*', 'complaints.*') ? 'pf-body' : '' }}">
     <header class="db-header">
         <div class="db-header-inner">
             <a class="db-brand" href="{{ route('dashboard') }}" aria-label="AeroConnect, mon espace">
@@ -30,6 +30,8 @@
                     <details class="ps-header-menu ps-nav-menu"><summary>Aide</summary><section class="db-popover"><h2>Objets perdus et trouvés</h2><p>Signalez un objet perdu ou trouvé, échangez des informations dans les commentaires et conservez vos likes.</p><p>Le menu « … » permet de modifier ou supprimer vos posts. Depuis Modifier, passez le signalement en « Résolu » lorsque l’objet est retrouvé ou rendu.</p></section></details>
                 @elseif (request()->routeIs('reviews.*'))
                     <details class="ps-header-menu ps-nav-menu"><summary>Aide</summary><section class="db-popover"><h2>Avis voyageurs</h2><p>Recherchez une ville ou un pays, ou sélectionnez un lieu sur la carte. Consultez sa note moyenne et les expériences des voyageurs, puis partagez votre avis avec une note et jusqu’à cinq photos.</p></section></details>
+                @elseif (request()->routeIs('notifications.*', 'complaints.*'))
+                    <details class="ps-header-menu ps-nav-menu"><summary>Aide</summary><section class="db-popover"><h2>Notifications et réclamations</h2><p>Retrouvez les likes et commentaires sur vos posts. Cliquez sur une notification pour ouvrir le contenu concerné.</p><a href="{{ route('complaints.create') }}">Envoyer une réclamation</a></section></details>
                 @elseif (request()->routeIs('profile.*'))
                     <details class="ps-header-menu ps-nav-menu"><summary>Aide</summary><section class="db-popover"><h2>Votre profil</h2><p>Modifiez votre nom, votre présentation et votre photo. Pour changer de mot de passe, saisissez d’abord le mot de passe actuel.</p></section></details>
                 @else
@@ -38,19 +40,7 @@
             </nav>
 
             <div class="db-header-actions">
-                @if (request()->routeIs('posts.*', 'reviews.*', 'profile.*'))
-                    <details class="db-menu-wrapper ps-header-menu"><summary class="db-icon-button" aria-label="Notifications"><x-dashboard.icon name="bell" /></summary><section class="db-popover" aria-label="Notifications"><h2>Notifications</h2><p>Aucune nouvelle notification.</p></section></details>
-                @else
-                <div class="db-menu-wrapper">
-                    <button class="db-icon-button" type="button" data-toggle-menu="notifications-menu" aria-label="Notifications" aria-expanded="false" aria-controls="notifications-menu">
-                        <x-dashboard.icon name="bell" /><span class="db-unread-dot" aria-hidden="true"></span>
-                    </button>
-                    <section id="notifications-menu" class="db-popover" aria-label="Notifications" hidden>
-                       <h2>Notifications</h2>
-                       <p>Aucune nouvelle notification.</p>
-                    </section>
-                </div>
-                @endif
+                <x-notification-bell />
                 <a class="db-avatar pf-profile-link" href="{{ route('profile.edit') }}" aria-label="Ouvrir mon profil" title="Mon profil"><x-user-avatar :user="$user" /></a>
                 <form class="db-logout-form" method="POST" action="{{ route('logout') }}">
                     @csrf

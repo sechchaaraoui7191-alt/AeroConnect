@@ -62,6 +62,15 @@ Route::middleware('guest:web')->group(function () {
 
 Route::middleware('auth:web')->group(function () {
     Route::middleware(['role:voyageur,administrateur', 'cache.headers:no_store;private'])->group(function () {
+        Route::get('/notifications', [\App\Http\Controllers\NotificationController::class, 'index'])->name('notifications.index');
+        Route::get('/notifications/flux', [\App\Http\Controllers\NotificationController::class, 'feed'])->middleware('throttle:20,1,notifications-feed')->name('notifications.feed');
+        Route::post('/notifications/lire', [\App\Http\Controllers\NotificationController::class, 'readAll'])->name('notifications.read-all');
+        Route::post('/notifications/{notification}/ouvrir', [\App\Http\Controllers\NotificationController::class, 'open'])->whereNumber('notification')->name('notifications.open');
+        Route::get('/reclamations/creer', [\App\Http\Controllers\ComplaintController::class, 'create'])->name('complaints.create');
+        Route::post('/reclamations', [\App\Http\Controllers\ComplaintController::class, 'store'])->middleware('throttle:5,1,complaints-create')->name('complaints.store');
+        Route::get('/reclamations/{complaint}', [\App\Http\Controllers\ComplaintController::class, 'show'])->name('complaints.show');
+    });
+    Route::middleware(['role:voyageur,administrateur', 'cache.headers:no_store;private'])->group(function () {
         Route::get('/profil', [\App\Http\Controllers\ProfileController::class, 'edit'])->name('profile.edit');
         Route::patch('/profil', [\App\Http\Controllers\ProfileController::class, 'update'])->middleware('throttle:15,1,profile-edit')->name('profile.update');
         Route::put('/profil/mot-de-passe', [\App\Http\Controllers\ProfileController::class, 'password'])->middleware('throttle:5,1,profile-password')->name('profile.password');

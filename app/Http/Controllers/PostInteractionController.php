@@ -2,25 +2,37 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\ActivityNotification;
 use App\Models\Post;
 use App\Models\PostComment;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 
 class PostInteractionController extends Controller
 {
     public function like(Request $request, Post $post): RedirectResponse
     {
-        $post->likes()->firstOrCreate(['user_id' => $request->user('web')->id]);
+        DB::transaction(function () use ($request, $post) {
+            $like = $post->likes()->firstOrCreate(['user_id' => $request->user('web')->id]);
+            if ($like->wasRecentlyCreated && $post->author_id !== $like->user_id) {
+                ActivityNotification::firstOrCreate(['recipient_id' => $post->author_id, 'event_key' => 'like:'.$post->id.':'.$like->user_id], [
+                    'actor_id' => $like->user_id, 'kind' => 'like', 'post_id' => $post->id,
+                ]);
+            }
+        });
 
         return $this->afterLike($request, $post);
     }
 
     public function unlike(Request $request, Post $post): RedirectResponse
     {
-        $post->likes()->where('user_id', $request->user('web')->id)->delete();
+        DB::transaction(function () use ($request, $post) {
+            $post->likes()->where('user_id', $request->user('web')->id)->delete();
+            ActivityNotification::where('recipient_id', $post->author_id)->where('event_key', 'like:'.$post->id.':'.$request->user('web')->id)->delete();
+        });
 
         return $this->afterLike($request, $post);
     }
@@ -30,7 +42,16 @@ class PostInteractionController extends Controller
         $data = $this->commentData($request);
         $comment = $post->comments()->make($data);
         $comment->author()->associate($request->user('web'));
-        $comment->save();
+        DB::transaction(function () use ($comment, $post) {
+            $comment->save();
+            if ($post->author_id !== $comment->author_id) {
+                ActivityNotification::create([
+                    'recipient_id' => $post->author_id, 'actor_id' => $comment->author_id,
+                    'kind' => 'comment', 'event_key' => 'comment:'.$comment->id,
+                    'post_id' => $post->id, 'comment_id' => $comment->id,
+                ]);
+            }
+        });
         $page = (int) ceil($post->comments()->where('id', '<=', $comment->id)->count() / 15);
 
         return redirect()->route('posts.show', ['post' => $post, 'page' => $page])->withFragment('comment-'.$comment->id)->with('success', 'Votre commentaire est publié.');
