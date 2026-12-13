@@ -6,7 +6,7 @@
     .db-dashboard-page .db-header-inner { max-width: none; padding-inline: 10px; }
 }
 .db-travel-hero { position: relative; display: grid; grid-template-columns: minmax(0,.85fr) minmax(0,1.35fr); align-items: center; min-height: 380px; }
-.db-travel-intro { position: relative; z-index: 1; padding: 40px 0 64px; }
+.db-travel-intro { position: relative; z-index: 1; min-width: 0; padding: 40px 0 64px; }
 .db-travel-eyebrow { margin: 0 0 20px; color: #43546c; font-family: Georgia, 'Times New Roman', serif; font-size: 12px; font-weight: 700; letter-spacing: .4px; text-transform: none; }
 body.db-page .db-travel-hero .db-greeting { margin: 0 0 20px; font-family: Georgia, 'Times New Roman', serif; font-size: clamp(34px,4.2vw,56px); font-weight: 700; line-height: 1.08; letter-spacing: -1.5px; color: #183152; text-align: left; text-shadow: none; text-wrap: initial; }
 body.db-page .db-travel-hero .db-greeting>span { color: #326cdb; font-family: inherit; font-style: italic; font-weight: 700; }
@@ -17,8 +17,9 @@ body.db-page .db-travel-hero .db-greeting>span { color: #326cdb; font-family: in
 .db-travel-hero+.db-search { position: relative; z-index: 3; width: calc(100% - 56px); margin: -30px auto 0; border-radius: 18px; box-shadow: 0 8px 28px #1d3e7210; }
 @media(min-width:961px) {
     .db-dashboard-page .db-header { position: relative; z-index: 10; background: transparent; }
-    .db-dashboard-page .db-travel-hero { grid-template-columns: minmax(0, .9fr) minmax(0, 1.3fr); min-height: 330px; }
-    .db-dashboard-page .db-travel-intro { padding: 32px 18px 68px clamp(44px,6vw,112px); }
+    .db-dashboard-page .db-travel-hero { grid-template-columns: minmax(0, .3fr) minmax(0, .7fr); min-height: 330px; }
+    .db-dashboard-page .db-travel-intro { padding: 32px 26px 68px clamp(20px,3vw,56px); }
+    body.db-page .db-travel-hero .db-greeting>span { font-size: clamp(28px,3vw,46px); overflow-wrap: anywhere; }
     .db-dashboard-page .db-travel-visual { position: absolute; top: -72px; bottom: -36px; left: 30%; right: 0; min-height: 0; margin: 0; pointer-events: none; }
     .db-dashboard-page .db-travel-visual img { object-position: center top; }
     .db-dashboard-page .db-travel-hero+.db-search { width: calc(100% - 104px); margin-top: -15px; padding: 17px 24px; border-radius: 26px; }
