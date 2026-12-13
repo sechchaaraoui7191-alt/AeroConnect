@@ -1,0 +1,6 @@
+.db-page .ps-item-badge { background: transparent; border: 0; border-radius: 0; padding: 0; box-shadow: none; }
+.db-page .ps-item-badges { gap: 14px; }
+.ps-editor .ps-profile-upload { background: none; border: 0; border-radius: 0; padding: 0; }
+.ps-editor .ps-profile-upload label { color: #374151; font-size: 13px; font-weight: 600; }
+.ps-editor .ps-profile-upload input[type=file] { display: block; width: 100%; max-width: 100%; margin-top: 10px; background: #f7f8fa; border: 1px solid #eceff3; border-radius: 9px; padding: 8px; color: #617b99; font-size: 12px; }
+.ps-editor .ps-profile-upload input[type=file]::file-selector-button { background: #fff; border: 1px solid #dfe4eb; border-radius: 5px; padding: 5px 8px; color: #475569; cursor: pointer; margin-right: 10px; }

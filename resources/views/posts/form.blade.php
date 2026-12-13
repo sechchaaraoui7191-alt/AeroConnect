@@ -7,7 +7,7 @@
     <form class="ps-editor" method="POST" enctype="multipart/form-data" action="{{ $post->exists ? route('posts.update', $post) : route('posts.store') }}">
         @csrf @if ($post->exists) @method('PUT') @endif
         @include('posts.feedback')
-        <div class="ps-author ps-editor-author"><span class="ps-avatar"><x-user-avatar :user="$user" /></span><div><strong>{{ $user->name }}</strong><span>Visible par les membres d’AeroConnect</span></div></div>
+        <div class="ps-author ps-editor-author"><span class="ps-avatar"><x-user-avatar :user="$user" /></span><div><strong>{{ $user->name }}</strong></div></div>
         <div class="ps-item-fields">
             <label for="post-kind">Type<select id="post-kind" name="kind" required><option value="">Choisir</option><option value="lost" @selected(old('kind', $post->kind) === 'lost')>J’ai perdu un objet</option><option value="found" @selected(old('kind', $post->kind) === 'found')>J’ai trouvé un objet</option></select></label>
             <label for="post-status">État<select id="post-status" name="status" required><option value="open" @selected(old('status', $post->status ?? 'open') === 'open')>En cours</option><option value="resolved" @selected(old('status', $post->status) === 'resolved')>Résolu : objet retrouvé ou rendu</option></select></label>
@@ -18,7 +18,7 @@
             <label for="post-date">Date de perte ou de découverte<input id="post-date" name="occurred_on" type="date" value="{{ old('occurred_on', $post->occurred_on?->format('Y-m-d')) }}" max="{{ now()->format('Y-m-d') }}" required></label>
         </div>
         <label for="post-body">Description</label><textarea id="post-body" name="body" rows="7" maxlength="5000" required placeholder="Couleur, caractéristiques, circonstances…">{{ old('body', $post->body) }}</textarea>
-        <div class="ps-upload"><label for="post-images"><x-dashboard.icon name="image" />Ajouter des photos <span>jusqu’à 5 photos au total · JPG, PNG ou WebP</span></label><input id="post-images" name="images[]" type="file" multiple accept="image/jpeg,image/png,image/webp"></div>
+        <div class="ps-upload ps-profile-upload"><label for="post-images"><x-dashboard.icon name="image" />Ajouter des photos</label><input id="post-images" name="images[]" type="file" multiple accept="image/jpeg,image/png,image/webp"></div>
         @if ($post->photoPaths())
             <div class="ps-photo-editor">
                 @foreach ($post->photoPaths() as $index => $path)
