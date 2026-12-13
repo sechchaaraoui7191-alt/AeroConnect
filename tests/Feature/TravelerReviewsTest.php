@@ -35,6 +35,21 @@ class TravelerReviewsTest extends TestCase
         return User::factory()->create(['role' => UserRole::Voyageur]);
     }
 
+    public function test_dashboard_shows_two_latest_real_reviews_and_places_announcements_under_destination_photo(): void
+    {
+        $author = $this->user();
+        $this->publish($author, $this->place('Ancienne ville', 'Maroc', 'MA', 'R:1'), 3, 'Cet ancien avis ne figure pas dans le tableau de bord.');
+        $second = $this->publish($author, $this->place('Lisbonne', 'Portugal', 'PT', 'R:2'), 5, 'Les rues de Lisbonne et ses points de vue sont magnifiques.');
+        $second->image_paths = ['review-images/lisbon.jpg'];
+        $second->save();
+        $this->publish($author, $this->place('Essaouira', 'Maroc', 'MA', 'R:3'), 4, '<script>alert(1)</script> Une belle balade sur le port.');
+        $this->actingAs($author)->get(route('dashboard'))->assertOk()
+            ->assertSee('La communauté en escale')->assertSee('Une escale à Lisbonne')->assertSee('Une escale à Essaouira')
+            ->assertDontSee('Une escale à Ancienne ville')->assertSee(route('reviews.photo', [$second, 0]))
+            ->assertDontSee('<script>alert(1)</script>', false)->assertSee('&lt;script&gt;', false)
+            ->assertSeeInOrder(['data-destination-photo', 'announcements-heading'], false);
+    }
+
     private function place(string $name = 'Essaouira', string $country = 'Maroc', string $code = 'MA', string $key = 'R:123', string $kind = 'city'): array
     {
         return ['external_key' => $key, 'name' => $name, 'country' => $country, 'country_code' => $code, 'kind' => $kind, 'latitude' => 31.51, 'longitude' => -9.77];

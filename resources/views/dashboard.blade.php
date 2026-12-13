@@ -312,9 +312,8 @@
                 </div>
                 @if($user->role === \App\Enums\UserRole::Administrateur)
                     @include('dashboard.user-statistics')
-                @else
-                    @include('dashboard.announcements')
                 @endif
+                @include('dashboard.community-reviews')
             </div>
 
             {{-- Destination and airport services --}}
@@ -350,9 +349,7 @@
                     </div>
                 </figure>
 
-                @if($user->role === \App\Enums\UserRole::Administrateur)
-                    @include('dashboard.announcements')
-                @endif
+                @include('dashboard.announcements')
 
 
             </aside>

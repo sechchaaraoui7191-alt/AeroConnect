@@ -24,6 +24,7 @@ class AppServiceProvider extends ServiceProvider
     {
         \Illuminate\Support\Facades\View::composer('dashboard', function ($view) {
             $user = auth('web')->user();
+            $view->with('communityReviews', \App\Models\TravelerReview::with(['author', 'destination'])->latest('created_at')->latest('id')->limit(2)->get());
             if ($user?->role === \App\Enums\UserRole::Administrateur) {
                 $view->with('userStatistics', app(\App\Services\UserStatistics::class)->forAdmin($user));
             }

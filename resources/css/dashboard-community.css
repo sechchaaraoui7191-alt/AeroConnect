@@ -1,0 +1,22 @@
+.db-primary-column,.db-secondary-column { align-content: start; }
+.db-secondary-column { grid-template-columns: minmax(0,1fr); }
+.dc-community { min-width: 0; padding: 22px; background: #fff; border: 1px solid #e9edf3; border-radius: 16px; }
+.dc-heading { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 12px; padding-bottom: 15px; margin-bottom: 16px; border-bottom: 1px solid #edf0f5; }
+.dc-heading h2 { margin: 0; color: #183152; font: 700 23px/1.25 Georgia, 'Times New Roman', serif; letter-spacing: -.5px; }
+.db-page .dc-heading>a { color: #0057ff; font-size: 11px; }
+.dc-heading>a span { padding-left: 6px; }
+.dc-reviews { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 20px; }
+.dc-review { display: flex; min-width: 0; gap: 13px; align-items: flex-start; }
+.dc-review+.dc-review { border-left: 1px solid #edf0f5; padding-left: 20px; }
+.dc-thumbnail { display: block; flex: 0 0 105px; width: 105px; overflow: hidden; border-radius: 8px; }
+.dc-thumbnail img { display: block; width: 100%; height: 112px; object-fit: cover; }
+.dc-copy { min-width: 0; }
+.dc-author { display: flex; align-items: center; gap: 7px; font-size: 10px; color: #526078; overflow-wrap: anywhere; }
+.dc-avatar { position: relative; display: grid; place-items: center; flex: 0 0 27px; width: 27px; height: 27px; border-radius: 50%; overflow: hidden; background: #edf1f6; color: #526078; font-size: 11px; }
+.dc-copy h3 { margin: 9px 0 6px; color: #183152; font: 700 16px/1.35 Georgia, 'Times New Roman', serif; overflow-wrap: anywhere; }
+.dc-copy p { margin: 0; color: #7d8796; font-size: 11px; line-height: 1.65; overflow-wrap: anywhere; }
+.dc-empty { grid-column: 1 / -1; margin: 0; color: #7d8796; font-size: 12px; }
+.dc-invitation { align-items: center; }
+.db-page .dc-invitation a { display: inline-block; margin-top: 12px; color: #0057ff; font-size: 11px; }
+@media(max-width:1100px) and (min-width:961px) { .dc-thumbnail { flex-basis: 75px; width: 75px; } .dc-review { gap: 10px; } .dc-reviews { gap: 12px; } .dc-review+.dc-review { padding-left: 12px; } }
+@media(max-width:600px) { .dc-community { padding: 18px; } .dc-heading h2 { font-size: 21px; } .dc-reviews { grid-template-columns: minmax(0,1fr); gap: 18px; } .dc-review+.dc-review { border-left: 0; padding-left: 0; border-top: 1px solid #edf0f5; padding-top: 18px; } }
