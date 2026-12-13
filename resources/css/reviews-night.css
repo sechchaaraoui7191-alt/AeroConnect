@@ -84,7 +84,7 @@
 .rv-stage .rv-pin>.rv-city-pin { display:flex; align-items:center; gap:5px; border:0; border-radius:0; background:none; color:#eef3f8; padding:0; box-shadow:none; text-align:left; }
 .rv-city-pin>i { display:block; width:10px; height:10px; border-radius:50%; flex-shrink:0; background:#60a5fa; border:1px solid #dbeafe; box-shadow:0 0 0 4px #3b82f62b,0 0 15px #60a5fad9; }
 .rv-pin-caption { display:block; padding:5px 8px; background:#1a293dcc; border:1px solid #a9bfd027; border-radius:5px; line-height:1.1; box-shadow:0 3px 12px #0003; }
-.rv-pin-caption strong { display:block; color:#a8c8ff; font-size:11px; }
+.rv-pin-caption strong { display:block; color:#ffcf70; font-size:11px; }
 .rv-pin-caption small { display:block; color:#d8e4ef; font-size:9px; margin-top:3px; max-width:100px; overflow:hidden; text-overflow:ellipsis; }
 .rv-selected-light { filter:drop-shadow(0 0 7px #60a5fa); }
 .rv-place-tooltip { color:#dfebf8; background:#17283be8; border-color:#8da9c34d; box-shadow:none; }
