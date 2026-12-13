@@ -1,5 +1,6 @@
 .us-card { padding: 30px; border: 1px solid #e9edf3; border-radius: 20px; background: #fff; box-shadow: 0 8px 24px #243e5808; color: #17243b; }
 .us-card>header { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+.us-demo-badge { padding: 6px 9px; border-radius: 6px; background: #f3f5f8; color: #8390a2; font-size: 9px; }
 .us-period { flex-shrink: 0; padding: 7px 11px; border: 1px solid #e7ecf3; border-radius: 8px; color: #7d8796; font-size: 10px; }
 .us-eyebrow { color: #2563eb; font-size: 10px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; }
 .us-card h2 { margin: 0 0 9px; font-family: var(--font-sans); font-size: 22px; font-weight: 700; letter-spacing: -.5px; }

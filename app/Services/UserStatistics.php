@@ -17,6 +17,7 @@ class UserStatistics
             ->whereIn('users.role', [UserRole::Voyageur->value, UserRole::Administrateur->value])
             ->whereBetween('activity_date', [$start->toDateString(), $today->toDateString()]);
         $counts = (clone $activity)->select('activity_date')->selectRaw('COUNT(*) AS total')->groupBy('activity_date')->pluck('total', 'activity_date');
+        $demoDates = (clone $activity)->whereNotNull('users.demo_batch')->distinct()->pluck('activity_date')->flip();
         $members = User::whereIn('role', [UserRole::Voyageur->value, UserRole::Administrateur->value]);
         $registered = (clone $members)->where('created_at', '<', $start)->count();
         $registrations = (clone $members)->whereBetween('created_at', [$start, $today->copy()->endOfDay()])
@@ -28,7 +29,7 @@ class UserStatistics
             $date = $day->toDateString();
             $registered += (int) ($registrations[$date] ?? 0);
             $active = (int) ($counts[$date] ?? 0);
-            $hasHistory = $date >= $trackingStart;
+            $hasHistory = $date >= $trackingStart || $demoDates->has($date);
             $days[] = [
                 'date' => $day->format('d/m'), 'weekday' => $day->locale('fr')->translatedFormat('D'),
                 'label' => $day->translatedFormat('l d F'), 'count' => $active,
@@ -40,6 +41,7 @@ class UserStatistics
         return [
             'total' => (clone $members)->count(),
             'active' => (clone $activity)->distinct()->count('daily_user_activity.user_id'),
+            'hasDemoData' => (clone $members)->whereNotNull('demo_batch')->exists(),
             'days' => $days,
             'max' => max(1, ...array_column($days, 'total'), ...array_column($days, 'count')),
         ];
