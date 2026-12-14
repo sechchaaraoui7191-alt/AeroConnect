@@ -18,7 +18,7 @@ body.pf-body { background: #f4f6f9; }
 .pf-account .pf-large-avatar { width: 76px; height: 76px; background: #edf0f5; color: #586b85; box-shadow: none; }
 .pf-account .pf-summary h2 { font-size: 18px; color: #17243b; margin-top: 18px; }
 .pf-account .pf-summary>p { font-size: 12px; color: #7d8796; }
-.pf-account .pf-role { font-size: 11px; margin: 14px 0; }
+.pf-account .pf-role { font-size: 11px; margin: 14px 0; padding: 0; background: transparent; border: 0; border-radius: 0; box-shadow: none; }
 .pf-account .pf-summary .pf-bio { padding: 16px; margin-top: 12px; background: #f7f8fa; border-radius: 12px; color: #657186; }
 .pf-account .pf-summary>a { font-size: 11px; margin-top: 15px; padding-top: 15px; }
 .pf-account .pf-photo-editor { background: none; border: 0; padding: 0; margin: 0; gap: 18px; }
