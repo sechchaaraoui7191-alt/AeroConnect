@@ -11,14 +11,7 @@
     </div>
 </dialog>
 
-<dialog class="db-dialog" id="services-dialog" aria-labelledby="services-dialog-title">
-    <header class="db-dialog-header"><h2 id="services-dialog-title">Services de l’aéroport</h2><button class="db-dialog-close" type="button" data-close-dialog aria-label="Fermer les services"><x-dashboard.icon name="close" /></button></header>
-    <div class="db-dialog-content">
-        <p>Retrouvez les services utiles pour préparer votre passage à l’aéroport.</p>
-        <ul class="db-service-details"><li><strong>Restauration</strong><span>Cafés et espaces de restauration.</span></li><li><strong>Boutiques</strong><span>Commerces et achats de dernière minute.</span></li><li><strong>Connexion</strong><span>Points d’information sur le Wi-Fi et les espaces de travail.</span></li><li><strong>Assistance</strong><span>Accueil et accompagnement des voyageurs.</span></li></ul>
-        <p class="db-demo-note">Liste indicative. Consultez votre aéroport pour les emplacements et horaires.</p>
-    </div>
-</dialog>
+
 
 <dialog class="db-dialog" id="help-dialog" aria-labelledby="help-dialog-title">
     <header class="db-dialog-header"><h2 id="help-dialog-title">Utiliser votre espace</h2><button class="db-dialog-close" type="button" data-close-dialog aria-label="Fermer l’aide"><x-dashboard.icon name="close" /></button></header>

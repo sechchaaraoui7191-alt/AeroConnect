@@ -1082,16 +1082,6 @@ function showLoading() {
         }
     }
 
-    document.querySelectorAll('a[href="#airport-services"]').forEach((link) => {
-        link.addEventListener('click', (event) => {
-            event.preventDefault();
-            openDialog(document.getElementById('services-dialog'));
-        });
-    });
-    if (window.location.hash === '#airport-services') {
-        openDialog(document.getElementById('services-dialog'));
-    }
-
     document.querySelectorAll('[data-open-dialog]').forEach((button) => {
         button.addEventListener('click', () => {
             openDialog(document.getElementById(button.dataset.openDialog));
