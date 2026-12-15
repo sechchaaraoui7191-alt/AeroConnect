@@ -13,7 +13,4 @@
 
 
 
-<dialog class="db-dialog" id="help-dialog" aria-labelledby="help-dialog-title">
-    <header class="db-dialog-header"><h2 id="help-dialog-title">Utiliser votre espace</h2><button class="db-dialog-close" type="button" data-close-dialog aria-label="Fermer l’aide"><x-dashboard.icon name="close" /></button></header>
-    <div class="db-dialog-content"><ul class="db-service-details"><li><strong>Rechercher un vol</strong><span>Choisissez le départ, l’arrivée et la date, puis cliquez sur Rechercher. Les résultats apparaissent sous le formulaire.</span></li><li><strong>Filtrer les résultats</strong><span>Utilisez Tous, À l’heure ou Retardés pour afficher les vols souhaités.</span></li><li><strong>Garder vos favoris</strong><span>Cliquez sur l’étoile d’un vol. Vos favoris sont conservés dans ce navigateur pour votre compte.</span></li><li><strong>Suivre un vol</strong><span>Cliquez sur Choisir pour afficher sa fiche, puis sur Retour pour retrouver les résultats.</span></li></ul></div>
-</dialog>
+

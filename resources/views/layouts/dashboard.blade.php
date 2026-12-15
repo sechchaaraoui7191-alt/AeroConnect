@@ -35,7 +35,7 @@
                 @elseif (request()->routeIs('profile.*'))
                     <details class="ps-header-menu ps-nav-menu"><summary>Aide</summary><section class="db-popover"><h2>Votre profil</h2><p>Modifiez votre nom, votre présentation et votre photo. Pour changer de mot de passe, saisissez d’abord le mot de passe actuel.</p></section></details>
                 @else
-                    <button type="button" class="db-nav-link" data-open-dialog="help-dialog">Aide</button>
+                    <button type="button" class="db-nav-link">Aide</button>
                 @endif
             </nav>
 
