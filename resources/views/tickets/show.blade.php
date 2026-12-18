@@ -28,10 +28,7 @@
             <header class="db-ticket-top">
                 <div class="db-ticket-brand">
                     <div class="db-ticket-logo">
-                        <svg viewBox="0 0 34 28" fill="none">
-                            <path d="m3 23 8-10h11l-4 4h10c-7 7-16 9-25 9l-1-1 1-2Z" fill="currentColor"/>
-                            <path d="m12 11 8-9h10l-9 9h-9Z" fill="currentColor"/>
-                        </svg>
+                        <x-brand-logo />
                         <strong>AeroConnect</strong>
                     </div>
                 </div>

@@ -13,7 +13,7 @@
     <header class="db-header">
         <div class="db-header-inner">
             <a class="db-brand" href="{{ route('dashboard') }}" aria-label="AeroConnect, mon espace">
-                <svg class="db-brand-icon" viewBox="0 0 34 28" fill="none" aria-hidden="true"><path d="m3 23 8-10h11l-4 4h10c-7 7-16 9-25 9l-1-1 1-2Z" fill="currentColor"/><path d="m12 11 8-9h10l-9 9h-9Z" fill="currentColor"/></svg>
+                <x-brand-logo class="db-brand-icon" />
                 <span class="db-brand-name">AeroConnect</span>
             </a>
 
