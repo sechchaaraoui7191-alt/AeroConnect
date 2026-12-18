@@ -364,6 +364,23 @@ class AuthenticationFlowTest extends TestCase
         }
     }
 
+    public function test_email_code_is_required_only_until_first_successful_verification(): void
+    {
+        $user = $this->user();
+        [$challenge, $code] = $this->startLogin($user);
+        $this->assertNull($user->fresh()->email_verified_at);
+        $this->post(route('auth.code.verify'), ['code' => $code])->assertRedirect(route('dashboard'));
+        $this->assertNotNull($user->fresh()->email_verified_at);
+        $this->post(route('logout'))->assertRedirect(route('login'));
+        Notification::fake();
+        $this->post(route('login.submit'), ['email' => $user->email, 'password' => self::PASSWORD])->assertRedirect(route('dashboard'));
+        $this->assertAuthenticatedAs($user);
+        Notification::assertNothingSent();
+        $this->post(route('logout'));
+        $this->post(route('login.submit'), ['email' => $user->email, 'password' => 'wrong-password'])->assertSessionHasErrors('email');
+        $this->assertGuest();
+    }
+
     private function user(UserRole $role = UserRole::Voyageur): User
     {
         return User::create([

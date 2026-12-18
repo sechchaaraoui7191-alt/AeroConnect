@@ -76,6 +76,11 @@ class LoginCodeController extends Controller
             $challenge->consumed_at = now();
             $challenge->save();
 
+            if ($user->email_verified_at === null) {
+                $user->email_verified_at = now();
+                $user->save();
+            }
+
             return ['status' => 'success', 'user' => $user];
         });
 
