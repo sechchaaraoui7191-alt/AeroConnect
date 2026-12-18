@@ -22,7 +22,7 @@
 <style>
     body.auth-page .card,
     body.auth-page .auth-register-card {
-        background: rgb(15 35 65 / 78%) !important;
+        background: rgb(15 35 65 / 60%) !important;
         border-radius: 20px;
         border: 1px solid rgb(255 255 255 / 28%);
         backdrop-filter: blur(12px);
