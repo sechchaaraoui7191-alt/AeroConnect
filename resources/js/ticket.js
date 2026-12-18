@@ -89,9 +89,9 @@ if (passengerForm) {
 }
 
 
-/* =========================================
-   AEROCONNECT - TICKET ANIMATION
-========================================= */
+                                            
+                                 
+                                            
 
 
 const cityDiscovery = document.querySelector('[data-city-discovery]');
@@ -134,7 +134,7 @@ if (cityDiscovery) {
                 if (cityLabel) {
                      cityLabel.textContent = name || 'Non disponible';
                  }
-                 // Lien vers les avis de la ville
+                                                  
 const reviewLink = card.querySelector('[data-city-review-link]');
 
 if (reviewLink && name) {
@@ -146,13 +146,13 @@ if (reviewLink && name) {
     reviewsUrl.searchParams.set('city', name);
     reviewLink.href = reviewsUrl.toString();
 
-    // Empêcher le clic sur le lien de déclencher aussi celui de la carte
+                                                                         
     reviewLink.addEventListener('click', (event) => {
         event.stopPropagation();
     });
 }
 
-                // Navigation vers les avis de la ville
+                                                       
                 if (name) {
                     const reviewsUrl = new URL(
                           card.dataset.reviewUrl,
@@ -267,7 +267,7 @@ if (ticketPage) {
             };
 
             try {
-                // 1. Avion vers l'imprimante.
+                                              
 
                 await plane.animate([
                     {
@@ -310,7 +310,7 @@ if (ticketPage) {
                 ticketPaper.style.clipPath = '';
                 paperAnimation.cancel();
 
-                // 3. Télécharger le PDF.
+                                         
 
                 downloadButton.querySelector('span').textContent =
                      'Création du PDF...';
@@ -361,7 +361,7 @@ if (ticketPage) {
                     'Réessayer le téléchargement';
 
             } finally {
-                // 4. L'avion retourne au bouton.
+                                                 
 
                 try {
                     await returnPlane();
@@ -372,7 +372,7 @@ if (ticketPage) {
                 plane.remove();
                 planeIcon.style.visibility = 'visible';
 
-                // La carte reste visible même si le PDF échoue.
+                                                                
                 ticketPaper.style.display = 'flex';
                 ticketPaper.classList.add('db-ticket-printing');
                 ticketPaper.style.transform = '';

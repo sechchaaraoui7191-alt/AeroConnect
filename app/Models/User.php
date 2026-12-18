@@ -21,7 +21,7 @@ use Illuminate\Notifications\Notifiable;
 #[Hidden(['password', 'remember_token', 'avatar_path'])]
 class User extends Authenticatable
 {
-    /** @use HasFactory<UserFactory> */
+                                       
     use HasFactory, Notifiable;
 
     public function avatarUrl(): ?string

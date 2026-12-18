@@ -11,7 +11,7 @@
     @include('auth.cloud-background')
 
     <div class="auth-register-card w-full max-w-lg bg-white rounded-2xl shadow-2xl border border-sky-100 overflow-hidden">
-        <!-- En-tête bleu & blanc -->
+                                      
         <div class="auth-register-header bg-gradient-to-r from-blue-800 to-sky-600 px-6 py-4 text-white text-center">
             <h1 id="main-title" class="text-xl sm:text-2xl font-bold tracking-tight">
                 Bienvenue sur AeroConnect
@@ -22,7 +22,7 @@
         </div>
 
         <div class="p-5 sm:p-6">
-            <!-- ÉTAPE 1 : Choix Voyageur ou Administrateur -->
+                                                                
             <div id="step-role" class="space-y-3">
                 <button type="button" onclick="selectRole('voyageur')"
                     class="w-full flex items-center justify-between p-4 rounded-xl border-2 border-sky-100 bg-sky-50/40 hover:border-blue-600 hover:bg-sky-50 transition-all cursor-pointer text-left">
@@ -43,7 +43,7 @@
                 </button>
             </div>
 
-            <!-- ÉTAPE 2 : Formulaire -->
+                                          
             <form id="step-form" method="POST" action="{{ route('register.store') }}" class="hidden space-y-3">
                 @csrf
                 <input type="hidden" name="role" id="role-input" value="{{ in_array(old('role'), ['voyageur', 'administrateur'], true) ? old('role') : '' }}">
@@ -55,7 +55,7 @@
                     <span id="role-badge" class="px-2.5 py-0.5 rounded-full bg-sky-100 text-blue-800 font-semibold"></span>
                 </div>
 
-                <!-- Nom complet & Email côte à côte -->
+                                                           
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                     <div>
                         <label for="name" class="block text-xs font-semibold text-blue-950 mb-1">Nom complet</label>
@@ -72,7 +72,7 @@
                     </div>
                 </div>
 
-                <!-- Champs Administrateur : Service + Code d'accréditation côte à côte -->
+                                                                                               
                 <div id="admin-fields" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-2.5 p-3 rounded-xl bg-sky-50/80 border border-sky-200">
                     <div>
                         <label for="service" class="block text-xs font-semibold text-blue-950 mb-1">Service</label>
@@ -105,7 +105,7 @@
                     </div>
                 </div>
 
-                <!-- Mot de passe & Confirmation côte à côte avec icône œil -->
+                                                                                    
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                     <div>
                         <label for="password" class="block text-xs font-semibold text-blue-950 mb-1">Mot de passe</label>

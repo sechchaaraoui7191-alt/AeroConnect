@@ -23,7 +23,7 @@ class AuthenticationFlowTest extends TestCase
     {
         parent::setUp();
 
-        // These tests must never migrate or write to a developer's database.
+                                                                             
         config([
             'database.default' => 'sqlite',
             'database.connections.sqlite' => [
@@ -340,7 +340,7 @@ class AuthenticationFlowTest extends TestCase
         $this->assertNull($user->fresh()->email_verified_at);
         $this->assertDatabaseMissing('login_challenges', ['id' => $pending->id]);
         $this->assertDatabaseCount('password_reset_tokens', 0);
-        // Resetting a password does not bypass the existing email-send cooldown.
+                                                                                 
         $this->travel(61)->seconds();
         $this->startLogin($user, $newPassword);
         $this->assertGuest('web');
@@ -348,7 +348,7 @@ class AuthenticationFlowTest extends TestCase
 
     public function test_role_middleware_distinguishes_the_three_supported_profiles(): void
     {
-        // A restricted test-only route exercises the real registered middleware.
+                                                                                 
         Route::middleware(['web', 'auth:web', 'role:administrateur'])
             ->get('/_authentication-test/admin', fn () => response('administrateur'));
 
@@ -402,7 +402,7 @@ class AuthenticationFlowTest extends TestCase
         ], $overrides);
     }
 
-    /** @return array{LoginChallenge, string} */
+                                                
     private function startLogin(User $user, string $password = self::PASSWORD): array
     {
         $this->post(route('login.submit'), ['email' => $user->email, 'password' => $password])

@@ -47,7 +47,7 @@ class LoginCodeController extends Controller
             'code.regex' => 'Le code doit contenir exactement six chiffres.',
         ]);
 
-        // Le verrou empêche de valider deux fois le même code.
+                                                                 
         $result = DB::transaction(function () use ($request, $data): array {
             $challenge = LoginChallenge::query()
                 ->whereKey($request->session()->get('login.challenge_id'))
@@ -84,7 +84,7 @@ class LoginCodeController extends Controller
             return ['status' => 'success', 'user' => $user];
         });
 
-        // Traiter les erreurs après la transaction pour conserver les essais.
+                                                                               
         if ($result['status'] === 'wrong') {
             return redirect()->route('auth.code.show')->withErrors([
                 'code' => 'Code incorrect. Vérifiez le dernier email reçu.',
@@ -102,7 +102,7 @@ class LoginCodeController extends Controller
             return $this->restartLogin($request);
         }
 
-        // Connecter uniquement après validation du code.
+                                                          
         Auth::guard('web')->login($result['user']);
 
         $request->session()->forget('login.challenge_id');

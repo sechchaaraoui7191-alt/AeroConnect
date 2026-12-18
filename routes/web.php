@@ -132,7 +132,7 @@ Route::middleware(['auth:web', RecordDailyUserActivity::class])->group(function 
     Route::get('/dashboard', DashboardController::class)
         ->middleware(['role:voyageur,administrateur', 'cache.headers:no_store;private'])
         ->name('dashboard');
-    // Ticket simulation
+                        
     Route::get('/billet/simulation', [
     \App\Http\Controllers\TicketController::class,
     'create'

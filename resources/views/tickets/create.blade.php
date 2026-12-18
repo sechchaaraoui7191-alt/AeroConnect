@@ -18,7 +18,7 @@
 
     <div class="db-ticket-create-layout">
 
-        {{-- Flight information --}}
+                                    
         <div class="db-panel db-ticket-flight-panel">
 
             <header class="db-panel-header">
@@ -32,7 +32,7 @@
                 </section>
 
         
-        {{-- Passenger form --}}
+                                
         <section class="db-panel db-passenger-panel">
 
             <header class="db-panel-header">

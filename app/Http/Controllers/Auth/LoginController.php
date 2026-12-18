@@ -16,7 +16,7 @@ class LoginController extends Controller
 {
     public function show(Request $request, LoginChallengeService $challengeService): View
     {
-        // Revenir à la connexion abandonne le code encore en attente.
+                                                                       
         $challengeService->cancel($request);
 
         return view('auth.login');

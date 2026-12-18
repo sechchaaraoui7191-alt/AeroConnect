@@ -23,7 +23,7 @@
             <svg class="db-travel-shape" width="0" height="0" aria-hidden="true" focusable="false"><defs><clipPath id="dashboard-travel-curve" clipPathUnits="objectBoundingBox"><path d="M .47 0 H .98 Q 1 0 1 .04 V .74 C 1 .9 .89 1 .72 1 H .28 C .15 1 .06 .89 .025 .74 C -.025 .53 .005 .36 .14 .27 C .27 .18 .39 .23 .47 0 Z"/></clipPath></defs></svg>
         </section>
 
-        {{-- Flight search form --}}
+                                    
         <form
             class="db-search"
             id="flight-search"
@@ -34,7 +34,7 @@
         >
             <input type="hidden" name="search" value="1">
 
-            {{-- Departure airport --}}
+                                       
             <label class="db-search-field" for="flight-origin">
                 <x-dashboard.icon name="plane-takeoff" />
 
@@ -72,7 +72,7 @@
                 </span>
             </label>
 
-            {{-- Swap airports --}}
+                                   
             <button
                 class="db-swap"
                 type="button"
@@ -82,7 +82,7 @@
                 <x-dashboard.icon name="swap" />
             </button>
 
-            {{-- Destination airport --}}
+                                         
             <label class="db-search-field" for="flight-destination">
                 <x-dashboard.icon name="plane-land" />
 
@@ -120,7 +120,7 @@
                 </span>
             </label>
 
-            {{-- Departure date --}}
+                                    
             <label class="db-search-field db-date-field" for="flight-date">
                 <x-dashboard.icon name="calendar" />
 
@@ -143,7 +143,7 @@
             </button>
         </form>
 
-        {{-- Search feedback --}}
+                                 
         <div class="db-search-status">
             <p
                 id="flight-search-feedback"
@@ -172,11 +172,11 @@
             </a>
         </div>
 
-        {{-- Main dashboard content --}}
+                                        
         <div class="db-grid">
             <div class="db-primary-column">
 
-                {{-- Flight results workspace --}}
+                                                  
                 <div
                     class="db-flight-workspace"
                     data-flight-workspace
@@ -187,7 +187,7 @@
                         data-flip-card
                         data-side="results"
                     >
-                        {{-- Results face --}}
+                                              
                         <section
                             class="db-panel db-departures-panel db-card-face db-card-front"
                             id="departures"
@@ -259,7 +259,7 @@
 
                         </section>
 
-                        {{-- Selected flight details face --}}
+                                                              
                         <section
                             class="db-panel db-selected-flight db-card-face db-card-back"
                             data-details-face
@@ -329,7 +329,7 @@
                 @include('dashboard.community-reviews')
             </div>
 
-            {{-- Destination and airport services --}}
+                                                      
             <aside
                 class="db-secondary-column"
                 aria-label="Destination et services de l’aéroport"
@@ -368,12 +368,12 @@
             </aside>
         </div>
 
-        {{-- Flight row template --}}
+                                     
         <template id="flight-row-template">
             @include('dashboard.flight-row', ['flight' => null])
         </template>
 
-        {{-- Dashboard data for JavaScript --}}
+                                               
         @php
               $dashboardData = [
                  'flights' => $allFlights,

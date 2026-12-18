@@ -32,11 +32,11 @@ class PasswordResetLinkController extends Controller
                 'email' => $data['email'],
             ]);
         } catch (Throwable $exception) {
-            // Conserver les détails techniques dans les journaux.
+                                                                   
             report($exception);
         }
 
-        // Même réponse pour un compte existant ou absent.
+                                                            
         return redirect()->route('password.request')->with(
             'status',
             'Si un compte correspond à cette adresse, vous recevrez un lien de réinitialisation. Si vous venez de demander un lien, patientez une minute.'
