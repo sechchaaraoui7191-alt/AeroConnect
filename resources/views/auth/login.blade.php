@@ -84,25 +84,12 @@
         }
     </style>
     @include('auth.theme')
-    <link rel="stylesheet" href="{{ asset('css/auth-sky.css') }}?v=6">
-    <noscript><style>.auth-sky .sky-login-panel{opacity:1!important;visibility:visible!important;transform:none!important;pointer-events:auto!important}.auth-sky .sky-plane{display:none!important}</style></noscript>
 </head>
 
-<body class="auth-page auth-sky" data-sky-login data-keep-visible="{{ $errors->any() || session('status') || session('success') || old('email') ? 'true' : 'false' }}">
-    <div class="sky-backdrop" aria-hidden="true">
-        <video data-sky-video autoplay muted loop playsinline preload="metadata" tabindex="-1">
-            <source src="{{ asset('media/auth/clouds.mp4') }}" type="video/mp4">
-        </video>
-    </div>
-    <div class="sky-layout">
-        <section class="sky-invitation" aria-label="Décollage vers la connexion">
-            <button class="sky-plane" type="button" data-sky-plane aria-label="Afficher le formulaire de connexion" aria-controls="sky-login-panel">
-                <img class="sky-plane-front" src="{{ asset('media/auth/airplane-pexels-12494286.png') }}" alt="" fetchpriority="high" data-sky-plane-image>
-            </button>
-            <button class="sky-open" type="button" data-sky-open aria-controls="sky-login-panel">Afficher la connexion <span aria-hidden="true">→</span></button>
-        </section>
-
-    <main class="card sky-login-panel" id="sky-login-panel" data-sky-panel aria-label="Connexion à AeroConnect">
+<body class="auth-page">
+    @include('auth.terminal-background')
+    <div class="auth-login-layout">
+    <main class="card" id="sky-login-panel" data-sky-panel aria-label="Connexion à AeroConnect">
 
         <div class="brand">AeroConnect</div>
 
@@ -161,7 +148,7 @@
 
     </main>
     </div>
-    <script src="{{ asset('js/auth-sky.js') }}?v=6" defer></script>
+
 
 </body>
 </html>

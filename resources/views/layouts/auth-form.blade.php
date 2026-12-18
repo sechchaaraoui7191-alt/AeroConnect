@@ -51,7 +51,7 @@
     @include('auth.theme')
 </head>
 <body class="auth-page">
-    @include('auth.cloud-background')
+    @include('auth.terminal-background')
     <main class="card">
         <div class="brand">AeroConnect</div>
         @if (session('status') && !request()->routeIs('password.request'))
