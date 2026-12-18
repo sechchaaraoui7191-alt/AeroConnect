@@ -16,3 +16,49 @@
         background: linear-gradient(180deg, rgb(9 20 38 / 15%), rgb(9 20 38 / 35%));
     }
 </style>
+<style>
+    body.auth-page .card,
+    body.auth-page .auth-register-card {
+        background: rgb(10 20 35 / 58%) !important;
+        border: 1px solid rgb(255 255 255 / 28%);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        color: #f8fafc;
+        box-shadow: 0 18px 55px rgb(0 0 0 / 22%);
+    }
+    body.auth-page .auth-register-header,
+    body.auth-page #step-role > button,
+    body.auth-page #admin-fields {
+        background: transparent !important; background-image: none !important;
+        border-color: rgb(255 255 255 / 30%); color: #f8fafc;
+    }
+    body.auth-page .card input,
+    body.auth-page .auth-register-card input,
+    body.auth-page .auth-register-card select,
+    body.auth-page #admin-fields .flex,
+    body.auth-page #step-form > .grid .flex {
+        background: rgb(5 15 28 / 32%) !important;
+        color: #fff; border-color: rgb(255 255 255 / 48%);
+    }
+    body.auth-page .card label,
+    body.auth-page .auth-register-card label,
+    body.auth-page .auth-register-header,
+    body.auth-page #step-role .font-bold,
+    body.auth-page #step-role .text-xs,
+    body.auth-page #step-role span,
+    body.auth-page #main-subtitle,
+    body.auth-page .help,
+    body.auth-page .links,
+    body.auth-page .text-slate-500,
+    body.auth-page .text-slate-400 { color: #f1f5f9; }
+    body.auth-page .brand,
+    body.auth-page a, body.auth-page a:visited,
+    body.auth-page #step-form > .flex button { color: #c4ddff; }
+    body.auth-page input::placeholder { color: #cbd5e1; opacity: 1; }
+    body.auth-page #role-badge { background: transparent; color: #e0edff; }
+    body.auth-page #step-role > button:hover { background: rgb(255 255 255 / 12%) !important; }
+    body.auth-page select option { background: #17243b; color: #fff; }
+    body.auth-page .error, body.auth-page [class*="text-red-"] { color: #ffd3cc; }
+    body.auth-page .status { background: #133b32; color: #dcfce7; border-color: #86efac; }
+    body.auth-page input:focus, body.auth-page select:focus { outline: 3px solid #93c5fd; outline-offset: 2px; }
+</style>
