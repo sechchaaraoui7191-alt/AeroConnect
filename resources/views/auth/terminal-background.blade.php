@@ -3,6 +3,9 @@
 </div>
 <style>
     .auth-login-layout { width: min(100%, 440px); }
+    .auth-page .brand, .auth-register #main-title { display: flex; align-items: center; gap: 10px; }
+    .auth-register #main-title { justify-content: center; }
+    .auth-brand-icon { flex-shrink: 0; color: #60a5fa; }
     .auth-page { isolation: isolate; }
     .auth-terminal-background {
         position: fixed; inset: 0; z-index: -1; overflow: hidden;

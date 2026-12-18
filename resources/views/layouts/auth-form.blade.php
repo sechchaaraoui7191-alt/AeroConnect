@@ -53,7 +53,7 @@
 <body class="auth-page">
     @include('auth.terminal-background')
     <main class="card">
-        <div class="brand">AeroConnect</div>
+        <div class="brand"><x-auth-logo /><span>AeroConnect</span></div>
         @if (session('status') && !request()->routeIs('password.request'))
             <p class="status" role="status">{{ session('status') }}</p>
         @endif

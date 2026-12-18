@@ -91,7 +91,7 @@
     <div class="auth-login-layout">
     <main class="card" id="sky-login-panel" data-sky-panel aria-label="Connexion à AeroConnect">
 
-        <div class="brand">AeroConnect</div>
+        <div class="brand"><x-auth-logo /><span>AeroConnect</span></div>
 
         <h1>Connexion</h1>
 

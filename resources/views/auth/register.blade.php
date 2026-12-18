@@ -14,7 +14,7 @@
                                       
         <div class="auth-register-header bg-gradient-to-r from-blue-800 to-sky-600 px-6 py-4 text-white text-center">
             <h1 id="main-title" class="text-xl sm:text-2xl font-bold tracking-tight">
-                Bienvenue sur AeroConnect
+                <x-auth-logo /><span id="main-title-text">Bienvenue sur AeroConnect</span>
             </h1>
             <p id="main-subtitle" class="text-xs sm:text-sm text-sky-100 mt-0.5">
                 Choisissez votre profil pour continuer
@@ -181,7 +181,7 @@
             }
             if (!isAdmin) document.getElementById('admin_code').value = '';
             document.getElementById('role-badge').textContent = isAdmin ? 'Administrateur' : 'Voyageur';
-            document.getElementById('main-title').textContent = 'Inscription AeroConnect';
+            document.getElementById('main-title-text').textContent = 'Inscription AeroConnect';
             document.getElementById('main-subtitle').textContent = isAdmin
                 ? 'Création du compte administrateur'
                 : 'Création compte voyageur';
@@ -190,7 +190,7 @@
         function backToRole() {
             document.getElementById('step-form').classList.add('hidden');
             document.getElementById('step-role').classList.remove('hidden');
-            document.getElementById('main-title').textContent = 'Bienvenue sur AeroConnect';
+            document.getElementById('main-title-text').textContent = 'Bienvenue sur AeroConnect';
             document.getElementById('main-subtitle').textContent = 'Choisissez votre profil pour continuer';
             for (const id of ['service', 'admin_code']) {
                 const field = document.getElementById(id);
