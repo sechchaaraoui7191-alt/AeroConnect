@@ -1,5 +1,5 @@
 <div class="auth-terminal-background" aria-hidden="true">
-    <img src="{{ asset('media/auth/landing-sunset-hd.png') }}" alt="" fetchpriority="high">
+    <img src="{{ asset('media/auth/airport-sunset-original.png') }}" alt="" fetchpriority="high">
 </div>
 <style>
     .auth-login-layout { width: min(100%, 440px); }
