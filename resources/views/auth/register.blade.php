@@ -14,7 +14,7 @@
                                       
         <div class="auth-register-header bg-gradient-to-r from-blue-800 to-sky-600 px-6 py-4 text-white text-center">
             <h1 id="main-title" class="text-xl sm:text-2xl font-bold tracking-tight">
-                <x-auth-logo /><span id="main-title-text">Bienvenue sur AeroConnect</span>
+                <span id="main-title-text">Bienvenue sur AeroConnect</span>
             </h1>
             <p id="main-subtitle" class="text-xs sm:text-sm text-sky-100 mt-0.5">
                 Choisissez votre profil pour continuer
