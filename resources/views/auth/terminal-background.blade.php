@@ -22,7 +22,8 @@
 <style>
     body.auth-page .card,
     body.auth-page .auth-register-card {
-        background: rgb(10 20 35 / 58%) !important;
+        background: rgb(15 35 65 / 78%) !important;
+        border-radius: 20px;
         border: 1px solid rgb(255 255 255 / 28%);
         backdrop-filter: blur(12px);
         -webkit-backdrop-filter: blur(12px);
@@ -40,8 +41,9 @@
     body.auth-page .auth-register-card select,
     body.auth-page #admin-fields .flex,
     body.auth-page #step-form > .grid .flex {
-        background: rgb(5 15 28 / 32%) !important;
+        background: rgb(10 27 50 / 40%) !important;
         color: #fff; border-color: rgb(255 255 255 / 48%);
+        border-radius: 10px;
     }
     body.auth-page .card label,
     body.auth-page .auth-register-card label,
@@ -64,4 +66,20 @@
     body.auth-page .error, body.auth-page [class*="text-red-"] { color: #ffd3cc; }
     body.auth-page .status { background: #133b32; color: #dcfce7; border-color: #86efac; }
     body.auth-page input:focus, body.auth-page select:focus { outline: 3px solid #93c5fd; outline-offset: 2px; }
+    body.auth-page .brand {
+        font-family: Georgia, 'Times New Roman', serif;
+        font-size: 25px; font-weight: 700; letter-spacing: -.8px; color: #f8fafc;
+    }
+    body.auth-page h1, body.auth-page #main-title {
+        font-family: Georgia, 'Times New Roman', serif;
+        font-size: clamp(25px, 3vw, 30px); font-weight: 700;
+        line-height: 1.2; letter-spacing: -.6px;
+    }
+    body.auth-page button[type="submit"], body.auth-page .auth-submit {
+        background: #0057ff; border-radius: 22px;
+        min-height: 44px; font-weight: 700;
+        box-shadow: 0 4px 12px #0057ff20;
+    }
+    body.auth-page button[type="submit"]:hover:not(:disabled),
+    body.auth-page .auth-submit:hover:not(:disabled) { background: #004ce0; }
 </style>
