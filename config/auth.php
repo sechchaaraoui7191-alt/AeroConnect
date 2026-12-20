@@ -3,9 +3,6 @@
 use App\Models\User;
 
 return [
-
-    'admin_registration_code' => env('ADMIN_REGISTRATION_CODE'),
-
     /*
     |--------------------------------------------------------------------------
     | Authentication Defaults
