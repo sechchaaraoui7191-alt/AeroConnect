@@ -8,16 +8,16 @@
     @include('auth.theme')
 </head>
 <body class="auth-page auth-register min-h-screen overflow-y-auto bg-gradient-to-br from-blue-950 via-blue-900 to-sky-800 flex items-center justify-center p-3 text-slate-800 antialiased">
-    @include('auth.cloud-background')
+    @include('auth.terminal-background')
 
     <div class="auth-register-card w-full max-w-lg bg-white rounded-2xl shadow-2xl border border-sky-100 overflow-hidden">
-        <!-- En-tête bleu & blanc -->
+                                      
         <div class="auth-register-header bg-gradient-to-r from-blue-800 to-sky-600 px-6 py-4 text-white text-center">
             <h1 id="main-title" class="text-xl sm:text-2xl font-bold tracking-tight">
-                Bienvenue sur AeroConnect
+                <span id="main-title-text">Bienvenue sur AeroConnect</span>
             </h1>
             <p id="main-subtitle" class="text-xs sm:text-sm text-sky-100 mt-0.5">
-                Choisissez votre profil pour continuer
+                Créez votre compte voyageur pour continuer
             </p>
         </div>
 

@@ -71,7 +71,7 @@ class SaveAnnouncementRequest extends FormRequest
             $existing = $this->route('announcement')?->photoPaths() ?? [];
             $removed = $this->boolean('remove_image') ? count($existing) : count($this->input('remove_photos', []) ?? []);
             $added = count($this->file('images', []) ?? []) + ($this->hasFile('image') ? 1 : 0);
-            // A legacy single upload replaces the old photo; multiple uploads append to the gallery.
+                                                                                                     
             $kept = $this->hasFile('image') ? 0 : count($existing) - $removed;
             if ($kept + $added === 0 && ! $this->filled('content')) {
                 $validator->errors()->add('content', 'Ajoutez un texte ou une image à l’annonce.');

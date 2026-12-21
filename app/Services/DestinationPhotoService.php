@@ -17,7 +17,7 @@ final class DestinationPhotoService
             return null;
         }
 
-        // Cache metadata only; photos stay on Wikimedia's image servers.
+                                                                         
         $key = 'destination-photo:auto-v4:'.hash('sha256', mb_strtolower($city));
         $cached = Cache::get($key);
         if (is_array($cached) && array_key_exists('photo', $cached)) {
@@ -59,14 +59,14 @@ final class DestinationPhotoService
             $nearby = 'nearcoord:12km,'.(float) $latitude.','.(float) $longitude;
             $identity = $entity !== null ? 'haswbstatement:P180='.$entity.' ' : '';
             $first = $this->search($identity.$nearby.$filters, $city, $names);
-            // Compare both searches, instead of keeping the first acceptable image.
+                                                                                    
             $title = str_replace(['"', '|'], ' ', (string) ($page['title'] ?? $city));
             $second = $this->search('"'.$title.'" '.$nearby.$filters, $city, $names, true);
             $best = ($second !== null && ($first === null || $second['score'] > $first['score'])) ? $second : $first;
             return $best['photo'] ?? null;
         }
 
-        // An entity match is safer than a text search for cities with the same name.
+                                                                                     
         if ($entity !== null) {
             return $this->search('haswbstatement:P180='.$entity.$filters, $city, $names)['photo'] ?? null;
         }
@@ -143,7 +143,7 @@ final class DestinationPhotoService
             && ((int) $time[1] >= 20 || (int) $time[1] < 7)) {
             return null;
         }
-        // Catch camera filenames with explicit late-night timestamps too.
+                                                                          
         if (preg_match('/\b20[0-9]{2}[-_][0-9]{2}[-_][0-9]{2}[ _](2[0-3]|0[0-6])[-_:][0-9]{2}/', $name)) {
             return null;
         }

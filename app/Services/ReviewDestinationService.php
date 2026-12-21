@@ -77,8 +77,8 @@ class ReviewDestinationService
 
     private function canonical(array $place): array
     {
-        // OSM may describe one city by both a node and an administrative relation.
-        // Reuse the city's existing review record so map clicks find its experiences.
+                                                                                   
+                                                                                      
         $existing = ReviewDestination::where('external_key', $place['external_key'])->first();
         if (! $existing && ! empty($place['country_code'])) {
             $isCountry = $place['kind'] === 'country';

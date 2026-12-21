@@ -11,7 +11,7 @@ if (menu) {
             const count = menu.querySelector('[data-unread-count]');
             count.textContent = data.unread > 99 ? '99+' : data.unread;
             count.hidden = !data.unread;
-        } catch { /* Keep the existing notifications available when offline. */ }
+        } catch {                                                               }
         finally { pending = false; }
     };
     setInterval(refresh, 30000);

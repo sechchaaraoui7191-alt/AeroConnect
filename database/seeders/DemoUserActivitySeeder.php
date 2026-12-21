@@ -28,9 +28,9 @@ class DemoUserActivitySeeder extends Seeder
                 $seconds = $registeredAt->isSameDay($now) ? max(1, (int) $now->secondsSinceMidnight() + 1) : 86400;
                 $registeredAt->addSeconds(hexdec(substr(hash('sha256', $email), 0, 6)) % $seconds);
 
-                // Insert directly: the model's hashed cast would turn an empty
-                // password into a usable hash. Hash::check rejects this empty
-                // database value, so no password or login credential is created.
+                                                                               
+                                                                              
+                                                                                 
                 DB::table('users')->insertOrIgnore([
                     'name' => '[DEMO] '.$firstNames[$index % count($firstNames)].' '.$lastNames[intdiv($index, count($firstNames))].' '.$number,
                     'email' => $email, 'password' => '', 'role' => UserRole::Voyageur->value,
@@ -46,7 +46,7 @@ class DemoUserActivitySeeder extends Seeder
             }
 
             $users = DB::table('users')->whereIn('id', $ids)->where('demo_batch', self::BATCH)->get();
-            // Vary daily engagement while leaving some registered users inactive.
+                                                                                  
             $rates = [0.38, 0.53, 0.45, 0.66, 0.57, 0.74, 0.49];
             for ($offset = 0; $offset < 7; $offset++) {
                 $day = $now->copy()->startOfDay()->subDays(6 - $offset);

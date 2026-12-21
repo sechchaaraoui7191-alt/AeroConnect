@@ -52,7 +52,7 @@ class SavePostRequest extends FormRequest
             $existing = $this->route('post')?->photoPaths() ?? [];
             $removed = $this->boolean('remove_image') ? count($existing) : count($this->input('remove_photos', []) ?? []);
             $added = count($this->file('images', []) ?? []) + ($this->hasFile('image') ? 1 : 0);
-            // A legacy single upload replaces the old photo; multiple uploads append to the gallery.
+                                                                                                     
             $kept = $this->hasFile('image') ? 0 : count($existing) - $removed;
             if ($kept + $added > 5) {
                 $validator->errors()->add('images', 'Un post peut contenir cinq photos au maximum. Retirez une photo avant d’en ajouter une autre.');

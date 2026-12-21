@@ -1,4 +1,3 @@
-/* Shared raised action buttons; compact icon and menu controls retain their purpose. */
 .db-page :is(.db-primary,.db-admin-secondary,.db-admin-danger,.db-filter,.ps-primary,.ps-secondary,.db-select-flight) {
     display:inline-flex;align-items:center;justify-content:center;gap:10px;
     border:1px solid #0057ff;border-radius:11px;background:#0057ff;color:#fff!important;

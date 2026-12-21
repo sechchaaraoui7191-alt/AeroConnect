@@ -8,7 +8,7 @@
 
 <main class="db-ticket-page" data-ticket-animation>
 
-    {{-- PRINTER --}}
+                     
     <div class="db-ticket-printer">
         <div class="db-printer-top">
             <span class="db-printer-label">TICKET PRINTER</span>
@@ -19,26 +19,23 @@
     </div>
 
 
-    {{-- BOARDING PASS --}}
+                           
     <div class="db-ticket-card" data-ticket-paper>
 
-        {{-- MAIN TICKET --}}
+                             
         <section class="db-ticket-content">
 
             <header class="db-ticket-top">
                 <div class="db-ticket-brand">
                     <div class="db-ticket-logo">
-                        <svg viewBox="0 0 34 28" fill="none">
-                            <path d="m3 23 8-10h11l-4 4h10c-7 7-16 9-25 9l-1-1 1-2Z" fill="currentColor"/>
-                            <path d="m12 11 8-9h10l-9 9h-9Z" fill="currentColor"/>
-                        </svg>
+                        <x-brand-logo />
                         <strong>AeroConnect</strong>
                     </div>
                 </div>
             </header>
 
 
-            {{-- ROUTE --}}
+                           
             <div class="db-ticket-route">
 
                 <div class="db-ticket-airport">
@@ -66,7 +63,7 @@
                             </filter>
                        </defs>
 
-                      <!-- Curved flight route -->
+                                                  
                       <path
                           class="db-flight-path-background"
                           d="M 18 65 C 90 5, 230 5, 302 65"
@@ -77,15 +74,15 @@
                            d="M 18 65 C 90 5, 230 5, 302 65"
                         />
 
-                        <!-- Departure marker -->
+                                                 
                        <circle cx="18" cy="65" r="5" class="db-flight-marker-outer"/>
                        <circle cx="18" cy="65" r="2.2" class="db-flight-marker-inner"/>
                  
-                        <!-- Destination marker -->
+                                                   
                         <circle cx="302" cy="65" r="5" class="db-flight-marker-outer"/>
                         <circle cx="302" cy="65" r="2.2" class="db-flight-marker-inner"/>
 
-                        <!-- Animated airplane follows the actual SVG path -->
+                                                                              
                         <g class="db-ticket-plane-moving" filter="url(#airplaneGlow)">
                            <g transform="rotate(90 12 12)">
                               <path
@@ -102,7 +99,7 @@
                             />
                          </g>
 
-                           <!-- Static airplane used for PDF rendering -->
+                                                                          
                          <g
                            class="db-ticket-plane-static"
                            transform="translate(148 8) rotate(90 12 12)"
@@ -181,7 +178,7 @@
         </section>
 
 
-        {{-- DETACHABLE STUB --}}
+                                 
         <aside class="db-ticket-stub">
 
             <span class="db-ticket-reference-label">
@@ -205,7 +202,7 @@
     </div>
 
 
-    {{-- DOWNLOAD --}}
+                      
     <div class="db-ticket-download-area">
 
         <button type="button"
@@ -225,7 +222,7 @@
         </p>
 
     </div>
-        {{-- CITY DISCOVERY --}}
+                                
     <section class="db-city-discovery" data-city-discovery>
 
         <div class="db-city-discovery-heading">
@@ -238,7 +235,7 @@
 
         <div class="db-city-discovery-grid">
 
-            {{-- Departure --}}
+                               
             <article
                    class="db-city-card"
                    data-city-review-card
@@ -290,7 +287,7 @@
 
             </article>
 
-            {{-- Destination --}}
+                                 
             <article
                    class="db-city-card"
                    data-city-review-card

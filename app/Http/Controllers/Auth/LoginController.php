@@ -16,7 +16,7 @@ class LoginController extends Controller
 {
     public function show(Request $request, LoginChallengeService $challengeService): View
     {
-        // Revenir à la connexion abandonne le code encore en attente.
+                                                                       
         $challengeService->cancel($request);
 
         return view('auth.login');
@@ -48,6 +48,13 @@ class LoginController extends Controller
         }
 
         RateLimiter::clear($key);
+        if ($user->email_verified_at !== null) {
+            $challengeService->cancel($request);
+            Auth::guard('web')->login($user);
+            $request->session()->regenerate(true);
+
+            return redirect()->route('dashboard');
+        }
         $challengeService->start($user, $request);
 
         return redirect()->route('auth.code.show')

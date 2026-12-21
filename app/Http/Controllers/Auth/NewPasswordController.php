@@ -57,7 +57,7 @@ class NewPasswordController extends Controller
         $resetUser = null;
 
         $status = DB::transaction(function () use ($data, &$resetUser): string {
-            // Traiter une seule réinitialisation à la fois pour ce compte.
+                                                                             
             User::query()
                 ->where('email', $data['email'])
                 ->lockForUpdate()
@@ -73,7 +73,7 @@ class NewPasswordController extends Controller
                     $user->setRememberToken(Str::random(60));
                     $user->save();
 
-                    // Annuler les codes de connexion encore en attente.
+                                                                        
                     LoginChallenge::query()
                         ->where('user_id', $user->id)
                         ->whereNull('consumed_at')
@@ -92,7 +92,7 @@ class NewPasswordController extends Controller
 
         event(new PasswordReset($resetUser));
 
-        // Repartir avec une nouvelle session sans connecter l’utilisateur.
+                                                                             
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 

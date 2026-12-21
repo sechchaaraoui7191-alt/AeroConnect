@@ -9,17 +9,17 @@ use Illuminate\Validation\Rules\Password as PasswordRule;
 
 class AppServiceProvider extends ServiceProvider
 {
-    /**
-     * Register any application services.
-     */
+       
+                                         
+       
     public function register(): void
     {
-        //
+          
     }
 
-    /**
-     * Bootstrap any application services.
-     */
+       
+                                          
+       
     public function boot(): void
     {
         \Illuminate\Support\Facades\View::composer('dashboard', function ($view) {
@@ -39,7 +39,7 @@ class AppServiceProvider extends ServiceProvider
             ->numbers()
             ->symbols());
 
-        // Construire le lien avec l'adresse configurée de l'application.
+                                                                          
         $resetUrl = static function (object $user, string $token): string {
             return rtrim((string) config('app.url'), '/').route('password.reset', [
                 'token' => $token,

@@ -1,4 +1,4 @@
-{{-- Active announcements supplied by the dashboard controller. --}}
+                                                                    
 @php
     $visibleAnnouncements = collect($announcements ?? [])->take(3);
 @endphp

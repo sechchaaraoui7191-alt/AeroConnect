@@ -1,4 +1,4 @@
-// Decorative links between reviewed destinations, never scheduled flight routes.
+                                                                                 
 export function destinationArc(from, to) {
     let delta = to[1] - from[1];
     if (delta > 180) delta -= 360;

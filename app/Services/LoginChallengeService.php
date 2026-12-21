@@ -19,16 +19,16 @@ class LoginChallengeService
         User $user,
         Request $request
     ): LoginChallenge {
-        // Vérifier les limites avant d’annuler le code précédent.
+                                                                       
 $this->reserveSend($user, $request);
 
-// Annuler la précédente demande.
+                                   
 $this->cancel($request);
 
-// Renouveler la session sans connecter l’utilisateur.
+                                                        
 $request->session()->regenerate(true);
 
-        // Conserver six chiffres, même si le code commence par zéro.
+                                                                       
         $code = str_pad(
             (string) random_int(0, 999999),
             6,
@@ -48,7 +48,7 @@ $request->session()->regenerate(true);
             Notification::route('mail', $user->email)
                 ->notify(new LoginCodeNotification($code));
         } catch (Throwable $exception) {
-            // Un code dont l'envoi a échoué ne doit pas être utilisable.
+                                                                            
             $challenge->delete();
             $request->session()->forget('login.challenge_id');
 
@@ -59,7 +59,7 @@ $request->session()->regenerate(true);
             ]);
         }
 
-        // Enregistrer la demande seulement après un envoi réussi.
+                                                                    
         $request->session()->put(
             'login.challenge_id',
             $challenge->id
@@ -85,10 +85,10 @@ $request->session()->regenerate(true);
         ]);
     }
 
-    // Appliquer les mêmes limites que pour le premier envoi.
+                                                              
     $this->reserveSend($challenge->user, $request);
 
-    // Choisir un code différent du précédent.
+                                                 
     do {
         $code = str_pad(
             (string) random_int(0, 999999), 6, '0', STR_PAD_LEFT
@@ -97,8 +97,8 @@ $request->session()->regenerate(true);
 
     $hash = Hash::make($code);
 
-    // Modifier uniquement une demande encore utilisable.
-    // Conserver le nombre d'essais.
+                                                         
+                                    
     $updated = LoginChallenge::query()
         ->whereKey($challenge->id)
         ->whereNull('consumed_at')
@@ -139,7 +139,7 @@ $request->session()->regenerate(true);
 
     public function cancel(Request $request): void
     {
-        // Récupérer puis retirer l'identifiant de la session.
+                                                                
         $challengeId = $request->session()->pull(
             'login.challenge_id'
         );
@@ -159,18 +159,18 @@ $request->session()->regenerate(true);
         $ipKey = hash('sha256', $request->ip() ?? 'unknown');
 
         $limits = [
-            // Une tentative d'envoi par minute pour ce compte.
+                                                               
             ["login-code:cooldown:{$user->id}", 1, 60],
 
-            // Dix tentatives par heure pour ce compte.
+                                                       
             ["login-code:hour:{$user->id}", 10, 3600],
 
-            // Cinq tentatives par minute pour cette adresse IP.
+                                                                
             ["login-code:ip:{$ipKey}", 5, 60],
         ];
 
-        // Vérifier et incrémenter ensemble les compteurs.
-        // Le verrou est libéré avant l'envoi de l'email.
+                                                            
+                                                           
         $reserved = Cache::lock('login-code:send-limits', 10)
             ->get(function () use ($limits) {
                 foreach ($limits as [$key, $maximum, $seconds]) {

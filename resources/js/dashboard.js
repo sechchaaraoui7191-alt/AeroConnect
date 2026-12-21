@@ -46,9 +46,9 @@ if (dashboard) {
         }, 3200);
     }
 
-    // --------------------------------------------------
-    // FAVORITES
-    // --------------------------------------------------
+                                                         
+                
+                                                         
 
     function loadFavorites() {
         try {
@@ -160,9 +160,9 @@ if (dashboard) {
 
     renderFavorites();
 
-    // --------------------------------------------------
-    // FLIGHT CARD
-    // --------------------------------------------------
+                                                         
+                  
+                                                         
 
     function updateCardHeight() {
         if (workspace.hidden) return;
@@ -246,9 +246,9 @@ if (dashboard) {
 
     window.addEventListener('resize', updateCardHeight);
 
-    // --------------------------------------------------
-    // FILTERS
-    // --------------------------------------------------
+                                                         
+              
+                                                         
 
     function updateResultCount() {
         const total = resultFlights.length;
@@ -257,9 +257,9 @@ if (dashboard) {
         flightCount.textContent = total + (total === 1 ? ' vol' : ' vols');
         updateCardHeight();
     }
-    // --------------------------------------------------
-    // RENDER FLIGHT RESULTS
-    // --------------------------------------------------
+                                                         
+                            
+                                                         
 
     function renderResults() {
         const rows = resultFlights.map((flight) => {
@@ -307,9 +307,9 @@ if (dashboard) {
         renderFavorites();
     }
 
-    // --------------------------------------------------
-    // DATE, DURATION AND PRICE
-    // --------------------------------------------------
+                                                         
+                               
+                                                         
 
     function dateText(value) {
         if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) {
@@ -362,9 +362,9 @@ if (dashboard) {
         }
     }
 
-    // --------------------------------------------------
-    // SELECTED FLIGHT DETAILS
-    // --------------------------------------------------
+                                                         
+                              
+                                                         
 
     function showSelectedFlight(flight) {
         selectedFlight = flight;
@@ -404,9 +404,9 @@ if (dashboard) {
 
       }
 
-    // --------------------------------------------------
-    // SEARCH MESSAGES AND LOADING
-    // --------------------------------------------------
+                                                         
+                                  
+                                                         
 
     function searchMessage(message, error = false, needsSignIn = false) {
         searchFeedback.textContent = message;
@@ -484,9 +484,9 @@ if (dashboard) {
             );
     }
 
-    // --------------------------------------------------
-    // CITY THEN AIRPORT AUTOCOMPLETE - IGNAV
-    // --------------------------------------------------
+                                                         
+                                             
+                                                         
 
     const airportSearchUrl = form.dataset.airportSearchUrl;
 
@@ -619,7 +619,7 @@ if (dashboard) {
             }
         }
 
-        // Recherche des villes à partir des résultats des aéroports
+                                                                    
         async function searchCities(query) {
             const airports = await fetchAirports(query);
 
@@ -647,7 +647,7 @@ if (dashboard) {
             renderOptions([...cities.values()], 'city');
         }
 
-        // Afficher un indicateur pendant le chargement
+                                                       
 function showLoading() {
     const li = document.createElement('li');
     const container = document.createElement('div');
@@ -672,7 +672,7 @@ function showLoading() {
     input.setAttribute('aria-expanded', 'true');
 }
 
-// Après le choix d'une ville, recherche de ses aéroports
+                                                         
  async function chooseCity(city) {
         selectedCity = city;
 
@@ -681,7 +681,7 @@ function showLoading() {
 
         closeSuggestions();
 
-       // Afficher le chargement immédiatement
+                                              
        showLoading();
 
        const airports = await fetchAirports(city);
@@ -694,11 +694,11 @@ function showLoading() {
            airport.city.toLowerCase() === city.toLowerCase()
         );
 
-       // Remplacer le chargement par les aéroports
+                                                   
        renderOptions(cityAirports, 'airport');
 }
 
-        // Sélection finale de l'aéroport et de son code IATA
+                                                             
         function selectAirport(airport) {
             input.value = airport.city || airport.name;
             codeInput.value = airport.code;
@@ -712,7 +712,7 @@ function showLoading() {
             }));
         }
 
-        // Recherche pendant la saisie
+                                      
         input.addEventListener('input', () => {
             codeInput.value = '';
             selectedCity = null;
@@ -732,7 +732,7 @@ function showLoading() {
             }, 300);
         });
 
-        // Navigation avec les flèches du clavier
+                                                 
         input.addEventListener('keydown', (event) => {
             if (list.hidden) return;
 
@@ -806,9 +806,9 @@ function showLoading() {
         'destination-suggestions'
     );
 
-    // --------------------------------------------------
-    // FLIGHT SEARCH
-    // --------------------------------------------------
+                                                         
+                    
+                                                         
 
     form.addEventListener('submit', async (event) => {
         event.preventDefault();
@@ -960,9 +960,9 @@ function showLoading() {
         }
     });
 
-    // --------------------------------------------------
-    // SWAP DEPARTURE AND DESTINATION
-    // --------------------------------------------------
+                                                         
+                                     
+                                                         
 
     const origin = originAirport.input;
     const destination = destinationAirport.input;
@@ -994,9 +994,9 @@ function showLoading() {
         announce('Départ et arrivée inversés.');
     });
 
-    // --------------------------------------------------
-    // NAVBAR SEARCH BUTTONS
-    // --------------------------------------------------
+                                                         
+                            
+                                                         
 
     document.querySelector('[data-focus-search]')?.addEventListener('click', () => {
         origin.focus();
@@ -1006,13 +1006,24 @@ function showLoading() {
         });
     });
 
-    document.querySelector('[data-show-search]')?.addEventListener('click', () => {
-        origin.focus();
+    function revealFlightSearch() {
+        form.scrollIntoView({ block: 'center', behavior: reducedMotion.matches ? 'instant' : 'smooth' });
+        origin.focus({ preventScroll: true });
+    }
+
+    document.querySelector('[data-show-search]')?.addEventListener('click', (event) => {
+        event.preventDefault();
+        history.replaceState(null, '', '#flight-search');
+        revealFlightSearch();
     });
 
-    // --------------------------------------------------
-    // MENUS
-    // --------------------------------------------------
+    if (window.location.hash === '#flight-search') {
+        requestAnimationFrame(revealFlightSearch);
+    }
+
+                                                         
+            
+                                                         
 
     const menuButtons = [...document.querySelectorAll('[data-toggle-menu]')];
 
@@ -1059,9 +1070,9 @@ function showLoading() {
         }
     });
 
-    // --------------------------------------------------
-    // DIALOGS
-    // --------------------------------------------------
+                                                         
+              
+                                                         
 
     function openDialog(dialog) {
         closeMenus();
@@ -1069,16 +1080,6 @@ function showLoading() {
         if (dialog && !dialog.open) {
             dialog.showModal();
         }
-    }
-
-    document.querySelectorAll('a[href="#airport-services"]').forEach((link) => {
-        link.addEventListener('click', (event) => {
-            event.preventDefault();
-            openDialog(document.getElementById('services-dialog'));
-        });
-    });
-    if (window.location.hash === '#airport-services') {
-        openDialog(document.getElementById('services-dialog'));
     }
 
     document.querySelectorAll('[data-open-dialog]').forEach((button) => {

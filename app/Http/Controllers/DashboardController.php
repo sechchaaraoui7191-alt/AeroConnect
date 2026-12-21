@@ -68,7 +68,7 @@ class DashboardController extends Controller
             ->limit(3)
             ->get();
 
-        // Premiere ouverture : aucune donnee de demonstration.
+                                                               
         if (! $searchApplied) {
             return view('dashboard', [
                 'announcements' => $announcements,
@@ -89,7 +89,7 @@ class DashboardController extends Controller
         }
 
         try {
-            // Recherche des vols reels avec Ignav.
+                                                   
             $result = $flightSearch->searchOneWay(
                 $originCode,
                 $destinationCode,

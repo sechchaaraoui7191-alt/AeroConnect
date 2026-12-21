@@ -23,7 +23,7 @@
     const render = () => {
         scene.style.setProperty('--flight-progress', String(progress));
         const exit = 1 - smooth(.84, 1, progress);
-        // Keep the selected real photograph throughout the flight.
+                                                                   
         scene.style.setProperty('--plane-front-opacity', String(exit));
         scene.style.setProperty('--plane-rise', `${smooth(.28, 1, progress) * -140}svh`);
         scene.style.setProperty('--plane-scale', String(1 + smooth(0, .65, progress) * .95));
