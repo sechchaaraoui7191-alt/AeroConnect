@@ -2,7 +2,7 @@
 @php
     $visibleAnnouncements = collect($announcements ?? [])->take(3);
 @endphp
-<section class="db-panel db-announcements" aria-labelledby="announcements-heading">
+<section id="airport-announcements" class="db-panel db-announcements" aria-labelledby="announcements-heading">
     <header class="db-panel-header">
         <h2 class="db-section-title" id="announcements-heading">Annonces de l’aéroport</h2>
         @can('viewAny', \App\Models\Announcement::class)

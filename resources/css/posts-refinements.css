@@ -4,3 +4,51 @@
 .ps-editor .ps-profile-upload label { color: #374151; font-size: 13px; font-weight: 600; }
 .ps-editor .ps-profile-upload input[type=file] { display: block; width: 100%; max-width: 100%; margin-top: 10px; background: #f7f8fa; border: 1px solid #eceff3; border-radius: 9px; padding: 8px; color: #617b99; font-size: 12px; }
 .ps-editor .ps-profile-upload input[type=file]::file-selector-button { background: #fff; border: 1px solid #dfe4eb; border-radius: 5px; padding: 5px 8px; color: #475569; cursor: pointer; margin-right: 10px; }
+
+body.db-page.posts-area {
+    background: linear-gradient(rgba(255,255,255,.77),rgba(255,255,255,.88)),url('/media/auth/wing-clouds-pastel-hd.png') center center / cover fixed;
+    min-height: 100vh;
+}
+body.db-page.posts-area .ps-feed-heading h1 {
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: clamp(30px,3.3vw,44px);
+    font-weight: 700;
+    font-style: normal;
+    line-height: 1.2;
+    letter-spacing: -.8px;
+    color: #183152;
+    padding: 0;
+}
+.posts-area .ps-tabs > a { background: transparent; border: 0; border-bottom: 2px solid transparent; border-radius: 0; padding: 11px 4px; margin-right: 22px; color: #4c5c70; }
+.posts-area .ps-tabs > a[aria-current] { background: transparent; border-color: #0057ff; color: #0057ff; }
+.posts-area .ps-item-filters { background: transparent; border: 0; border-radius: 0; padding: 0 0 20px; }
+.posts-area .ps-filter-menu summary { background: rgba(255,255,255,.92); border-color: #d7dce2; color: #23354b; }
+.posts-area .ps-filter-field { color: #455368; }
+.posts-area .ps-filter-options { background: #fff; border-color: #e1e2e6; }
+.posts-area .ps-filter-options input:checked + span { background: transparent; color: #183152; font-weight: 700; }
+.posts-area .ps-filter-options label:hover span { background: #f3f3f3; }
+.posts-area .ps-filter-options input:focus-visible + span { background: transparent; outline: 2px solid #0057ff; outline-offset: -2px; }
+.posts-area .ps-explore-grid { grid-template-columns: repeat(3,minmax(0,1fr)); align-items: start; gap: 22px; }
+.posts-area .ps-tile { aspect-ratio: auto; border: 1px solid rgba(215,220,226,.9); border-radius: 16px; background: rgba(255,255,255,.96); box-shadow: 0 8px 24px rgba(25,45,68,.06); }
+.posts-area .ps-tile-link { aspect-ratio: 4/3; height: auto; overflow: hidden; background: #fafafa; }
+.posts-area .ps-tile-link img { object-fit: contain; }
+.posts-area .ps-tile-placeholder { background: #f6f6f6; }
+.posts-area .ps-tile-info { padding: 18px; }
+.posts-area .ps-tile-info h2 { margin: 0 0 7px; font-size: 18px; font-weight: 700; line-height: 1.35; overflow-wrap: anywhere; }
+.posts-area .ps-tile-info h2 a { color: #183152; text-decoration: none; }
+.posts-area .ps-tile-info > p { margin: 0; color: #657184; font-size: 13px; }
+ .posts-area .ps-tile { position: relative; }
+.posts-area .ps-options-trigger { position:absolute; top:10px; right:10px; z-index:3; display:grid; place-items:center; width:36px; height:36px; padding:0; border:0; border-radius:6px; background:transparent; color:#263446; cursor:pointer; box-shadow:none; }
+.posts-area .ps-options-trigger:hover { background:transparent; color:#0057ff; }
+.posts-area .ps-options-trigger:focus-visible { outline:2px solid #0057ff; outline-offset:3px; }
+.posts-area .ps-tile:has(.ps-options-trigger) .ps-tile-stack { right:54px; }
+dialog.ps-options-dialog { position:fixed; inset:0; margin:auto; height:fit-content; max-height:calc(100dvh - 40px); width:min(400px,calc(100vw - 40px)); padding:0; overflow:auto; border:1px solid rgba(255,255,255,.2); border-radius:18px; background:rgba(24,32,43,.78); backdrop-filter:blur(18px); -webkit-backdrop-filter:blur(18px); color:#f5f6f8; box-shadow:0 20px 70px rgba(0,0,0,.2); }
+.ps-options-dialog::backdrop { background:rgba(8,16,28,.32); }
+.ps-options-dialog nav { display:flex; flex-direction:column; }
+.ps-options-dialog :is(a,button) { display:flex; align-items:center; justify-content:center; box-sizing:border-box; width:100%; min-height:58px; padding:16px 24px; margin:0; border:0; border-bottom:1px solid rgba(255,255,255,.14); background:transparent; color:inherit; font:inherit; font-size:15px; text-decoration:none; cursor:pointer; }
+.ps-options-dialog :is(a,button):last-child { border-bottom:0; }
+.ps-options-dialog :is(a,button):hover { background:rgba(255,255,255,.08); }
+.ps-options-dialog .ps-options-delete { color:#ff8291; font-weight:600; }
+.ps-options-dialog :is(a,button):focus-visible { outline:2px solid #0057ff; outline-offset:-4px; }
+@media(max-width:900px) { .posts-area .ps-explore-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 16px; } }
+@media(max-width:540px) { .posts-area .ps-explore-grid { grid-template-columns: 1fr; } .posts-area .ps-tile-info { padding: 16px; } body.db-page.posts-area .ps-feed-heading h1 { font-size: 30px; letter-spacing: -.4px; } }

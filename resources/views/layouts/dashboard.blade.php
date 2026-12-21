@@ -9,7 +9,7 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @stack('head')
 </head>
-<body class="db-page @yield('body_class') {{ request()->routeIs('dashboard') ? 'db-dashboard-page' : '' }} {{ request()->routeIs('reviews.*') ? 'rv-mode' : '' }} {{ request()->routeIs('profile.*', 'notifications.*', 'complaints.*') ? 'pf-body' : '' }}">
+<body class="db-page @yield('body_class') {{ request()->routeIs('posts.*') ? 'posts-area' : '' }} {{ request()->routeIs('admin.announcements.*') ? 'announcements-area' : '' }} {{ request()->routeIs('dashboard') ? 'db-dashboard-page' : '' }} {{ request()->routeIs('reviews.*') ? 'rv-mode' : '' }} {{ request()->routeIs('profile.*', 'notifications.*', 'complaints.*') ? 'pf-body' : '' }}">
     <header class="db-header">
         <div class="db-header-inner">
             <a class="db-brand" href="{{ route('dashboard') }}" aria-label="AeroConnect, mon espace">
@@ -20,23 +20,12 @@
             <nav class="db-nav" aria-label="Navigation principale">
                 <a @if (request()->routeIs('dashboard')) class="is-active" aria-current="page" @endif href="{{ route('dashboard') }}">Mon espace</a>
                 <a href="{{ request()->routeIs('dashboard') ? '#flight-search' : route('dashboard').'#flight-search' }}" data-show-search>Vols</a>
-                <a href="{{ request()->routeIs('dashboard') ? '#airport-services' : route('dashboard').'#airport-services' }}">Services</a>
                 @can('viewAny', \App\Models\Announcement::class)
                     <a @if (request()->routeIs('admin.*')) class="is-active" aria-current="page" @endif href="{{ route('admin.announcements.index') }}">Annonces</a>
                 @endcan
                 <a @if (request()->routeIs('reviews.*')) class="is-active" aria-current="page" @endif href="{{ route('reviews.index') }}">Avis</a>
-                <a @if (request()->routeIs('posts.*')) class="is-active" aria-current="page" @endif href="{{ route('posts.index') }}">Posts</a>
-                @if (request()->routeIs('posts.*'))
-                    <details class="ps-header-menu ps-nav-menu"><summary>Aide</summary><section class="db-popover"><h2>Objets perdus et trouvés</h2><p>Signalez un objet perdu ou trouvé, échangez des informations dans les commentaires et conservez vos likes.</p><p>Le menu « … » permet de modifier ou supprimer vos posts. Depuis Modifier, passez le signalement en « Résolu » lorsque l’objet est retrouvé ou rendu.</p></section></details>
-                @elseif (request()->routeIs('reviews.*'))
-                    <details class="ps-header-menu ps-nav-menu"><summary>Aide</summary><section class="db-popover"><h2>Avis voyageurs</h2><p>Recherchez une ville ou un pays, ou sélectionnez un lieu sur la carte. Consultez sa note moyenne et les expériences des voyageurs, puis partagez votre avis avec une note et jusqu’à cinq photos.</p></section></details>
-                @elseif (request()->routeIs('notifications.*', 'complaints.*'))
-                    <details class="ps-header-menu ps-nav-menu"><summary>Aide</summary><section class="db-popover"><h2>Vos notifications</h2><p>Retrouvez les likes et commentaires sur vos posts. Cliquez sur une notification pour ouvrir le contenu concerné.</p></section></details>
-                @elseif (request()->routeIs('profile.*'))
-                    <details class="ps-header-menu ps-nav-menu"><summary>Aide</summary><section class="db-popover"><h2>Votre profil</h2><p>Modifiez votre nom, votre présentation et votre photo. Pour changer de mot de passe, saisissez d’abord le mot de passe actuel.</p></section></details>
-                @else
-                    <button type="button" class="db-nav-link">Aide</button>
-                @endif
+                <a @if (request()->routeIs('posts.*')) class="is-active" aria-current="page" @endif href="{{ route('posts.index') }}">Publications</a>
+                    <button type="button" class="db-nav-link" data-traveler-help="traveler-help-dialog" aria-haspopup="dialog">Aide</button>
             </nav>
 
             <div class="db-header-actions">

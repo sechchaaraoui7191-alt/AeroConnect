@@ -11,7 +11,7 @@
                      
     <div class="db-ticket-printer">
         <div class="db-printer-top">
-            <span class="db-printer-label">TICKET PRINTER</span>
+            <span class="db-printer-label">IMPRESSION DU BILLET</span>
             <span class="db-printer-light"></span>
         </div>
 
@@ -194,7 +194,7 @@
             </div>
 
             <span class="db-ticket-stub-bottom">
-                BOARDING PASS
+                BILLET DE SIMULATION
             </span>
 
         </aside>

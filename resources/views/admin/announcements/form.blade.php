@@ -1,7 +1,7 @@
 @extends('layouts.dashboard')
 @section('title', 'Gérer une annonce — AeroConnect')
 @section('content')
-<main class="db-main db-admin-main">
+<main class="db-main db-admin-main db-announcement-editor">
     <a class="db-text-button" href="{{ route('admin.announcements.index') }}">← Toutes les annonces</a>
     <header class="db-admin-heading"><div><p class="db-admin-eyebrow">Annonces</p><h1>{{ $announcement->exists ? 'Modifier l’annonce' : 'Créer une annonce' }}</h1></div></header>
     <form class="db-panel db-admin-form" method="POST" enctype="multipart/form-data" action="{{ $announcement->exists ? route('admin.announcements.update', $announcement) : route('admin.announcements.store') }}">
@@ -13,7 +13,7 @@
         <label for="title">Titre</label>
         <input id="title" name="title" value="{{ old('title', $announcement->title) }}" maxlength="150" required>
         <label for="content">Texte (facultatif si vous ajoutez une image)</label>
-        <textarea id="content" name="content" rows="8" maxlength="5000">{{ old('content', $announcement->content) }}</textarea>
+        <textarea id="content" name="content" rows="5" maxlength="5000">{{ old('content', $announcement->content) }}</textarea>
         <label for="images">Photos de l’annonce (5 au maximum)</label>
         <input type="file" id="images" name="images[]" multiple accept="image/jpeg,image/png,image/webp">
         @if ($announcement->photoPaths())

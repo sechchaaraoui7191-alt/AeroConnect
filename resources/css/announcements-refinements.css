@@ -1,0 +1,39 @@
+body.db-page.announcements-area {
+    background: linear-gradient(rgba(255,255,255,.77),rgba(255,255,255,.88)),url('/media/auth/wing-clouds-pastel-hd.png') center center / cover fixed;
+    min-height: 100vh;
+}
+.announcements-area .db-admin-main { max-width: 960px; padding-top: 28px; }
+.announcements-area .db-admin-heading { margin: 12px 0 24px; }
+.announcements-area .db-admin-heading h1 { font-size: clamp(27px,3vw,34px); }
+.announcements-area .db-admin-heading p:not(.db-admin-eyebrow) { font-size: 14px; }
+.announcements-area .db-admin-panel { padding: 22px; background: rgba(255,255,255,.95); }
+.announcements-area .db-admin-row { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: center; gap: 18px; padding: 18px 0; }
+.announcements-area .db-admin-row.has-photo { grid-template-columns: 124px minmax(0,1fr) auto; }
+.announcements-area .db-admin-row:first-child { padding-top: 0; }
+.announcements-area .db-admin-row:last-child { padding-bottom: 0; }
+.announcements-area .db-admin-compact-photo { display: block; width: 124px; height: 94px; object-fit: contain; border-radius: 9px; background: #fafafa; }
+.announcements-area .db-admin-row h2 { font-size: 17px; line-height: 1.4; margin: 7px 0; }
+.announcements-area .db-admin-row p { font-size: 13px; line-height: 1.5; }
+.announcements-area .db-admin-row p:empty { display: none; }
+.announcements-area .db-admin-row small { display: block; font-size: 12px; margin-top: 6px; }
+.announcements-area .db-announcement-category { font-size: 12px; }
+.announcements-area .db-admin-actions { gap: 12px; }
+.announcements-area :is(.db-admin-secondary,.db-admin-action) { min-height: 38px; padding: 9px 14px; font-size: 13px; }
+.announcements-area .db-admin-danger-link { font-size: 13px; }
+.announcements-area .db-announcement-editor { max-width: 760px; }
+.announcements-area .db-admin-form { padding: 24px; background: rgba(255,255,255,.96); }
+.announcements-area .db-admin-form label { font-size: 13px; margin-bottom: 6px; }
+.announcements-area .db-admin-form :is(input,select,textarea) { padding: 9px 11px; font-size: 14px; }
+.announcements-area .db-admin-form > :is(input,textarea) { margin-bottom: 16px; }
+.announcements-area .db-admin-form textarea { min-height: 126px; }
+.announcements-area .db-admin-fields { gap: 16px; grid-template-columns: repeat(2,minmax(0,1fr)); }
+.announcements-area .db-admin-form .db-admin-actions { margin-top: 20px; }
+@media(max-width:700px) {
+    .announcements-area .db-admin-main { padding-top: 20px; }
+    .announcements-area .db-admin-panel,.announcements-area .db-admin-form { padding: 18px; }
+    .announcements-area .db-admin-row.has-photo { grid-template-columns: 88px minmax(0,1fr); gap: 14px; }
+    .announcements-area .db-admin-row:not(.has-photo) { grid-template-columns: minmax(0,1fr); }
+    .announcements-area .db-admin-compact-photo { width: 88px; height: 76px; }
+    .announcements-area .db-admin-row .db-admin-actions { grid-column: 1/-1; justify-content: flex-end; }
+}
+@media(max-width:480px) { .announcements-area .db-admin-fields { grid-template-columns: 1fr; } }

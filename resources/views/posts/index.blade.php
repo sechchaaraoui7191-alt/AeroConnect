@@ -1,12 +1,12 @@
 @extends('layouts.dashboard')
-@section('title', 'Posts — Objets perdus et trouvés — AeroConnect')
+@section('title', 'Objets perdus et trouvés — AeroConnect')
 @section('content')
 <main class="db-main ps-page ps-explore-page">
-    <header class="ps-feed-heading"><h1>Objets perdus &amp; trouvés</h1><a class="ps-primary" href="{{ route('posts.create') }}"><x-dashboard.icon name="plus" />Signaler un objet</a></header>
+    <header class="ps-feed-heading"><h1>Objets perdus et trouvés</h1><a class="ps-primary" href="{{ route('posts.create') }}"><x-dashboard.icon name="plus" />Signaler un objet</a></header>
     @include('posts.feedback')
     <div class="ps-feed-layout">
         <section class="ps-feed" aria-label="Fil des publications">
-            <nav class="ps-tabs" aria-label="Filtrer les publications"><a href="{{ route('posts.index', ['kind' => $kind, 'state' => $state]) }}" @if (! $mine) aria-current="page" @endif>Tous les posts</a><a href="{{ route('posts.index', ['mine' => 1, 'kind' => $kind, 'state' => $state]) }}" @if ($mine) aria-current="page" @endif>Mes posts</a></nav>
+            <nav class="ps-tabs" aria-label="Filtrer les publications"><a href="{{ route('posts.index', ['kind' => $kind, 'state' => $state]) }}" @if (! $mine) aria-current="page" @endif>Toutes les publications</a><a href="{{ route('posts.index', ['mine' => 1, 'kind' => $kind, 'state' => $state]) }}" @if ($mine) aria-current="page" @endif>Mes publications</a></nav>
             <form class="ps-item-filters" method="GET" action="{{ route('posts.index') }}">
                 @if ($mine)<input type="hidden" name="mine" value="1">@endif
                 @include('posts.filter', ['name' => 'kind', 'label' => 'Type', 'value' => $kind, 'options' => ['' => 'Tous les objets', 'lost' => 'Objets perdus', 'found' => 'Objets trouvés']])

@@ -14,13 +14,13 @@
                     $announcement->expires_at?->isPast() ? 'Expirée' : ($announcement->published_at?->isFuture() ? 'Programmée' : 'Publiée')
                 );
             @endphp
-            <article class="db-admin-row">
+            <article class="db-admin-row {{ $announcement->image_path ? 'has-photo' : '' }}">
+                @if ($announcement->image_path)<img class="db-admin-compact-photo" src="{{ route('announcements.image', $announcement) }}" alt="{{ $announcement->title }}" loading="lazy">@endif
                 <div class="db-admin-row-content">
                     <span class="db-announcement-category">{{ $state }}</span>
                     <span class="db-announcement-category">{{ ['information' => 'Information', 'services' => 'Services', 'travaux' => 'Travaux'][$announcement->category] ?? 'Information' }}</span>
                     <h2>{{ $announcement->title }}</h2>
                     <p>{{ \Illuminate\Support\Str::limit($announcement->content ?? '', 140) }}</p>
-                    @if ($announcement->image_path)<img class="db-announcement-image db-announcement-thumbnail" src="{{ route('announcements.image', $announcement) }}" alt="{{ $announcement->title }}" loading="lazy">@endif
                     <small>{{ $announcement->author?->name ?? 'Ancien compte' }} · {{ $announcement->published_at?->format('d/m/Y H:i') ?? 'Non publiée' }}</small>
                 </div>
                 <div class="db-admin-actions">
