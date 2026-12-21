@@ -56,9 +56,9 @@ class AuthenticationFlowTest extends TestCase
     public function test_login_page_preserves_accessible_form_and_current_background(): void
     {
         $this->get(route('login'))->assertOk()
-            ->assertSee('data-sky-panel', false)
-            ->assertSee('auth-terminal-background', false)
-            ->assertSee('media/auth/wing-clouds-pastel-hd.png', false)
+            ->assertSee('id="bgVideo"', false)
+            ->assertSee('media/auth/clouds-poster.jpg', false)
+            ->assertSee('media/auth/clouds-4k.mp4', false)
             ->assertSee('Connexion')
             ->assertSee('name="email"', false)
             ->assertSee('name="password"', false)
