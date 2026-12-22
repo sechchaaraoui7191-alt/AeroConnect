@@ -74,6 +74,80 @@ class AuthenticationFlowTest extends TestCase
             ->assertSee('voyageur@example.test');
     }
 
+    public function test_registration_opens_directly_in_the_shared_account_panel(): void
+    {
+        $this->get(route('register'))->assertOk()
+            ->assertSee('id="registerForm"', false)
+            ->assertSee('media/auth/clouds-4k.mp4', false)
+            ->assertSee('Créer le compte')
+            ->assertDontSee('name="role"', false)
+            ->assertDontSee('name="admin_code"', false)
+            ->assertDontSee('Choisissez votre profil');
+
+        $this->from(route('login').'#register')->post(route('register.store'), [])
+            ->assertRedirect(route('register'))->assertSessionHasErrors(['name', 'email', 'password']);
+
+    }
+
+    public function test_registration_displays_validation_errors(): void
+    {
+        $this->withViewErrors(['name' => 'Le nom complet est obligatoire.'])
+            ->view('auth.register')->assertSee('Le nom complet est obligatoire.');
+    }
+
+    public function test_public_registration_cannot_create_an_administrator(): void
+    {
+        $this->post(route('register.store'), $this->registrationData([
+            'role' => 'administrateur', 'service' => 'Administration', 'admin_code' => 'injection',
+        ]))->assertRedirect(route('login'));
+
+        $this->assertSame(UserRole::Voyageur, User::sole()->role);
+        $this->assertNull(User::sole()->service);
+    }
+
+    public function test_admin_seeder_preserves_accounts_passwords_and_contents_and_keeps_only_the_owner(): void
+    {
+        $owner = User::factory()->create(['email' => 'souadechchaaraoui2007@gmail.com', 'role' => UserRole::Voyageur, 'password' => self::PASSWORD]);
+        $other = $this->user(UserRole::Administrateur);
+        $ownerBefore = $owner->fresh()->getRawOriginal();
+        $otherBefore = $other->fresh()->getRawOriginal();
+        $post = new \App\Models\Post([ 'title' => 'Objet perdu', 'body' => 'Un objet à retrouver', 'kind' => 'lost', 'location' => 'Terminal', 'occurred_on' => today(), 'status' => 'open']);
+        $post->author()->associate($other);
+        $post->save();
+        $announcement = new \App\Models\Announcement([ 'title' => 'Information', 'content' => 'Informations voyageurs', 'category' => 'information', 'status' => 'draft']);
+        $announcement->author()->associate($other);
+        $announcement->save();
+        $postBefore = $post->fresh()->getRawOriginal();
+        $announcementBefore = $announcement->fresh()->getRawOriginal();
+        (new \Database\Seeders\AdminSeeder)->run();
+        (new \Database\Seeders\AdminSeeder)->run();
+        $ownerBefore['role'] = 'administrateur';
+        $otherBefore['role'] = 'voyageur';
+        $this->assertSame($ownerBefore, $owner->fresh()->getRawOriginal());
+        $this->assertSame($otherBefore, $other->fresh()->getRawOriginal());
+        $this->assertSame($postBefore, $post->fresh()->getRawOriginal());
+        $this->assertSame($announcementBefore, $announcement->fresh()->getRawOriginal());
+        $this->assertSame(1, User::where('role', 'administrateur')->count());
+        $this->assertDatabaseCount('users', 2);
+        $this->assertTrue(Hash::check(self::PASSWORD, $owner->fresh()->password));
+        $this->actingAs($other->fresh())->get(route('admin.announcements.index'))->assertForbidden();
+        $this->actingAs($owner->fresh())->get(route('admin.announcements.index'))->assertOk();
+    }
+
+    public function test_admin_seeder_changes_nothing_when_the_owner_is_missing(): void
+    {
+        $other = $this->user(UserRole::Administrateur);
+        $before = $other->fresh()->getRawOriginal();
+        try {
+            (new \Database\Seeders\AdminSeeder)->run();
+            $this->fail('Missing owner must be rejected.');
+        } catch (\RuntimeException $exception) {
+            $this->assertStringContainsString('compte propriétaire', $exception->getMessage());
+        }
+        $this->assertSame($before, $other->fresh()->getRawOriginal());
+        $this->assertDatabaseCount('users', 1);
+    }
+
     public function test_voyageur_registration_ignores_admin_fields_and_leaves_a_guest(): void
     {
         $this->get(route('register'))->assertOk();

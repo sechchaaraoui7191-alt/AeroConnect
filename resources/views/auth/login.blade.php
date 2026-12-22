@@ -1,8 +1,23 @@
+@php
+    $initialPanel = $accountMode ?? (($forgotPassword ?? false) ? 'forgot' : 'login');
+    $forgotPassword = $initialPanel === 'forgot';
+    $panelTitles = ['register' => 'Inscription', 'login' => 'Connexion', 'forgot' => 'Mot de passe oublié', 'reset' => 'Nouveau mot de passe', 'code' => 'Vérification de connexion'];
+@endphp
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>AeroConnect — Connexion</title>
+<title>AeroConnect — {{ $panelTitles[$initialPanel] }}</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+.recovery-submit{margin-top:22px}
+.panel{max-height:calc(100dvh - 160px);overflow-y:auto;border-radius:18px;scrollbar-width:thin}
+.card .help{font-size:13px;line-height:1.6;color:rgba(255,255,255,.8);margin-top:12px}
+.card .help a{color:#9fd0ff}
+.card button:disabled{opacity:.5;cursor:not-allowed}
+.code-field input{text-align:center;font-size:26px;letter-spacing:.28em}
+.secondary-submit{margin-top:12px;background:rgba(255,255,255,.08);color:#fff;border:1px solid rgba(255,255,255,.25)}
+.secondary-submit:hover{background:rgba(255,255,255,.16)}
+.msg-success{background:rgba(45,160,120,.18);border-color:rgba(140,220,190,.45)}
 html,body{height:100%}
 body{font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#fff;overflow:hidden;
 background:
@@ -40,7 +55,7 @@ body:is(.landing,.login) .logo{top:14px}
 .leave{position:fixed;z-index:4;left:5vw;top:50%;max-width:46vw;opacity:0;transform:translateY(calc(-50% + 30px));pointer-events:none;
  transition:opacity .8s ease .55s,transform .8s cubic-bezier(.22,1,.36,1) .55s}
 .leave small{display:block;letter-spacing:.32em;font-size:11px;color:rgba(255,255,255,.65);margin-bottom:14px}
-.leave h1{font-size:clamp(56px,6.4vw,98px);font-weight:600;line-height:1.04;letter-spacing:-.02em;text-shadow:0 4px 30px rgba(0,0,0,.55)}
+.leave h1{font-size:clamp(42px,4.3vw,72px);font-weight:600;line-height:1.04;letter-spacing:-.02em;text-shadow:0 4px 30px rgba(0,0,0,.55)}
 body:is(.landing,.login) .leave{opacity:1;transform:translateY(-50%)}
 .panel{position:fixed;z-index:4;right:4.5vw;top:50%;transform:translateY(-42%);width:min(400px,92vw);opacity:0;pointer-events:none;
  transition:opacity .8s ease .8s,transform .8s cubic-bezier(.22,1,.36,1) .8s}
@@ -51,7 +66,12 @@ body.login .panel{opacity:1;transform:translateY(-50%);pointer-events:auto}
 .card label{display:block;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.65);margin:14px 0 7px}
 .field input{width:100%;height:52px;border-radius:13px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.08);color:#fff;padding:0 15px;font-size:16px;outline:none}
 .field input:focus{border-color:#6db3ff;box-shadow:0 0 0 3px rgba(80,160,255,.25)}
-.pw{position:relative}.pw button{position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:0;color:rgba(255,255,255,.75);font-size:13px;cursor:pointer;padding:8px}
+.pw{position:relative}.pw input{padding-right:58px}.pw button{position:absolute;right:5px;top:50%;transform:translateY(-50%);display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:10px;background:none;border:0;color:rgba(255,255,255,.85);cursor:pointer;padding:10px}
+.pw button:hover{background:rgba(255,255,255,.1);color:#fff}
+.pw button:focus-visible{outline:2px solid #9fd0ff;outline-offset:1px}
+.pw button svg{width:22px;height:22px;flex:none}
+.pw button .eye-closed,.pw button[aria-pressed="true"] .eye-open{display:none}
+.pw button[aria-pressed="true"] .eye-closed{display:block}
 .row{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:16px 0;font-size:14px}
 .row label{display:flex;gap:8px;align-items:center;text-transform:none;letter-spacing:0;font-size:14px;margin:0;color:rgba(255,255,255,.85)}
 .row a,.switch a{color:#9fd0ff;text-decoration:none}
@@ -113,75 +133,128 @@ body.nav-back:is(.landing,.login) .navbar{transition:top .35s cubic-bezier(.22,1
 .step b{font-size:34px;font-weight:600}
 .step h3{margin:12px 0 8px;font-size:18px}
 .step p{color:rgba(255,255,255,.84);line-height:1.65;font-size:15px}
-.cta{background:rgba(255,255,255,.94);color:#07101f;border-radius:24px;padding:40px;display:flex;justify-content:space-between;align-items:center;gap:28px}
+.cta{background:rgba(8,14,26,.62);color:#fff;border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:0 30px 70px rgba(0,0,0,.4);border-radius:24px;padding:40px;display:flex;justify-content:space-between;align-items:center;gap:28px}
 .cta h2{font-size:clamp(28px,3.6vw,42px);text-shadow:none}
-.cta p{color:rgba(7,16,31,.72);margin-top:10px;line-height:1.6}
-.cta button{flex:none;border:0;border-radius:999px;background:#07101f;color:#fff;padding:16px 28px;font-size:15px;font-weight:650;cursor:pointer}
-.cta button:hover{background:#16263f}
+.cta p{color:rgba(255,255,255,.82);margin-top:10px;line-height:1.6}
+.cta button{flex:none;border:1px solid rgba(255,255,255,.28);border-radius:999px;background:rgba(255,255,255,.08);color:#fff;padding:16px 28px;font-size:15px;font-weight:650;cursor:pointer}
+.cta button:hover{background:rgba(255,255,255,.18)}
+.cta button:focus-visible{outline:2px solid #9fd0ff;outline-offset:4px}
+.navbar .register-btn{border:1px solid rgba(255,255,255,.32);background:rgba(255,255,255,.08)}
 .info footer{text-align:center;color:rgba(255,255,255,.62);font-size:13px;margin-top:42px}
 .reveal{opacity:0;transform:translateY(12px);transition:opacity .35s ease,transform .35s cubic-bezier(.22,1,.36,1)}
 .reveal.in{opacity:1;transform:none}
 @media(max-width:760px){.grid,.steps{grid-template-columns:1fr}.cta{flex-direction:column;align-items:flex-start;padding:30px}.info{padding:0 6vw 50px}}
+@media(max-width:1100px){body:is(.landing,.login) .navbar{top:76px}.navbar a{padding:8px 10px}}
+@media(max-width:760px){
+ .navbar{width:calc(100% - 24px);max-width:560px;flex-wrap:wrap;justify-content:center;border-radius:22px;overflow:visible}
+ body:is(.landing,.login) .navbar{top:64px}
+ .leave{top:28vh}.leave h1{font-size:clamp(32px,7vw,44px)}
+ body.login .leave{opacity:0;visibility:hidden}
+ .panel{top:155px;bottom:auto;max-height:calc(100dvh - 175px);overflow-y:auto;border-radius:18px}
+}
+.register-fields{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}.register-fields .full{grid-column:1/-1}.register-submit{margin-top:20px}.register-help{font-size:12px;line-height:1.5;color:rgba(255,255,255,.72);margin-top:8px}.register-errors{padding-left:16px}.panel:has(#registerForm:not([hidden])){width:min(500px,92vw)}@media(max-width:520px){.register-fields{grid-template-columns:1fr}.register-fields .full{grid-column:auto}}
 </style></head>
 <body>
 <div class="scene"><video id="bgVideo" autoplay muted loop playsinline preload="auto" poster="{{ asset('media/auth/clouds-poster.jpg') }}"><source src="{{ asset('media/auth/clouds-4k.mp4') }}" type="video/mp4"></video></div>
 <div class="rim" aria-hidden="true"></div>
 <div class="logo"><img src="{{ asset('media/auth/aeroconnect-logo-white-transparent.png') }}" alt="AeroConnect"></div>
 <div class="indice" aria-hidden="true">Cliquer pour commencer</div>
-<nav class="navbar" aria-label="Navigation"><a href="#">Mon espace</a><a href="#">Vols</a><a href="#">Services</a><a href="#">Avis</a><a href="#">Posts</a><a href="#">Aide</a><a href="#" class="login-btn" aria-label="Login"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c1.6-3.6 4.3-5.4 7.5-5.4s5.9 1.8 7.5 5.4"/></svg>Login</a></nav>
-<div class="leave"><small>AEROCONNECT</small><h1>Leave the<br>itinerary<br>behind.</h1></div>
-<section class="panel"><form class="card" id="loginForm" method="post" action="{{ route('login.submit') }}">
+<nav class="navbar" aria-label="Navigation principale">
+<a href="{{ route('dashboard') }}">Mon espace</a>
+<a href="{{ route('dashboard') }}#flight-search">Vols</a>
+<a href="{{ route('reviews.index') }}">Avis</a>
+<a href="{{ route('posts.index') }}">Publications</a>
+<a href="#login" class="login-btn" data-login aria-label="Se connecter"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c1.6-3.6 4.3-5.4 7.5-5.4s5.9 1.8 7.5 5.4"/></svg>Se connecter</a>
+<a href="{{ route('register') }}" class="register-btn">Inscription</a>
+</nav>
+<div class="leave"><small>AEROCONNECT</small><h1>Des voyages à vivre,<br>des expériences<br>à partager.</h1></div>
+<section class="panel" aria-label="Accès au compte"><form class="card" id="loginForm" method="post" action="{{ route('login.submit') }}" @if ($initialPanel !== 'login') hidden @endif>
 @csrf
 <h2>Bon retour</h2><p class="sub">Connectez-vous à votre compte AeroConnect.</p>
-@if (session('success') || session('status'))<div class="msg" role="status">{{ session('success') ?? session('status') }}</div>@endif
+@if ($initialPanel === 'login')
+@if (session('success') || session('status'))<div class="msg msg-success" role="status">{{ session('success') ?? session('status') }}</div>@endif
 @error('email')<div class="msg" role="alert">{{ $message }}</div>@enderror
 @error('password')<div class="msg" role="alert">{{ $message }}</div>@enderror
-<label for="email">Email</label><div class="field"><input id="email" name="email" type="email" autocomplete="email" inputmode="email" placeholder="vous@exemple.com" required value="{{ is_string(old('email')) ? old('email') : '' }}"></div>
-<label for="password">Mot de passe</label><div class="field pw"><input id="password" name="password" type="password" autocomplete="current-password" placeholder="••••••••" required><button type="button" id="showBtn" aria-pressed="false">Voir</button></div>
-<div class="row"><label><input type="checkbox" name="remember"> Se souvenir de moi</label><a href="{{ route('password.request') }}">Mot de passe oublié ?</a></div>
+@endif
+<label for="email">Adresse e-mail</label><div class="field"><input id="email" name="email" type="email" autocomplete="email" inputmode="email" placeholder="vous@exemple.com" required value="{{ is_string(old('email')) ? old('email') : '' }}"></div>
+<label for="password">Mot de passe</label><div class="field pw"><input id="password" name="password" type="password" autocomplete="current-password" placeholder="••••••••" required><button type="button" id="showBtn" data-toggle-password="password" aria-controls="password" aria-label="Afficher le mot de passe" title="Afficher le mot de passe" aria-pressed="false"><svg class="eye-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg><svg class="eye-closed" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m3 3 18 18M10.6 10.6a2 2 0 0 0 2.8 2.8M9.9 5.2A11 11 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.1 4.1M6.2 6.2A18 18 0 0 0 2 12s3.5 7 10 7a12 12 0 0 0 5.1-1.1"/></svg></button></div>
+<div class="row"><label><input type="checkbox" name="remember"> Se souvenir de moi</label><a href="{{ route('password.request') }}" id="forgotLink">Mot de passe oublié ?</a></div>
 <button class="submit" type="submit">Se connecter</button>
 <p class="switch">Pas encore de compte ? <a href="{{ route('register') }}">Créer un compte</a></p>
-</form></section>
+</form>
+<form class="card" id="forgotPasswordForm" method="post" action="{{ route('password.email') }}" @unless ($forgotPassword) hidden @endunless>
+@csrf
+<h2>Mot de passe oublié ?</h2>
+<p class="sub">Saisissez l’adresse e-mail de votre compte pour recevoir un lien de réinitialisation.</p>
+@if ($forgotPassword)
+@if (session('status'))<div class="msg msg-success" role="status">{{ session('status') }}</div>@endif
+@error('email')<div class="msg" id="forgot-email-error" role="alert">{{ $message }}</div>@enderror
+@endif
+<label for="forgot-email">Adresse e-mail</label>
+<div class="field"><input id="forgot-email" name="email" type="email" autocomplete="email" inputmode="email" maxlength="255" placeholder="vous@exemple.com" required value="{{ is_string(old('email')) ? old('email') : '' }}" aria-invalid="{{ $forgotPassword && $errors->has('email') ? 'true' : 'false' }}" @if ($forgotPassword && $errors->has('email')) aria-describedby="forgot-email-error" @endif></div>
+<button class="submit recovery-submit" type="submit">Recevoir le lien par e-mail</button>
+<p class="switch"><a href="{{ route('login') }}#login" id="returnToLogin">Retour à la connexion</a></p>
+</form>
+@include('auth.account-register-panel')
+@if ($initialPanel === 'reset') @include('auth.account-reset-panel') @endif
+@if ($initialPanel === 'code') @include('auth.account-code-panel') @endif
+</section>
 <main class="info" id="landingInfo">
 <div class="wrap">
 <p class="scroll-hint">Découvrir AeroConnect</p>
 <section class="reveal"><h2>Tout votre voyage, dans un seul espace.</h2>
-<p class="lead">AeroConnect rassemble vos vols, vos destinations, les avis des voyageurs et la communauté, pour préparer chaque départ avec confiance.</p></section>
+<p class="lead">Recherchez un vol, consultez les avis par destination et échangez autour des objets perdus et trouvés. Retrouvez aussi les annonces de l’aéroport dans votre espace AeroConnect.</p></section>
 <section class="grid">
-<article class="feat reveal"><h3>Vols &amp; billets</h3><p>Retrouvez vos réservations et vos billets, et gardez toutes les informations de votre voyage à portée de main.</p></article>
-<article class="feat reveal"><h3>Destinations &amp; avis</h3><p>Explorez les destinations et lisez les avis des voyageurs avant de choisir votre prochaine escale.</p></article>
-<article class="feat reveal"><h3>Posts des voyageurs</h3><p>Partagez vos expériences, commentez et découvrez les récits de la communauté AeroConnect.</p></article>
-<article class="feat reveal"><h3>Annonces &amp; notifications</h3><p>Restez informé grâce aux annonces et aux notifications, sans manquer une information importante.</p></article>
-<article class="feat reveal"><h3>Réclamations &amp; support</h3><p>Un souci pendant le voyage ? Déposez une réclamation et suivez-la depuis votre espace.</p></article>
-<article class="feat reveal"><h3>Votre profil voyageur</h3><p>Vos informations, votre activité et vos préférences, réunis dans votre espace personnel sécurisé.</p></article>
+<article class="feat reveal"><h3>Vols et billet de simulation</h3><p>Recherchez des vols par trajet et par date, puis créez un billet de simulation à télécharger en PDF. Ce billet ne constitue pas une réservation.</p></article>
+<article class="feat reveal"><h3>Destinations et avis</h3><p>Sélectionnez une destination sur la carte, consultez les notes et partagez votre avis avec vos photos.</p></article>
+<article class="feat reveal"><h3>Objets perdus et trouvés</h3><p>Signalez un objet perdu ou trouvé, ajoutez des photos et échangez dans les commentaires pour faciliter les retrouvailles.</p></article>
+<article class="feat reveal"><h3>Annonces de l’aéroport</h3><p>Consultez les informations publiées par l’administration et les photos qui les accompagnent.</p></article>
+<article class="feat reveal"><h3>Vos notifications</h3><p>Retrouvez les mentions « J’aime » et les commentaires reçus sur vos publications, puis ouvrez le contenu concerné.</p></article>
+<article class="feat reveal"><h3>Votre profil</h3><p>Modifiez votre nom, votre présentation, votre photo et votre mot de passe depuis votre espace personnel.</p></article>
 </section>
 <section class="reveal"><h2>Comment ça marche</h2><div class="steps">
 <div class="step"><b>1</b><h3>Créez votre compte</h3><p>Inscrivez-vous en quelques instants et accédez à votre espace AeroConnect.</p></div>
 <div class="step"><b>2</b><h3>Préparez votre voyage</h3><p>Consultez les vols, les destinations et les avis pour choisir en toute confiance.</p></div>
-<div class="step"><b>3</b><h3>Voyagez connecté</h3><p>Recevez vos notifications, partagez vos posts et gardez vos billets près de vous.</p></div>
+<div class="step"><b>3</b><h3>Voyagez connecté</h3><p>Consultez vos notifications, publiez un signalement et échangez avec les autres voyageurs.</p></div>
 </div></section>
-<section class="cta reveal"><div><h2>Prêt à décoller ?</h2><p>Connectez-vous pour retrouver vos vols, vos billets et votre communauté.</p></div><button type="button" id="ctaLogin">Se connecter</button></section>
-<footer>AeroConnect — Leave the itinerary behind.</footer>
+<section class="cta reveal"><div><h2>Prêt à décoller ?</h2><p>Accédez à la recherche de vols, aux avis et aux échanges entre voyageurs.</p></div><button type="button" id="ctaLogin">Se connecter</button></section>
+<footer>AeroConnect — Des voyages à vivre, des expériences à partager.</footer>
 </div></main>
 <button class="back" id="backBtn" type="button" aria-label="Retour"><span class="arr" aria-hidden="true">&larr;</span>Retour</button>
 <script>
 const bgv=document.getElementById('bgVideo');bgv?.play().catch(()=>{});if(matchMedia('(prefers-reduced-motion: reduce)').matches)bgv?.pause();
 const goLanding=()=>{document.body.classList.remove('login','nav-back');document.body.classList.add('landing');location.hash='landing'};
-const goLogin=(instant)=>{document.body.classList.remove('nav-hidden','leave-fading','scrolled');document.querySelector('.leave').style.opacity='';document.body.classList.add('landing','login');location.hash='login';scrollTo({top:0,behavior:instant?'auto':'smooth'});
- setTimeout(()=>document.getElementById('email')?.focus({preventScroll:true}),instant?50:900)};
+const loginForm=document.getElementById('loginForm'),forgotForm=document.getElementById('forgotPasswordForm');
+const accountPanels={register:document.getElementById('registerForm'),login:loginForm,forgot:forgotForm,reset:document.getElementById('resetPasswordForm'),code:document.getElementById('verificationPanel')};
+const panelHashes={register:'register',login:'login',forgot:'forgot-password',reset:'reset-password',code:'verification'};
+const panelFocus={register:'register-name',login:'email',forgot:'forgot-email',reset:'reset-password',code:'code'};
+let currentPanel=@json($initialPanel);
+const openAccountPanel=(mode,instant)=>{
+ const active=accountPanels[mode];if(!active)return;
+ currentPanel=mode;Object.values(accountPanels).forEach(panel=>{if(panel)panel.hidden=panel!==active});
+ document.body.classList.remove('nav-hidden','leave-fading','scrolled');document.querySelector('.leave').style.opacity='';
+ document.body.classList.add('landing','login');location.hash=panelHashes[mode];scrollTo({top:0,behavior:instant?'auto':'smooth'});
+ setTimeout(()=>{if(document.body.classList.contains('login')&&!active.hidden)document.getElementById(panelFocus[mode])?.focus({preventScroll:true})},instant?50:900)
+};
+const goLogin=(instant)=>openAccountPanel('login',instant);
+const goForgot=(instant)=>openAccountPanel('forgot',instant);
+const goRegister=(instant)=>openAccountPanel('register',instant);
+document.querySelectorAll('a[href="{{ route('register') }}"]').forEach(link=>link.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();goRegister(false)}));
 const goClosed=()=>{scrollTo(0,0);document.body.classList.remove('landing','login','nav-hidden','scrolled','nav-back','leave-fading');document.querySelector('.leave').style.opacity='';history.replaceState(null,'',location.pathname)};
-const backStage=()=>{if(document.body.classList.contains('login'))goLanding();else goClosed()};
+const backStage=()=>{if(document.body.classList.contains('login')&&currentPanel==='code')location.assign(@json(route('login').'#login'));else if(document.body.classList.contains('login')&&currentPanel!=='login')goLogin(true);else if(document.body.classList.contains('login'))goLanding();else goClosed()};
 document.body.addEventListener('click',e=>{
  if(e.target.closest('.navbar,.panel,.back,.info,a,button,input,label'))return;
  if(!document.body.classList.contains('landing'))goLanding();
 });
 document.querySelector('.navbar').addEventListener('click',e=>{
- const item=e.target.closest('a,.login-btn');if(!item)return;
+ const item=e.target.closest('a:not(.register-btn)');if(!item)return;
  e.preventDefault();e.stopPropagation();
- if(!document.body.classList.contains('login'))goLogin(false);
- else document.getElementById('email')?.focus({preventScroll:true});
+ goLogin(false);
 });
 document.getElementById('ctaLogin')?.addEventListener('click',e=>{e.stopPropagation();goLogin(false)});
+document.getElementById('forgotLink').addEventListener('click',e=>{e.preventDefault();e.stopPropagation();const email=document.getElementById('email').value;if(email)document.getElementById('forgot-email').value=email;goForgot(true)});
+document.getElementById('registerToLogin')?.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();goLogin(true)});
+document.getElementById('returnToLogin').addEventListener('click',e=>{e.preventDefault();e.stopPropagation();goLogin(true)});
 const hint=document.querySelector('.scroll-hint'),leave=document.querySelector('.leave');
 const fadeHint=()=>{if(!hint)return;const p=Math.min(1,Math.max(0,scrollY/180));hint.style.opacity=(1-p).toFixed(3);hint.style.transform='translateY('+(-14*p).toFixed(1)+'px)'};
 const fadeLeave=()=>{if(!leave||!document.body.classList.contains('landing')||document.body.classList.contains('login'))return;if(scrollY>0)document.body.classList.add('leave-fading');leave.style.opacity=(1-Math.min(1,scrollY/110)).toFixed(3)};
@@ -194,9 +267,16 @@ let scrollTick=false;addEventListener('scroll',()=>{if(!scrollTick){scrollTick=t
 const io=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting)x.target.classList.add('in')}),{threshold:.15});document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
 document.getElementById('backBtn').addEventListener('click',e=>{e.stopPropagation();backStage()});
 addEventListener('keydown',e=>{if(e.key==='Escape')backStage()});
-if(location.hash==='#login'||location.hash==='#open')goLogin(true);
+const initialPanel=@json($initialPanel);
+if(initialPanel==='register'||initialPanel==='reset'||initialPanel==='code')openAccountPanel(initialPanel,true);
+else if(location.hash==='#login'||location.hash==='#open')goLogin(true);
+else if(location.hash==='#register')goRegister(true);
+else if(location.hash==='#forgot-password')goForgot(true);
 else if(location.hash==='#landing')goLanding();
-const pw=document.getElementById('password'),sb=document.getElementById('showBtn');
-sb?.addEventListener('click',e=>{e.stopPropagation();const s=pw.type==='password';pw.type=s?'text':'password';sb.textContent=s?'Masquer':'Voir';sb.setAttribute('aria-pressed',String(s))});
-@if ($errors->any() || session('success') || session('status'))goLogin(true);@endif
+else if(initialPanel==='forgot')goForgot(true);
+document.querySelectorAll('[data-toggle-password]').forEach(button=>{
+ const field=document.getElementById(button.dataset.togglePassword);
+ button.addEventListener('click',e=>{e.stopPropagation();const shown=field.type==='password';field.type=shown?'text':'password';const label=shown?'Masquer le mot de passe':'Afficher le mot de passe';button.setAttribute('aria-pressed',String(shown));button.setAttribute('aria-label',label);button.setAttribute('title',label)})
+});
+@if ($errors->any() || session('success') || session('status'))openAccountPanel(initialPanel,true);@endif
 </script></body></html>

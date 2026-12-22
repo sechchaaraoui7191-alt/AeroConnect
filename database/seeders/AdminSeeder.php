@@ -3,33 +3,47 @@
 namespace Database\Seeders;
 
 use App\Enums\UserRole;
-use App\Models\User;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\DB;
 use RuntimeException;
 
 class AdminSeeder extends Seeder
 {
+    private const OWNER_EMAIL = 'souadechchaaraoui2007@gmail.com';
+
     public function run(): void
     {
-        $admins = User::where('role', UserRole::Administrateur->value)->get();
+        DB::transaction(function (): void {
+            $accounts = DB::table('users')
+                ->where(function ($query): void {
+                    $query->where('email', self::OWNER_EMAIL)
+                        ->orWhere('role', UserRole::Administrateur->value);
+                })
+                ->orderBy('id')->lockForUpdate()->get();
 
-        if ($admins->count() > 1) {
-            throw new RuntimeException(
-                'Plusieurs administrateurs existent. Une vérification manuelle est nécessaire.'
-            );
-        }
+            $owners = $accounts->filter(fn ($account) => strcasecmp($account->email, self::OWNER_EMAIL) === 0);
 
-        if ($admins->count() === 1) {
-            $this->command?->info(
-                'Un administrateur existe déjà. Son compte et son mot de passe ont été conservés.'
-            );
+            if ($owners->count() !== 1) {
+                throw new RuntimeException('Le compte propriétaire existant doit être identifié de manière unique. Aucun compte ni mot de passe ne sera créé.');
+            }
 
-            return;
-        }
+            $owner = $owners->sole();
 
-        throw new RuntimeException(
-            'Aucun administrateur trouvé. Une création initiale sécurisée est nécessaire.'
-        );
+            if ($owner->role !== UserRole::Administrateur->value) {
+                DB::table('users')->where('id', $owner->id)
+                    ->update(['role' => UserRole::Administrateur->value]);
+            }
+
+            DB::table('users')->where('role', UserRole::Administrateur->value)
+                ->where('id', '!=', $owner->id)
+                ->update(['role' => UserRole::Voyageur->value]);
+
+            $admins = DB::table('users')->where('role', UserRole::Administrateur->value)->pluck('id');
+
+            if ($admins->count() !== 1 || (int) $admins->sole() !== (int) $owner->id) {
+                throw new RuntimeException('La vérification de l’administratrice unique a échoué.');
+            }
+        }, 3);
     }
 }
 
