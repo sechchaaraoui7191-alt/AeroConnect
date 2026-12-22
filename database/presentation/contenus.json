@@ -1,0 +1,64 @@
+{
+    "posts": [
+        {
+            "title": "Sac",
+            "body": "J’ai perdu un sac contenant un téléphone portable, un portefeuille ainsi que des effets personnels. Toute personne ayant retrouvé ce sac est priée de me contacter. Merci d’avance pour votre aide.",
+            "kind": "lost",
+            "location": "salle d'attente",
+            "occurred_on": "2026-12-21",
+            "status": "open",
+            "created_at": "2026-12-21 19:09:28",
+            "updated_at": "2026-12-21 19:09:28",
+            "photos": [
+                "post-images/UjGp1aVgOMEcXUuGbhUWhzEtYKI5Gw91s9a4hSrq.jpg",
+                "post-images/tVUhFOTCoMD4FmOZdVWXOzyTMK5zoxHgWoIWvIRe.jpg",
+                "post-images/yRBfUd4MMI16dSIhfy17jYjpkibwxiaeMF33INlz.jpg"
+            ]
+        },
+        {
+            "title": "PC portable",
+            "body": "Ordinateur portable retrouvé dans la zone de récupération des bagages. L’appareil est en bon état apparent. Son propriétaire reste non identifié.",
+            "kind": "found",
+            "location": "Zone de récupération des bagages",
+            "occurred_on": "2026-12-01",
+            "status": "open",
+            "created_at": "2026-12-21 19:13:06",
+            "updated_at": "2026-12-21 19:13:06",
+            "photos": [
+                "post-images/XsnaQViW62vNM1NPDY8rqQapOTOCaYs2OIvsfGF8.jpg"
+            ]
+        },
+        {
+            "title": "Collier en or",
+            "body": "Collier en or composé d’une fine chaîne avec un pendentif en forme de symbole de l’infini, présenté dans un écrin rouge de la marque Histoire d’Or. Perdu dans l’enceinte de l’aéroport.",
+            "kind": "lost",
+            "location": "Café",
+            "occurred_on": "2026-11-19",
+            "status": "open",
+            "created_at": "2026-12-21 19:18:17",
+            "updated_at": "2026-12-21 19:18:17",
+            "photos": [
+                "post-images/uPDbyB5VRe4uRCUmNEWlp8npYC6JXLhGbr1MV08w.jpg"
+            ]
+        }
+    ],
+    "announcements": [
+        {
+            "title": "Royal Air Maroc : nouvelles destinations et expérience à bord",
+            "content": null,
+            "category": "information",
+            "status": "published",
+            "published_at": "2026-12-13 13:59:27",
+            "expires_at": null,
+            "created_at": "2026-12-13 13:59:28",
+            "updated_at": "2026-12-13 13:59:28",
+            "photos": [
+                "announcement-images/AmJSlr1xgiRyAOaak52bTGQMXvfW8PoCpAtQdJu2.png",
+                "announcement-images/0JbUixz10xlac60bmicnqowvrQhoyAT1fnEXBYsV.jpg",
+                "announcement-images/eVZd4LXTRfbSny1MRyyuyK7edQsThhp4m9qcy0o0.jpg",
+                "announcement-images/NcGwUAJ8W2AUXyu9bCjz7tHtOWuci45VXrVyTVA8.jpg",
+                "announcement-images/cEFntTODIinQG2ry25DP0iQ3IijlmBCPFbRQ073r.png"
+            ]
+        }
+    ]
+}
