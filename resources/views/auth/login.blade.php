@@ -8,13 +8,13 @@ body{font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;colo
 background:
  radial-gradient(60% 90% at 50% 50%,rgba(70,90,120,.20),transparent 60%),
  linear-gradient(90deg,#02050c 0%,#060b16 22%,#0a1220 31%,#050a14 50%,#0a1220 69%,#060b16 78%,#02050c 100%)}
-/* scene revealed by expanding chrjm (clip), scene itself never zooms */
+
 .scene{position:fixed;inset:0;z-index:1;clip-path:inset(1.5% 30.5% 1.5% 30.5% round 999px);
  transition:clip-path 1.6s cubic-bezier(.76,0,.18,1)}
 .scene video{width:100%;height:100%;object-fit:cover;object-position:50% 45%;display:block}
 .scene::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(2,6,16,.55),transparent 38%,transparent 62%,rgba(2,6,16,.45))}
 body:is(.landing,.login) .scene{clip-path:inset(0 0 0 0 round 0)}
-/* chrjm rim: layered metallic frame exactly centered like reference */
+
 .rim{position:fixed;z-index:2;left:30.5%;right:30.5%;top:1.5%;bottom:1.5%;border-radius:999px;pointer-events:none;
  border:22px solid #141c2a;
  box-shadow:
@@ -77,7 +77,7 @@ body:is(.landing,.login) .back{opacity:1;transform:translateY(0);pointer-events:
  .back{left:auto;right:18px;bottom:auto;top:18px;padding:10px 16px}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
-/* indice inside chrjm; first chrjm page: logo only, navbar appears on landing/login */
+
 .indice{position:fixed;z-index:4;left:50%;bottom:13vh;transform:translateX(-50%);display:inline-flex;align-items:center;gap:8px;padding:9px 16px;border-radius:999px;background:transparent;border:none;box-shadow:none;color:rgba(255,255,255,.55);text-shadow:none;font-size:12.5px;font-weight:500;letter-spacing:.02em;white-space:nowrap;pointer-events:none;transition:opacity .45s ease}
 body:is(.landing,.login) .indice{opacity:0}
 .navbar{position:fixed;z-index:6;top:24px;transition:top .8s cubic-bezier(.22,1,.36,1),opacity .5s ease,transform .55s cubic-bezier(.22,1,.36,1),visibility 0s linear .55s;left:50%;transform:translate(-50%,-16px);display:flex;align-items:center;gap:4px;padding:6px;border-radius:999px;border:1px solid rgba(255,255,255,.22);background:rgba(8,14,26,.55);backdrop-filter:blur(14px);box-shadow:0 14px 34px rgba(0,0,0,.45);opacity:0;visibility:hidden;pointer-events:none}
@@ -87,17 +87,17 @@ body:is(.landing,.login) .indice{opacity:0}
 .navbar .login-btn svg{width:16px;height:16px;flex:none}
 body:is(.landing,.login) .navbar{top:14px;opacity:1;visibility:visible;pointer-events:auto;transform:translate(-50%,0);transition:top .8s cubic-bezier(.22,1,.36,1),opacity .9s ease .5s,transform .9s cubic-bezier(.22,1,.36,1) .5s,visibility 0s linear .5s}
 @media(max-width:760px){body:is(.landing,.login) .navbar{top:64px}.indice{bottom:11vh;font-size:12px;padding:8px 14px}.navbar{top:76px;max-width:96vw;overflow-x:auto;scrollbar-width:none;gap:2px}.navbar::-webkit-scrollbar{display:none}.navbar a{font-size:11px;padding:7px 6px}.navbar .login-btn svg{width:13px;height:13px}}
-/* landing info — like landing-info, pro, same fixed background */
+
 body.landing:not(.login){overflow-y:auto;overflow-x:hidden}
 .info{position:relative;z-index:3;margin-top:100vh;padding:0 5vw 64px;background:linear-gradient(180deg,rgba(4,10,20,0),rgba(4,10,20,.38) 200px,rgba(4,10,20,.44));opacity:0;pointer-events:none;transition:opacity .7s ease .9s;color:#fff;box-shadow:0 60vh 0 rgba(4,10,20,.44)}
 body.landing:not(.login) .info{opacity:1;pointer-events:auto}
 body.scrolled .leave{opacity:0!important;transition:opacity .18s ease}
-/* Leave disappears quickly as soon as scrolling starts */
+
 body.leave-fading .leave{transition:opacity .12s linear}
-/* scroll: navbar + logo disappear completely, back only at the top */
+
 body.nav-hidden .logo{opacity:0;transform:translateY(-160%);visibility:hidden;pointer-events:none;transition:top .35s cubic-bezier(.22,1,.36,1),opacity .25s ease,transform .3s cubic-bezier(.22,1,.36,1),visibility 0s linear .3s}
 body.nav-hidden .navbar{opacity:0;transform:translate(-50%,-220%);visibility:hidden;pointer-events:none;transition:top .35s cubic-bezier(.22,1,.36,1),opacity .25s ease,transform .3s cubic-bezier(.22,1,.36,1),visibility 0s linear .3s}
-/* back to top from scroll: navbar returns without the entrance delay */
+
 body.nav-back:is(.landing,.login) .navbar{transition:top .35s cubic-bezier(.22,1,.36,1),opacity .3s ease,transform .35s cubic-bezier(.22,1,.36,1),visibility 0s linear 0s}
 .info .wrap{max-width:1120px;margin:0 auto}
 .scroll-hint{text-align:center;color:rgba(255,255,255,.82);font-size:11px;letter-spacing:.3em;text-transform:uppercase;margin:-70px 0 56px;text-shadow:0 2px 14px rgba(0,0,0,.7);pointer-events:none;will-change:opacity,transform}

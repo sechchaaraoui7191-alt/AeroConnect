@@ -11,7 +11,7 @@
     @include('auth.terminal-background')
 
     <div class="auth-register-card w-full max-w-lg bg-white rounded-2xl shadow-2xl border border-sky-100 overflow-hidden">
-                                      
+
         <div class="auth-register-header bg-gradient-to-r from-blue-800 to-sky-600 px-6 py-4 text-white text-center">
             <h1 id="main-title" class="text-xl sm:text-2xl font-bold tracking-tight">
                 <span id="main-title-text">Bienvenue sur AeroConnect</span>
@@ -22,10 +22,10 @@
         </div>
 
         <div class="p-5 sm:p-6">
-             <!-- ÉTAPE 2 : Formulaire -->
+
             <form id="step-form" method="POST" action="{{ route('register.store') }}" class="space-y-3">
                 @csrf
-                <!-- Nom complet & Email côte à côte -->
+
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                     <div>
                         <label for="name" class="block text-xs font-semibold text-blue-950 mb-1">Nom complet</label>
@@ -41,7 +41,7 @@
                         @error('email') <p class="text-[11px] text-red-600 mt-0.5 leading-tight">{{ $message }}</p> @enderror
                     </div>
                 </div>
-               <!-- Mot de passe & Confirmation côte à côte avec icône œil -->
+
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                     <div>
                         <label for="password" class="block text-xs font-semibold text-blue-950 mb-1">Mot de passe</label>
