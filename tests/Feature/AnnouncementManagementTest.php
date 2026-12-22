@@ -29,6 +29,25 @@ class AnnouncementManagementTest extends TestCase
         Http::preventStrayRequests();
     }
 
+    public function test_invalid_announcement_returns_to_its_form_after_notification_polling(): void
+    {
+        $this->actingAs($this->user(UserRole::Administrateur));
+        $this->get(route('admin.announcements.create'))->assertOk();
+        $this->getJson(route('notifications.feed'), ['X-Requested-With' => 'XMLHttpRequest'])->assertOk();
+        $this->assertSame(route('admin.announcements.create'), session()->previousUrl());
+
+        $this->withSession(['_previous' => ['url' => route('notifications.feed')]])
+            ->post(route('admin.announcements.store'), array_replace($this->payload(), ['title' => '']))
+            ->assertRedirect(route('admin.announcements.create'))
+            ->assertSessionHasErrors('title');
+
+        $announcement = Announcement::create($this->payload());
+        $this->withSession(['_previous' => ['url' => route('notifications.feed')]])
+            ->put(route('admin.announcements.update', $announcement), array_replace($this->payload(), ['title' => '']))
+            ->assertRedirect(route('admin.announcements.edit', $announcement))
+            ->assertSessionHasErrors('title');
+    }
+
     public function test_guests_and_travelers_cannot_manage_announcements(): void
     {
         $this->get(route('admin.announcements.index'))->assertRedirect(route('login'));

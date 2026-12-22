@@ -9,6 +9,15 @@ use Illuminate\Validation\Rule;
 
 class SaveAnnouncementRequest extends FormRequest
 {
+    protected function getRedirectUrl(): string
+    {
+        $announcement = $this->route('announcement');
+
+        return $announcement
+            ? route('admin.announcements.edit', $announcement)
+            : route('admin.announcements.create');
+    }
+
     public function authorize(): bool
     {
         $announcement = $this->route('announcement');

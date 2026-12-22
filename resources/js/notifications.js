@@ -5,7 +5,7 @@ if (menu) {
         if (pending || document.hidden) return;
         pending = true;
         try {
-            const response = await fetch(menu.dataset.feedUrl, { headers: { Accept: 'application/json' }, credentials: 'same-origin' });
+            const response = await fetch(menu.dataset.feedUrl, { headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' }, credentials: 'same-origin' });
             if (!response.ok) return;
             const data = await response.json();
             const count = menu.querySelector('[data-unread-count]');
